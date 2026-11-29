@@ -200,7 +200,16 @@ def _audit_youtube_unit(unit: dict[str, Any]) -> dict[str, Any]:
 
     if unit.get("id") == "yt_id":
         strengths.append("Bot Telegram 2-arah + SFX transisi/animasi & notif 2x aktif")
-        issues.append("Apps Script YT ID belum punya izin youtube.force-ssl (pinned comment gagal)")
+        yt_upload_logs = sorted((BASE_DIR / "episodes").glob("*/handoffs/youtube_upload.json"), reverse=True)
+        for up_p in yt_upload_logs[:3]:
+            try:
+                up_d = json.loads(up_p.read_text(encoding="utf-8"))
+                cerr = str(up_d.get("comment_error") or "").lower()
+                if cerr and any(k in cerr for k in ("force-ssl", "insufficient", "permission", "forbidden", "403", "401")):
+                    issues.append("Apps Script YT ID belum punya izin youtube.force-ssl (pinned comment gagal)")
+                    break
+            except Exception:
+                pass
         if max_rev >= 3:
             issues.append(f"Beberapa episode butuh {max_rev}x revisi footage (~22 menit)")
     elif unit.get("id") == "yt_eng":

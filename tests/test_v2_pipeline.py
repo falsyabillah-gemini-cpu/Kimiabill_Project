@@ -804,5 +804,113 @@ class TestGapFillWaterfallAndContracts(unittest.TestCase):
             self.assertTrue(Path(out.assets[0].footage_path).exists())
 
 
+class TestCeoAuditUpgrades(unittest.TestCase):
+    def test_empty_actor_b_sanitizer_never_corrupts_episode_json(self) -> None:
+        from src.pipeline import _sanitize_agent3_output
+
+        s1 = _sample_scene("scene_1", "Kenapa suhu air mendidih tidak naik lagi di seratus derajat?", kind="highlight_stat", title="TITIK DIDIH AIR", actor_a="Air Mendidih", actor_b="", result="100 Derajat Tetap")
+        s2 = _sample_scene("scene_2", "Energi panas dipakai memutus ikatan antar molekul air menjadi uap.", kind="highlight_stat", title="KALOR LATEN UAP", actor_a="Energi Panas", actor_b="", result="Ubah Fasa Uap")
+        s3 = _sample_scene("scene_3", "Ikatan hidrogen putus satu per satu saat molekul lolos ke udara.", kind="process_flow", title="ALUR PENGUAPAN", actor_a="Air Cair", actor_b="Kalor Api", result="Jadi Gas Uap")
+        s4 = _sample_scene("scene_4", "Itulah rahasianya air mendidih konstan. Tim air atau tim es? Subscribe!", kind="concept_comparison", title="AIR VS UAP", actor_a="Air 100C", actor_b="Uap 100C", result="Suhu Tetap Sama")
+
+        ep = EpisodeState(
+            episode_id="ep_actorb_bug",
+            agent3=Agent3Output(
+                episode_slug="titik-didih-air",
+                topic_title="Kenapa Suhu Air Mendidih Tetap?",
+                title="Kenapa Suhu Air Tetap?",
+                caption_social="Subscribe untuk fakta fisika!",
+                hashtags=["#kimiabill"],
+                target_duration_sec=38.0,
+                scenes=[s1, s2, s3, s4],
+            ),
+        )
+        fixed = _sanitize_agent3_output(ep.agent3)
+        self.assertEqual(fixed.scenes[0].mechanism.kind, "highlight_stat")
+        self.assertEqual(fixed.scenes[1].mechanism.kind, "minimal_formula_badge")
+        ep_reloaded = EpisodeState.model_validate_json(
+            EpisodeState(episode_id="ep_actorb_bug", agent3=fixed).model_dump_json()
+        )
+        self.assertEqual(ep_reloaded.agent3.scenes[1].mechanism.kind, "minimal_formula_badge")
+
+    def test_rerender_on_approved_episode_returns_gracefully_and_omitted_hook_fallback(self) -> None:
+        import src.tools.review_manager as rm
+        import src.tools.asset_scout as asc
+
+        approved_rec = PendingReviewRecord(
+            episode_id="ep_done_1",
+            topic_title="Topik Sudah Disetujui",
+            topic_slug="topik-sudah-disetujui",
+            status="approved",
+        )
+        with (
+            patch.object(rm, "get_review_record", return_value=approved_rec),
+            patch.object(rm, "record_owner_feedback"),
+            patch.object(rm, "clear_audit_buttons_on_telegram"),
+            patch.object(rm, "send_telegram_message") as m_tg,
+        ):
+            res = rm.handle_telegram_rerender("ep_done_1", feedback="Tolong revisi")
+        self.assertTrue(res["ok"])
+        self.assertTrue(res["ignored"])
+        self.assertEqual(res["reason"], "already_approved")
+        m_tg.assert_called_once()
+
+        # Verify omitted shot 1 triggers single-clip vision_screen_clip fallback instead of blind pass
+        if shutil.which("ffmpeg"):
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td)
+                sc1 = _sample_scene("scene_1")
+                sc1.visual_query = "boiling water pot"
+                amb1 = asc._render_tier3_ambient_mp4(sc1, tmp / "s1.mp4", duration_sec=2.5)
+                self.assertIsNotNone(amb1)
+                fake_verdict = MagicMock(shots=[])
+                with (
+                    patch.dict(os.environ, {"GEMINI_API_KEY": "fake_key", "ASSET_VISION_SCREEN": "true"}, clear=False),
+                    patch("src.providers.call_structured_agent", return_value=fake_verdict),
+                    patch.object(asc, "vision_screen_clip", return_value=(False, True, "hook omitted check")) as m_single,
+                ):
+                    b_res = asc.batch_audit_broll_contact_sheet([(1, sc1, tmp / "s1.mp4")], tmp / "sheet.jpg")
+                m_single.assert_called_once()
+                self.assertFalse(b_res[1][0])
+
+    def test_trend_brief_underrepresented_disciplines_and_portfolio_auditor_dynamic_ssl(self) -> None:
+        from src.tools.trend_scout import build_agent1_brief
+        import src.tools.portfolio_auditor as pa
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "data").mkdir(parents=True, exist_ok=True)
+            (tmp / "data" / "published_history.json").write_text(
+                json.dumps([
+                    {"episode_id": "e1", "title": "Kimia Dapur 1", "discipline": "kimia"},
+                    {"episode_id": "e2", "title": "Kimia Dapur 2", "discipline": "kimia"},
+                    {"episode_id": "e3", "title": "Medisinal 1", "discipline": "medisinal"},
+                ]),
+                encoding="utf-8",
+            )
+            (tmp / "data" / "rejected_topics.json").write_text("[]", encoding="utf-8")
+            (tmp / "data" / "idea_bank.json").write_text(json.dumps({"ideas": []}), encoding="utf-8")
+            with (
+                patch("src.tools.trend_scout.fetch_viral_science_topics", return_value=[]),
+                patch("src.tools.trend_scout.fetch_indonesian_science_inspiration", return_value=[]),
+            ):
+                brief = build_agent1_brief(tmp, lookback_hours=24)
+            self.assertEqual(brief["discipline_balance_so_far"]["matematika"], 0)
+            self.assertIn("matematika", brief["underrepresented_disciplines"][:3])
+
+            # portfolio_auditor checks real comment_error instead of permanent hardcoded issue
+            (tmp / "episodes" / "ep_ok" / "handoffs").mkdir(parents=True, exist_ok=True)
+            (tmp / "episodes" / "ep_ok" / "handoffs" / "youtube_upload.json").write_text(
+                json.dumps({"comment_posted": True, "comment_error": None}),
+                encoding="utf-8",
+            )
+            with (
+                patch.object(pa, "BASE_DIR", tmp),
+                patch.object(pa, "_fetch_gh_workflow_runs", return_value={"total": 1, "success": 1, "failure": 0, "success_rate_pct": 100.0, "failed_workflows": [], "recent_runs": []}),
+            ):
+                u_ok = pa._audit_youtube_unit({"id": "yt_id", "name": "Kimiabill", "repo": "o/r", "local_repo": True})
+            self.assertFalse(any("youtube.force-ssl" in i for i in u_ok["issues"]))
+
+
 if __name__ == "__main__":
     unittest.main()

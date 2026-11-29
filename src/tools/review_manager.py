@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from src.state import EpisodeState, PendingReviewRecord
 from src.tools.gdrive_sync import (
     delete_youtube_video,
+    post_youtube_comment,
     update_youtube_publish_status,
 )
 from src.tools.telegram_notify import (
@@ -413,6 +414,11 @@ def handle_telegram_approve(
 
     if rec.youtube_video_id:
         if now_wib < target_dt:
+            if first_cmt:
+                try:
+                    post_youtube_comment(rec.youtube_video_id, first_cmt)
+                except Exception:
+                    pass
             upd = update_youtube_publish_status(
                 rec.youtube_video_id,
                 privacy_status="private",
@@ -517,7 +523,11 @@ def handle_telegram_rerender(episode_id: str = "", feedback: str = "") -> dict[s
 
     if rec.status in ("approved", "approved_by_ai", "rejected"):
         clear_audit_buttons_on_telegram(rec)
-        raise RuntimeError(f"Episode '{rec.episode_id}' berstatus '{rec.status}' dan tidak bisa direvisi.")
+        send_telegram_message(
+            f"ℹ️ Episode `{rec.episode_id}` (`{rec.topic_title}`) sudah berstatus `{rec.status}` sehingga tidak direvisi ulang.\n"
+            + ("Catatanmu tetap disimpan untuk diterapkan ke episode berikutnya." if clean_fb else "")
+        )
+        return {"ok": True, "ignored": True, "reason": f"already_{rec.status}", "episode_id": rec.episode_id}
 
     clear_audit_buttons_on_telegram(rec)
     rec.status = "revising"

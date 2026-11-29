@@ -66,17 +66,17 @@ def _redact_url_secrets(msg: str) -> str:
 
 
 DEFAULT_MODELS: dict[str, str] = {
-    "gemini_api": "gemini-3.8-flash",
+    "gemini_api": "gemini-3.6-flash",
     "anthropic_api": "claude-sonnet-4-5",
-    "openrouter": "google/gemini-3.8-flash",
+    "openrouter": "google/gemini-3.6-flash",
     "claude_code_cli": "claude-sonnet-4-5",
 }
 
-# Ordered strictly from highest-intelligence free tier model down to lightweight fallbacks
+# Ordered strictly from verified highest-intelligence free tier model down to lightweight fallbacks
 GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
-    "gemini-3.8-flash",
     "gemini-3.6-flash",
     "gemini-3.5-flash",
+    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
 )
 

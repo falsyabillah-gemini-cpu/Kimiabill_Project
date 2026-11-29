@@ -1559,10 +1559,10 @@ def batch_audit_broll_contact_sheet(
             provider="auto",
             model=os.environ.get("GEMINI_SCREEN_MODEL", "gemini-3.5-flash-lite"),
             system_prompt=(
-                "You audit all B-roll shots for one Indonesian pure-science Shorts episode in ONE batch. "
-                "The image grid labels each frame SHOT 1, SHOT 2, ... Score each shot 0-10 on real camera relevance "
-                "to its visual_query + narration. Flag `has_watermark_or_bumper=true` ONLY for obvious watermarks, "
-                "presentation slides, or foreign channel bumpers. Be fair and calibrated."
+                "You audit ALL B-roll shots for one Indonesian pure-science Shorts episode in ONE batch. "
+                "The image grid labels each frame SHOT 1, SHOT 2, ... You MUST return one item inside `shots` for EVERY `shot_index` in INPUT_JSON (never omit SHOT 1!). "
+                "Score each shot 0-10 on real camera relevance to its visual_query + narration. "
+                "Flag `has_watermark_or_bumper=true` ONLY for obvious watermarks, presentation slides, or foreign channel bumpers. Be fair and calibrated."
             ),
             user_payload={"shots": scene_manifest},
             response_model=BatchBrollAudit,
@@ -1571,13 +1571,17 @@ def batch_audit_broll_contact_sheet(
         )
         out: dict[int, tuple[bool, bool, float, str]] = {}
         by_idx = {item.shot_index: item for item in verdict.shots}
+        shot_lookup = {idx: (sc, clip) for idx, sc, clip in shots}
         for idx, _sc, _p in shots:
             item = by_idx.get(idx)
-            if item is None:
-                thresh = hook_min if idx == 1 else body_min
-                out[idx] = (True, True, thresh, "not listed by batch model; accepted")
-                continue
             thresh = hook_min if idx == 1 else body_min
+            if item is None:
+                if idx == 1 and idx in shot_lookup:
+                    s_ok, s_clean, s_reason = vision_screen_clip(shot_lookup[idx][1], shot_lookup[idx][0])
+                    out[idx] = (s_ok, s_clean, thresh if s_ok else 0.0, f"hook-single-fallback ({s_reason})")
+                else:
+                    out[idx] = (True, True, thresh, "not listed by batch model; accepted")
+                continue
             clean = bool(item.family_safe and not item.has_watermark_or_bumper)
             ok = bool(clean and float(item.relevance_score) >= thresh)
             out[idx] = (

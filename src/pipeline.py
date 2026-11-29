@@ -261,23 +261,34 @@ def _is_weekend_karat_mode() -> bool:
 
 def _sanitize_agent3_output(agent3: Agent3Output) -> Agent3Output:
     """Apply clean Indonesian proofreading, enforce YouTube CTA rules, and forbid back-to-back identical diagram templates."""
+    from src.state import MechanismVisual
     from src.tools.tts_engine import sanitize_indonesian_script
 
     agent3.title = sanitize_indonesian_script(agent3.title)
     agent3.caption_social = sanitize_indonesian_script(agent3.caption_social)
     prev_kind: Optional[str] = None
-    safe_neutral_cycle = ("process_flow", "concept_comparison", "highlight_stat", "minimal_formula_badge")
+    two_actor_neutral_cycle = ("process_flow", "concept_comparison", "highlight_stat", "minimal_formula_badge")
+    single_actor_cycle = ("highlight_stat", "minimal_formula_badge")
     for sc in agent3.scenes:
         sc.narration = sanitize_indonesian_script(sc.narration)
         if sc.overlay_badge:
             sc.overlay_badge = sanitize_indonesian_script(sc.overlay_badge)
         if sc.mechanism is not None:
             cur_kind = sc.mechanism.kind
+            has_actor_b = bool((sc.mechanism.actor_b or "").strip())
             if prev_kind and cur_kind == prev_kind:
-                for alt_kind in safe_neutral_cycle:
-                    if alt_kind != prev_kind and (alt_kind != "concept_comparison" or (sc.mechanism.actor_b or "").strip()):
+                cycle = two_actor_neutral_cycle if has_actor_b else single_actor_cycle
+                for alt_kind in cycle:
+                    if alt_kind != prev_kind:
                         sc.mechanism.kind = alt_kind  # type: ignore[assignment]
                         break
+            if not has_actor_b and sc.mechanism.kind not in single_actor_cycle:
+                sc.mechanism.kind = "minimal_formula_badge" if prev_kind != "minimal_formula_badge" else "highlight_stat"  # type: ignore[assignment]
+            try:
+                sc.mechanism = MechanismVisual.model_validate(sc.mechanism.model_dump())
+            except Exception:
+                sc.mechanism.kind = "minimal_formula_badge" if prev_kind != "minimal_formula_badge" else "highlight_stat"  # type: ignore[assignment]
+                sc.mechanism = MechanismVisual.model_validate(sc.mechanism.model_dump())
             prev_kind = sc.mechanism.kind
         else:
             prev_kind = None
@@ -377,6 +388,11 @@ def run_agent_1_to_3(
         + list(trend_brief.get("rejected_topics_blacklist") or [])
     ))
 
+    underrep_discs = trend_brief.get("underrepresented_disciplines") or ["matematika", "fisika", "medisinal", "kimia", "biologi"]
+    disc_counts_str = ", ".join(
+        f"{k}={v}" for k, v in (trend_brief.get("discipline_balance_so_far") or {}).items()
+    )
+
     state.agent1 = call_structured_agent(
         provider=a1_cfg["provider"],
         model=a1_cfg.get("model", a1_cfg["recommended_prod_model"]),
@@ -384,14 +400,18 @@ def run_agent_1_to_3(
             "You are Agent 1 (Viral Pure-Science Trend Scout) for Kimiabill. "
             "Cover strictly pure science phenomena across: kimia, fisika, matematika, medisinal, biologi. "
             f"{req_a1_note}{karat_a1_note}{kitchen_a1_note}"
+            "CEO & AGENT 8 PERFORMANCE DIRECTIVE:\n"
+            "- Channel data shows **Medisinal, Kimia praktis (kehidupan sehari-hari / DAPUR), and counterintuitive paradoxes** achieve the highest views (~1,300+ views vs 0-20 for repeated/generic topics).\n"
+            f"- 5-DISCIPLINE BALANCE ({disc_counts_str or 'cek history'}): **Prioritaskan disiplin yang paling sedikit jumlah videonya: `{', '.join(underrep_discs[:2])}`** (jangan biarkan Matematika = 0!) bila sesuai slot / tidak bertabrakan dengan request penonton.\n"
+            "- If `PETA TOPIK AGENT 8` is present in `weekly_growth_directives`, honor it strongly unless already covered.\n"
             "TOPIC RATIO 70/30 RULE (MANDATORY):\n"
-            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'` — food, sleep, body, kitchen, household items) "
+            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'` — food, sleep, body, kitchen, household items, everyday math/probability) "
             f"and **30% unique pure-science research news** (`topic_bucket: 'research'` — Nature, ScienceDaily, Phys.org, Quanta).\n"
             f"- Current portfolio balance suggests preferring `{preferred_bucket}` if choosing between equal candidates.\n"
             "STRICT DEDUPLICATION RULE (ZERO TOLERANCE):\n"
             "- NEVER pick or rephrase ANY topic, source_url, or core scientific concept already present in "
             "`avoid_titles`, `trend_brief.recent_published_titles`, or `trend_brief.rejected_topics_blacklist`!\n"
-            "- Every candidate MUST have a punchy **3 to 6 word spoiler-free Indonesian title** and 2-4 concrete real-footage keywords."
+            "- Every candidate MUST have a punchy **3 to 6 word spoiler-free Indonesian title** that sparks curiosity and 2-4 concrete real-footage keywords."
         ),
         user_payload={
             "brand": brand["brand"],
@@ -442,15 +462,16 @@ def run_agent_1_to_3(
         model=a2_cfg.get("model", a2_cfg["recommended_prod_model"]),
         system_prompt=(
             "You are Agent 2 (Editorial & 90%+ Retention Hook Auditor) for Kimiabill. Score all candidates strictly on:\n"
-            "(1) EVERYDAY HUMAN RELATABILITY & 70/30 RATIO: Favor 'everyday' relatable life-science (70%) over abstract theory, unless 'research' is currently underrepresented AND directly relatable.\n"
-            "(2) ZERO-SPOILER 3-6 WORD TITLE & 0-3s HOOK: Reject slow greetings/definitions.\n"
-            "(3) REAL FILMABLE FOOTAGE: Must work with clean Pexels/stock real-world video (zero reliance on cartoons or obscure equipment).\n"
-            "Pick the #1 winner and give up to 4 sharp improvement notes for Agent 3. "
+            "(1) EVERYDAY HUMAN RELATABILITY & 70/30 + DISCIPLINE BALANCE: Favor relatable life-science / biochemical paradoxes and underrepresented disciplines (especially `matematika` when 0 videos).\n"
+            "(2) HIGH-RETENTION 0-3s HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate counterintuitive conflict, physical stakes/threat, or sharp rhetorical paradox — reject slow greetings, textbook definitions, or remakes of recent topics.\n"
+            "(3) REAL FILMABLE FOOTAGE: Must work with clean real-world camera footage from Pixabay/Coverr/Unsplash (no reliance on cartoons or obscure equipment).\n"
+            "Pick the #1 winner and give up to 4 sharp improvement notes (including exact 0-3s hook angle & interactive question CTA) for Agent 3. "
             f"{req_a2_note}"
         ),
         user_payload={
             "candidates": [c.model_dump() for c in state.agent1.candidates],
             "topic_ratio_guidance": ratio_g,
+            "underrepresented_disciplines": underrep_discs,
             "requested_by": requested_by,
             "topic_hint": topic_hint,
             "weekly_growth_directives": owner_a2 + weekly_dir.get("agent_2_directives", []) + karat_dir,
@@ -461,7 +482,7 @@ def run_agent_1_to_3(
     state.status = "audited_idea"
     save_state(state)
 
-    # Agent 3: Script & Shot-List Reviser (strict 30-48s, Subscribe/Loop CTA, zero placeholders, clean baku ID)
+    # Agent 3: Script & Shot-List Reviser (optimal 35-47s, interactive debate CTA + Subscribe/Loop, mechanism_bank precision)
     a3_cfg = agents_cfg["agents"]["agent_3_script_reviser"]
     winner = next(
         (c for c in state.agent1.candidates if c.id == state.agent2.winner_id),
@@ -470,14 +491,14 @@ def run_agent_1_to_3(
     if winner.source_mode == "idea_bank":
         memory.mark_idea_used(winner.id, episode_id)
     karat_a3_note = (
-        "THIS IS A 'KARAT — Kabar Riset Terkini' EPISODE (STILL STRICT 30-46s TOTAL): "
+        "THIS IS A 'KARAT — Kabar Riset Terkini' EPISODE (STILL STRICT 35-47s TOTAL): "
         "Open scene_1 (0-3s) IMMEDIATELY with an everyday hook without greeting; weave the recent research finding & institution cleanly into scene 2-3! "
         "In `references`, put real peer-reviewed journal/institution name + year + working URL/DOI (do NOT invent URLs). "
         if is_karat
         else ""
     )
     kitchen_a3_note = (
-        "THIS IS A 'KIMIA DAPUR' EPISODE (STRICT 30-46s TOTAL): keep every explanation grounded in relatable Indonesian food/home moments! "
+        "THIS IS A 'KIMIA DAPUR' EPISODE (STRICT 35-47s TOTAL): keep every explanation grounded in relatable Indonesian food/home moments! "
         if is_kitchen
         else ""
     )
@@ -486,7 +507,7 @@ def run_agent_1_to_3(
         lo_d = max(30, int(custom_dur[0]))
         hi_d = min(48, int(custom_dur[1]))
     else:
-        lo_d, hi_d = 32, 45
+        lo_d, hi_d = 35, 47
     est_words_lo, est_words_hi = int(lo_d * 2.3), int(hi_d * 2.45)
     duration_rule = f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 tight scenes — NEVER exceed 48 seconds!)"
 
@@ -505,17 +526,17 @@ def run_agent_1_to_3(
     a3_system_prompt = (
         "You are Agent 3 (High-Retention Indonesian Science Shorts Scriptwriter & Storyboarder) for @kimiabill (YouTube Shorts).\n"
         f"STRICT DURATION & STRUCTURE ({duration_rule}):\n"
-        "- **0–3 detik (scene_1 Hook):** Langsung konflik/fakta mengejutkan tanpa salam, tanpa basa-basi, zero spoiler judul.\n"
-        "- **3–38 detik (scenes 2–4 Isi):** Penjelasan mekanisme ilmiah padat, konkret, bebas typo (gunakan Bahasa Indonesia baku yang natural, misalnya 'Taruhan deh' BUKAN 'Taro Handei'; tulis istilah ilmiah standar seperti 'kapsaisin', 'glimfatik', 'paklitaksel').\n"
-        "- **Penutup (scene terakhir — ZERO DEAD-AIR / SEAMLESS LOOP):** Akhiri langsung di klimaks/kesimpulan atau sambungkan kembali ke kalimat pembuka (*loop*). "
-        "Jika memakai CTA, maksimal 1,5 detik dan WAJIB memakai kata **'Subscribe'** (DILARANG KERAS memakai kata **'follow'** di naskah atau caption YouTube!). JANGAN taruh kartu referensi statis atau 'Thank you for watching'!\n"
+        "- **0–3 detik (scene_1 Hook):** Langsung konflik/ancaman/fakta kontraintuitif yang mengejutkan di kalimat pertama (zero greeting, zero slow intro, zero spoiler judul) untuk menahan penonton sebelum detik ke-5.\n"
+        "- **3–40 detik (scenes 2–4 Isi):** Penjelasan mekanisme ilmiah padat, konkret, bebas typo (gunakan Bahasa Indonesia baku yang natural, misalnya 'Taruhan deh' BUKAN 'Taro Handei'; tulis istilah ilmiah standar seperti 'kapsaisin', 'glimfatik', 'paklitaksel').\n"
+        "- **Penutup (scene terakhir — ZERO DEAD-AIR / SEAMLESS LOOP + INTERACTIVE CTA):** Akhiri di klimaks yang memicu opini/debat 1-kata penonton di komentar (misal: 'Kamu tim X atau Y?' / 'Pernah ngalamin? Tulis di bawah!') + ajakan **'Subscribe'** singkat <=1,5 detik atau *seamless loop* ke pembuka. "
+        "(DILARANG KERAS memakai kata **'follow'** di naskah atau caption YouTube! JANGAN taruh kartu referensi statis atau 'Thank you for watching'!)\n"
         "- **Referensi:** Isi field `references` untuk deskripsi YouTube (jurnal/institusi, tahun, URL/DOI yang valid; jangan mengarang URL palsu!).\n"
         "VISUAL QUERY RULES (100% REAL CAMERA FOOTAGE FOR PIXABAY/COVERR/UNSPLASH):\n"
         "- Each scene MUST have a simple concrete 2-3 word English `visual_query` of an everyday/science camera subject + 2 concrete `fallback_queries` + `negative_keywords` (default: `['logo','text','watermark','presentation','lecture','intro','slide']`).\n"
         "- STRICTLY FORBIDDEN words in visual_query/fallback_queries: 'animation', 'visualization', 'diagram', '3d', 'cartoon', 'illustration', 'slide', 'lecture', 'arduino', 'mouse cage'. Always phrase what a real camera can film!\n"
-        "- Do NOT repeat the exact same `mechanism.kind` in two consecutive scenes (vary across `process_flow`, `concept_comparison`, `highlight_stat`, `minimal_formula_badge`).\n"
-        "DIAGRAM / MECHANISM VISUAL RULES (ZERO PLACEHOLDERS & STRICT DOMAIN ENUM!):\n"
-        "- Prioritize clean neutral templates: `concept_comparison` (Perbandingan A vs B), `process_flow` (Alur 3 tahap sebab-akibat), `highlight_stat` (Angka/fakta kunci), `minimal_formula_badge` (Rumus/senyawa singkat).\n"
+        "- Do NOT repeat the exact same `mechanism.kind` in two consecutive scenes!\n"
+        "DIAGRAM / MECHANISM VISUAL RULES (PRECISION ENGINE VARIETY & ZERO PLACEHOLDERS!):\n"
+        "- MATCH EVERY SCENE TO ITS TRUE SCIENTIFIC ENGINE from `mechanism_bank`! Prefer specific mechanistic engines when relevant (`receptor_binding` / preset `enzyme_substrate_lock`, `phase_transition` / preset `thermal_expansion_burst`, `molecular_reaction`, `osmosis_membrane`, `protein_cleavage`, `surface_surfactant`, `acid_base_bubble`, `crystal_lattice`, `math_geometry`, `force_wave`), alongside neutral templates (`concept_comparison`, `process_flow`, `highlight_stat`, `minimal_formula_badge`).\n"
         "- `mechanical_stress` / `polymer_crosslink` IS STRICTLY FORBIDDEN unless the topic is genuinely mechanics/material strength/polymers.\n"
         "- `redox_reaction` / `electron_transfer` IS STRICTLY FORBIDDEN unless there is actual electron transfer / oxidation-reduction.\n"
         "- NEVER output placeholders like 'Molekul A', 'Molekul B', 'Actor A', 'SOLUSI:', 'REAKSI', or 'Produk'! "
@@ -762,16 +783,16 @@ def run_agent_5_video_qa(
             "Inspect the attached 4-6 keyframe contact sheet image carefully alongside Gate 0 checks, script, and diagram specs. "
             "Be RUTHLESS and objective — do NOT pass defective videos! Check EVERY item:\n"
             "0. SAFETY FIRST: Any nudity, suggestive, violent, or inappropriate frame = automatic FAIL (`revision_target: 'asset_scout'`).\n"
-            "1. Full-screen 9:16 B-Roll Relevance & Cleanliness: Confirm every scene fills 9:16 cleanly (NO small 16:9 box over static blur, "
+            "1. FIRST-FRAME EMOTIONAL HOOK (0-3s) & 9:16 B-Roll Cleanliness: Frame 1 MUST grab immediate attention and fill 9:16 cleanly (NO small 16:9 box over static blur, "
             "NO university/channel bumpers like PennState or LIFE IN THE LAB, NO lecture slides, NO Arduino LCDs in biology topics, "
             "NO unrelated animals, NO watermarks/UI). Flag mismatched clips with `revision_target: 'asset_scout'` & exact `affected_scenes`.\n"
-            "2. Science Consistency (Script vs Diagram JSON): Explicitly verify EVERY scene's narration matches its diagram (`mechanism.kind`, "
+            "2. Science & Mechanistic Engine Precision (Script vs Diagram JSON): Explicitly verify EVERY scene's narration matches its diagram (`mechanism.kind`, "
             "`actor_a`, `actor_b`, `result`). REJECT ANY scientific contradiction (e.g. nonpolar capsaicin reacting/dissolving in plain water, "
-            "`mechanical_stress` in non-mechanics topics, `redox_reaction` without redox) OR ANY placeholder (`Molekul A`, `Molekul B`, `SOLUSI:`, `REAKSI`).\n"
+            "`mechanical_stress` in non-mechanics topics, `redox_reaction` without redox), generic placeholder (`Molekul A`, `Molekul B`, `SOLUSI:`, `REAKSI`), or lazy generic diagram when a clear mechanistic engine (`receptor_binding`, `phase_transition`, `osmosis_membrane`, `protein_cleavage`, etc.) applies.\n"
             "3. Zero Text Clipping & Contrast: Confirm 0% clipped/truncated labels (`diasi U`, `npone`, `...`), sharp subtitles in safe zone, "
             "and mascots never blocking subtitles or diagram text.\n"
-            "4. Shorts Pacing, Audio & YouTube Closing: Confirm duration <=58s (ideal 30-48s), Gate 0 silent gaps <=0.6s, NO static reference end-card "
-            "or 'Thank you for watching', and NO TikTok/IG 'follow' CTA (must be seamless loop or YouTube 'Subscribe').\n"
+            "4. Shorts Pacing (35-48s ideal), SFX/VO Sync & Interactive YouTube Closing: Confirm duration <=58s (ideal 35-48s), Gate 0 silent gaps <=0.6s, NO static reference end-card "
+            "or 'Thank you for watching', and NO TikTok/IG 'follow' CTA (must be seamless loop or interactive comment-prompt + YouTube 'Subscribe').\n"
             f"Set `passed: true` ONLY if Gate 0 passed AND pre_render_gate0_ok AND overall_score >= {min_qa} AND ZERO defects above exist."
         ),
         user_payload={
@@ -979,8 +1000,8 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
             f"thanking them, then ask a super easy 1-word binary poll tied to this topic so viewers immediately comment!"
             if state.requested_by
             else (
-                "COMMENT-BOOSTER PINNED COMMENT RULE: Pose ONE playful, specific 1-word debate or confession "
-                "tied directly to THIS video's phenomenon, followed briefly by: 'Subscribe & mau bahas keanehan sains apa lagi? Tulis di bawah!' "
+                "COMMENT & SHARE BOOSTER PINNED COMMENT RULE: Pose ONE specific, controversial/playful 1-word debate or binary vote ('Tim A atau B?') "
+                "tied directly to THIS video's phenomenon, followed briefly by: 'Subscribe & tag/bagikan ke teman yang perlu tahu!' "
                 "FORBIDDEN WORD: NEVER use 'follow' anywhere in YouTube title, caption, or pinned_comment (always use 'Subscribe')."
             )
         )
@@ -993,9 +1014,9 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
             system_prompt=(
                 "You are Agent 7 (High-CTR Shorts Packaging & Social Media Publisher) for @kimiabill (YouTube Shorts). "
                 "Create viral, non-spoiler thumbnail copy AND platform-tailored Indonesian title, punchy caption, "
-                "hashtags, and a conversation-starting `pinned_comment`, strictly respecting `owner_directives`.\n"
+                "hashtags, and a high-engagement conversation-starting `pinned_comment`, strictly respecting `owner_directives`.\n"
                 "YOUTUBE RULE: NEVER use the word 'follow' anywhere; always use 'Subscribe'.\n"
-                "PLATFORM TITLE RULE: `platform_copies[].title` MUST be **3 to 6 punchy words** (<=45 chars) with ZERO spoiler.\n"
+                "PLATFORM TITLE RULE: `platform_copies[].title` MUST be **3 to 6 punchy words** (<=45 chars) with ZERO spoiler — mirror winning patterns like 'Obat Tinggalkan Sidik Jari Usus!'.\n"
                 "COVER THUMBNAIL COPY RULE: `thumbnail_badge` 1-2 words (<=16 chars), `thumbnail_headline_top` 1-3 words (<=15 chars), "
                 "`thumbnail_headline_main` 2-3 curiosity words (<=14 chars).\n"
                 f"{req_a7_note}"

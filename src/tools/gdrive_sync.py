@@ -793,6 +793,40 @@ def update_youtube_publish_status(
     return _post_webhook(yt_url, payload, timeout=90, token_override=yt_tok)
 
 
+def post_youtube_comment(video_id: str, comment_text: str) -> dict[str, Any]:
+    """Post a top-level comment on a public or unlisted YouTube video (non-blocking helper)."""
+    vid = (video_id or "").strip()
+    txt = (comment_text or "").strip()[:800]
+    if not vid or not txt:
+        return {"ok": False, "skipped": "missing_args"}
+    access_token = _get_direct_youtube_access_token()
+    if access_token:
+        try:
+            r = requests.post(
+                "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"},
+                json={"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": txt}}}},
+                timeout=25,
+            )
+            return {"ok": r.status_code in (200, 201), "status_code": r.status_code}
+        except Exception as exc:
+            return {"ok": False, "error": _redact_url_secrets(str(exc))}
+
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return {"ok": False, "error": "no_webhook"}
+    yt_url, yt_tok = _resolve_youtube_webhook(raw_url)
+    try:
+        return _post_webhook(
+            yt_url,
+            {"action": "post_comment", "video_id": vid, "comment_text": txt},
+            timeout=45,
+            token_override=yt_tok,
+        )
+    except Exception as exc:
+        return {"ok": False, "error": _redact_url_secrets(str(exc))}
+
+
 def delete_youtube_video(video_id: Optional[str]) -> dict[str, Any]:
     """Delete an unlisted draft YouTube video (on revise/reject) via OAuth API or Apps Script webhook."""
     vid = (video_id or "").strip()

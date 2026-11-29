@@ -289,8 +289,22 @@ def build_agent1_brief(
         else ("KIMIA DAPUR • Sains Sehari-hari di Rumah" if kitchen_chemistry_mode else "")
     )
     ratio_guidance = compute_topic_bucket_guidance(base_dir)
-    recent_hist_titles = [str(r.get("title") or "") for r in load_published_history(base_dir)[-20:] if r.get("title")]
+    pub_hist = load_published_history(base_dir)
+    recent_hist_titles = [str(r.get("title") or "") for r in pub_hist[-20:] if r.get("title")]
     rejected_titles = [str(r.get("title") or "") for r in load_rejected_topics(base_dir)[-20:] if r.get("title")]
+
+    disc_counts: dict[str, int] = {d: 0 for d in ("kimia", "fisika", "matematika", "medisinal", "biologi")}
+    for d_key, d_val in (memory.discipline_counts() or {}).items():
+        if d_key in disc_counts:
+            disc_counts[d_key] = max(disc_counts[d_key], int(d_val or 0))
+    hist_disc_counts: dict[str, int] = {d: 0 for d in disc_counts}
+    for row in pub_hist:
+        d = str(row.get("discipline") or "").strip().lower()
+        if d in hist_disc_counts:
+            hist_disc_counts[d] += 1
+    for d in disc_counts:
+        disc_counts[d] = max(disc_counts[d], hist_disc_counts[d])
+    underrepresented = [k for k, _v in sorted(hist_disc_counts.items(), key=lambda kv: (kv[1], kv[0]))]
 
     return {
         "mode_recommended": mode,
@@ -302,7 +316,8 @@ def build_agent1_brief(
         "idea_bank_fallback_candidates": fallback_ideas,
         "indonesian_viral_style_benchmarks": VIRAL_STYLE_BENCHMARKS,
         "inspiration_channel_titles": id_inspo[:9],
-        "discipline_balance_so_far": memory.discipline_counts(),
+        "discipline_balance_so_far": hist_disc_counts,
+        "underrepresented_disciplines": underrepresented,
         "past_topics_to_avoid": past[:15],
         "recent_published_titles": recent_hist_titles,
         "rejected_topics_blacklist": rejected_titles,
