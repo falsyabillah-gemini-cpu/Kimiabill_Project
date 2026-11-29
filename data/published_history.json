@@ -392,5 +392,98 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261129_2000",
+    "published_at": "2026-11-29T20:06:30+07:00",
+    "published_at_wib": "2026-11-29T20:06:30+07:00",
+    "title": "Rahasia Cahaya Dingin Kunang-Kunang",
+    "topic_slug": "karat_cahaya_dingin_kunang_kunang",
+    "source_url": null,
+    "keywords": [
+      "cahaya",
+      "dingin",
+      "kunang",
+      "bioluminesensi",
+      "reaksi",
+      "enzimatis",
+      "luciferin",
+      "luciferase",
+      "efisiensi",
+      "konversi",
+      "energi",
+      "tinggi",
+      "tanpa",
+      "pelepasan",
+      "panas"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "biologi",
+    "section": "KARAT",
+    "youtube_url": "https://youtube.com/shorts/lqKREhme74s",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1b5dwC5KJppFFuXSjIFzgZ34niCfXNWXV",
+    "qa_score": 9.5,
+    "duration_sec": 29.792,
+    "hook_line": "Lampu rumahmu panas saat dipegang, tapi kenapa cahaya kunang-kunang sama sekali tak memancarkan panas?",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": 304.2,
+    "publish_mode": "public",
+    "agent_models": {
+      "Agent 1 (Ideasi Topik)": "gemini-3.5-flash (fallback dari gemini-3.8-flash)",
+      "Agent 2 (Auditor Hook)": "gemini-3.5-flash (fallback dari gemini-3.8-flash)",
+      "Agent 3 (Skrip & Storyboard)": "gemini-3.6-flash (fallback dari gemini-3.8-flash)",
+      "Agent 6 (Screening Klip)": "gemini-3.5-flash-lite (5x)",
+      "Agent Lain": "gemini-3.5-flash-lite",
+      "Agent 5 (QA Video v1)": "gemini-3.5-flash-lite (fallback dari gemini-3.8-flash)",
+      "Agent 7 (Packaging & SEO)": "gemini-3.5-flash-lite (fallback dari gemini-3.8-flash)"
+    },
+    "mechanisms_used": [
+      {
+        "scene_id": "scene_1",
+        "kind": "concept_comparison",
+        "title": "EFISIENSI ENERGI CAHAYA",
+        "actor_a": "Lampu Bohlam",
+        "actor_b": "Kunang-Kunang",
+        "result": "Bohlam Buang Panas",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_2",
+        "kind": "highlight_stat",
+        "title": "KONVERSI ENERGI MURNI",
+        "actor_a": "Efisiensi Cahaya",
+        "actor_b": "",
+        "result": "98% Cahaya Dingin",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_3",
+        "kind": "molecular_reaction",
+        "title": "REAKSI BIOLUMINESENSI",
+        "actor_a": "Luciferin + O₂",
+        "actor_b": "Enzim Luciferase",
+        "result": "Foton Cahaya Dingin",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_4",
+        "kind": "minimal_formula_badge",
+        "title": "FORMULA CAHAYA DINGIN",
+        "actor_a": "Luciferin + ATP",
+        "actor_b": "",
+        "result": "Cahaya Tanpa Kalor",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_5",
+        "kind": "process_flow",
+        "title": "TEKNOLOGI BIOLUMINESENSI",
+        "actor_a": "Oksidasi Kimia",
+        "actor_b": "Eksitasi Foton",
+        "result": "Emisi Cahaya Murni",
+        "preset_id": null
+      }
+    ]
   }
 ]
