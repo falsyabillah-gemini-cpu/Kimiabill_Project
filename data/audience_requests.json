@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "request_id": "req_001",
+    "requester_name": "@Bill_explains12",
+    "source_comment": "Kok air laut bisa asin ya? Bahas dong min",
+    "source_video_id": "QfTbL7vPiKQ",
+    "source_comment_id": "Ugwhtq8Dml7QLab-U3t4AaABAg",
+    "topic_title": "Misteri Asalnya Garam Air Laut",
+    "discipline": "kimia",
+    "status": "pending",
+    "created_week": "2026-11-29",
+    "fulfilled_episode_id": null,
+    "fulfilled_youtube_url": null
+  },
+  {
+    "request_id": "req_002",
+    "requester_name": "@yukki176yg",
+    "source_comment": "Apa benar tinggal di bawah tiang sutet bikin bodoh?",
+    "source_video_id": "QfTbL7vPiKQ",
+    "source_comment_id": "Ugx3l_1W3pCsvlcjUQN4AaABAg",
+    "topic_title": "Medan Elektromagnetik SUTET vs Otak",
+    "discipline": "fisika",
+    "status": "pending",
+    "created_week": "2026-11-29",
+    "fulfilled_episode_id": null,
+    "fulfilled_youtube_url": null
+  },
+  {
+    "request_id": "req_003",
+    "requester_name": "@ABLAYL-f2x",
+    "source_comment": "Bahas mekanisme obat cacing dong",
+    "source_video_id": "uwgjiMnCqnM",
+    "source_comment_id": "UgyYuJOOqkmEU71cItN4AaABAg",
+    "topic_title": "Cara Kerja Unik Obat Cacing di Tubuh",
+    "discipline": "medisinal",
+    "status": "pending",
+    "created_week": "2026-11-29",
+    "fulfilled_episode_id": null,
+    "fulfilled_youtube_url": null
+  },
+  {
+    "request_id": "req_004",
+    "requester_name": "@ayusawitrid",
+    "source_comment": "Bahas tentang kenapa cowo demam alay",
+    "source_video_id": "uwgjiMnCqnM",
+    "source_comment_id": "UgwnN4NyiZoFSsIN-Vd4AaABAg",
+    "topic_title": "Sains Imunitas Pria Saat Demam",
+    "discipline": "biologi",
+    "status": "pending",
+    "created_week": "2026-11-29",
+    "fulfilled_episode_id": null,
+    "fulfilled_youtube_url": null
+  }
+]

@@ -1,4 +1,4 @@
-PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-11-25)
+PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-11-29)
 ====================================================================
 
 1) LINK MENUJU GOOGLE AI FLOW
@@ -13,8 +13,8 @@ PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-11-25)
 
 3) LETAK FILE PROMPT MINGGUAN
    - Langsung di badan email ini (lihat bagian #5 di bawah)
-   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1jrXX00w4RkwzVGnPO7RjGhvuYG8AtUFv/view?usp=drivesdk)
-   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-11-25.txt
+   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1mGO6Ez5_k15uZ39uxep-28xrEsOxtu-s/view?usp=drivesdk)
+   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-11-29.txt
 
 4) CEK SISA KREDIT & PERENCANAAN PENGGUNAAN
    Agent tidak dapat membaca sisa kredit Google Flow secara otomatis karena tidak ada API saldo akun Google One/Flow.
@@ -22,44 +22,44 @@ Cek saldo langsung di pojok kanan atas profil Google Flow: https://labs.google/f
 Opsional: isi angka sisa kredit di GitHub Repo Variable `FLOW_CREDITS_REMAINING` agar jumlah prompt minggu depan otomatis menyesuaikan.
    Perkiraan kebutuhan 5 klip di bawah:
    - Mode hemat (Veo 3.1 Lite 720p, 10 cr/klip)     : ~50 kredit total
-   - Mode detail (Omni Flash 1.2 720p, 18-24 cr/klip): ~102 kredit total
+   - Mode detail (Omni Flash 1.2 720p, 18-24 cr/klip): ~100 kredit total
    Catatan: Google Flow juga memberi 50 kredit harian (tidak diakumulasi/no rollover).
 
 5) DAFTAR PROMPT SIAP SALIN KE GOOGLE AI FLOW (PILIHAN SAJA, TIDAK SEMUANYA)
 --------------------------------------------------------------------
-[1] Selasa 12:00 WIB (DAPUR) | Topik: Kenapa Iris Bawang Selalu Bikin Mata Perih Menangis?
-    Simpan di Drive sebagai : bawang_gas_sulfat.mp4
+[1] Senin 12:00 WIB (DAPUR) | Topik: Kenapa Iris Bawang Bikin Nangis?
+    Simpan di Drive sebagai : bawang_gas_enzim.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi mikroskopis gas syn-propanethial-S-oxide menguap dan bereaksi dengan lapisan air mata.
+    Kenapa pakai Flow       : Visualisasi makro enzim allinase merubah asam amino menjadi gas perih di udara.
     PROMPT (Copy-Paste)     :
-    Extreme macro 9:16 vertical video of fresh onion cells rupturing under a sharp blade, releasing invisible chemical vapor gas rising towards liquid droplets, high speed camera photorealistic cinematic laboratory lighting, no text, no watermark.
+    Extreme macro closeup 9:16 vertical video of onion cell walls breaking apart, microscopic enzymes reacting and releasing invisible vapor particles, laboratory science aesthetic, photorealistic, cinematic lighting, no text.
 
-[2] Rabu 12:00 WIB (DAPUR) | Topik: Kenapa Minyak Goreng Panas Meledak Dahsyat Kena Setetes Air?!
-    Simpan di Drive sebagai : minyak_air_meledak.mp4
-    Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~24 cr)
-    Kenapa pakai Flow       : Efek memuai 1600x lipat air di bawah minyak mendidih secara instan sangat sulit ditangkap kamera biasa.
-    PROMPT (Copy-Paste)     :
-    Ultra slow motion 9:16 vertical view of a single water droplet sinking into hot golden cooking oil at 180°C, instantly flash-boiling into massive expanding steam bubble bursting oil droplets, photorealistic physics experiment, 1000fps, no text, no watermark.
-
-[3] Jumat 12:00 WIB (DAPUR) | Topik: Reaksi Maillard: Rahasia Kimia Kenapa Steak Wangi Banget!
-    Simpan di Drive sebagai : reaksi_maillard_steak.mp4
+[2] Selasa 19:00 WIB (REGULER) | Topik: Medan Elektromagnetik SUTET vs Otak
+    Simpan di Drive sebagai : sutet_elektromagnetik_otak.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Perubahan warna molekuler dan karamelisasi asam amino secara close-up ekstrem pada permukaan daging.
+    Kenapa pakai Flow       : Simulasi medan magnet tak terlihat di sekitar kabel tegangan tinggi mendekati sel saraf otak.
     PROMPT (Copy-Paste)     :
-    Cinematic macro 9:16 vertical shot of raw meat surface contacting a searing hot cast-iron skillet, immediate sizzling, protein amino acids turning rich caramelized golden brown, molecular reaction, hyper-realistic depth of field, no text, no watermark.
+    Cinematic 9:16 vertical video showing glowing electromagnetic wave pulses radiating from giant high-voltage power lines towards a human head silhouette, scientific visualization style, dark background, highly detailed.
 
-[4] Kamis 19:00 WIB (REGULER) | Topik: Proses Oksidasi Kilat Pembentukan Karat Besi
-    Simpan di Drive sebagai : karat_besi_oksidasi.mp4
-    Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~18 cr)
-    Kenapa pakai Flow       : Proses karat besi alami membutuhkan waktu hari, perlu efek time-lapse photorealistic mikroskopis.
-    PROMPT (Copy-Paste)     :
-    Time-lapse extreme macro 9:16 vertical view of shiny iron nail reacting with oxygen and moisture, orange-brown rust flakes blooming across the metallic lattice, scientific visual simulation, ultra high detail, dark background, no text, no watermark.
-
-[5] Sabtu 19:00 WIB (KARAT) | Topik: Korosi Asam Klorida Lambung Terhadap Logam
-    Simpan di Drive sebagai : asam_lambung_pelarutan.mp4
+[3] Kamis 12:00 WIB (DAPUR) | Topik: Kalori Nasi Dingin Lebih Rendah
+    Simpan di Drive sebagai : nasi_dingin_pati.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Eksperimen berbahaya melepaskan gas asam korosif, ideal digenerate AI secara aman.
+    Kenapa pakai Flow       : Animasi 3D struktur molekul pati amilosa yang merapat membentuk kristal saat suhu turun.
     PROMPT (Copy-Paste)     :
-    Macro 9:16 vertical laboratory footage of concentrated hydrochloric acid dissolving a piece of metal alloy, violent bubbling effervescence and chemical vapor, moody scientific lighting, photorealistic physics, no text, no watermark.
+    Macro 3D animation 9:16 vertical video of starch molecules retrograding and locking into rigid crystalline chains inside cooling rice grains, scientific laboratory lighting, photorealistic texture.
+
+[4] Sabtu 19:00 WIB (KARAT) | Topik: Biopolimer Alami Pelindung Sel Tubuh
+    Simpan di Drive sebagai : biopolimer_sel_tubuh.mp4
+    Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
+    Kenapa pakai Flow       : Visualisasi mikroskopis membran sel manusia dilapisi jaring pelindung biopolimer alami.
+    PROMPT (Copy-Paste)     :
+    Microscopic 9:16 vertical B-roll of human cellular membrane reinforcing its defense barrier with organic biopolymer mesh, glowing molecular bonds, medical science documentary style, photorealistic.
+
+[5] Minggu 19:00 WIB (KARAT) | Topik: Mekanisme Metabolisme Tidur Ekstrem
+    Simpan di Drive sebagai : metabolisme_tidur_otak.mp4
+    Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
+    Kenapa pakai Flow       : Visualisasi aliran cairan serebrospinal membersihkan racun otak saat manusia tidur nyenyak.
+    PROMPT (Copy-Paste)     :
+    Cinematic macro 9:16 vertical video of glowing cerebrospinal fluid washing through brain tissue neural pathways during deep sleep cycle, biomedical visualization, dark moody atmosphere, ultra-detailed.
 
 -- Kimiabill Studio Automated Planner

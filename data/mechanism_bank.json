@@ -138,6 +138,44 @@
       "default_result": "Misel Terbilas Air",
       "created_by": "seed_bank",
       "created_week": "2026-11-26"
+    },
+    {
+      "preset_id": "enzyme_substrate_lock",
+      "label_title": "SISI AKTIF ENZIM & SUBSTRAT",
+      "engine_kind": "receptor_binding",
+      "accent_color": "cyan",
+      "trigger_keywords": [
+        "enzim",
+        "substrat",
+        "katalis",
+        "situs",
+        "kunci"
+      ],
+      "default_actor_a": "Enzim Aktif",
+      "default_actor_b": "Substrat",
+      "default_result": "Produk Terurai",
+      "rationale": "Menyediakan preset visual spesifik untuk interaksi biokimia enzim dan substrat agar tidak menggunakan animasi reseptor generik.",
+      "created_by": "agent8_weekly_audit",
+      "created_week": "2026-11-29"
+    },
+    {
+      "preset_id": "thermal_expansion_burst",
+      "label_title": "PEMUAIAN TERMAL EKSTRIM",
+      "engine_kind": "phase_transition",
+      "accent_color": "orange",
+      "trigger_keywords": [
+        "uap",
+        "pemuaian",
+        "panas",
+        "mendidih",
+        "kalor"
+      ],
+      "default_actor_a": "Fasa Cair",
+      "default_actor_b": "Suhu Tinggi",
+      "default_result": "Ekspansi Volumetrik",
+      "rationale": "Preset khusus untuk visualisasi perubahan fasa dan pemuaian uap air pada fenomena dapur seperti minyak meledak.",
+      "created_by": "agent8_weekly_audit",
+      "created_week": "2026-11-29"
     }
   ]
 }

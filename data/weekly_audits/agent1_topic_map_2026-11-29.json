@@ -1,0 +1,163 @@
+{
+  "next_week_topic_map": [
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
+      "rationale": "Topik dapur populer dari kandidat dapur"
+    },
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "medisinal",
+      "planned_topic": "Cara Kerja Unik Obat Cacing",
+      "rationale": "Pending audience request @ABLAYL-f2x"
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Rahasia Garam Haluskan Kopi Pahit",
+      "rationale": "Topik dapur populer dari kandidat dapur"
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Medan Elektromagnetik SUTET vs Otak",
+      "rationale": "Pending audience request @yukki176yg"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Gorengan & Steak Wangi?",
+      "rationale": "Topik dapur Reaksi Maillard"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Pola Fibonacci Rahasia Pertumbuhan Tubuh",
+      "rationale": "Mengisi gap disiplin matematika"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "medisinal",
+      "planned_topic": "Kalori Nasi Dingin Lebih Rendah",
+      "rationale": "Topik dapur pati resisten"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Sains Imunitas Pria Saat Demam",
+      "rationale": "Pending audience request @ayusawitrid"
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Putih Telur Bening Jadi Padat",
+      "rationale": "Topik dapur denaturasi protein"
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Algoritma Jantung Berdetak Teratur",
+      "rationale": "Disiplin matematika harian praktis"
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Ragi Bikin Roti Mengembang?",
+      "rationale": "Topik dapur fermentasi ragi"
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "biologi",
+      "planned_topic": "Biopolimer Alami Pelindung Sel Tubuh",
+      "rationale": "KARAT weekend research biopolimer"
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Es Batu Rumah Keruh vs Kafe",
+      "rationale": "Topik dapur pembekuan terarah"
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "medisinal",
+      "planned_topic": "Mekanisme Metabolisme Tidur Ekstrem",
+      "rationale": "KARAT weekend research suhu dan tidur"
+    }
+  ],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Iris Bawang Bikin Nangis?",
+      "suggested_filename": "bawang_gas_enzim.mp4",
+      "why_flow_needed": "Visualisasi makro enzim allinase merubah asam amino menjadi gas perih di udara.",
+      "flow_prompt_en": "Extreme macro closeup 9:16 vertical video of onion cell walls breaking apart, microscopic enzymes reacting and releasing invisible vapor particles, laboratory science aesthetic, photorealistic, cinematic lighting, no text.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 19:00 WIB (REGULER)",
+      "topic_title": "Medan Elektromagnetik SUTET vs Otak",
+      "suggested_filename": "sutet_elektromagnetik_otak.mp4",
+      "why_flow_needed": "Simulasi medan magnet tak terlihat di sekitar kabel tegangan tinggi mendekati sel saraf otak.",
+      "flow_prompt_en": "Cinematic 9:16 vertical video showing glowing electromagnetic wave pulses radiating from giant high-voltage power lines towards a human head silhouette, scientific visualization style, dark background, highly detailed.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Kamis 12:00 WIB (DAPUR)",
+      "topic_title": "Kalori Nasi Dingin Lebih Rendah",
+      "suggested_filename": "nasi_dingin_pati.mp4",
+      "why_flow_needed": "Animasi 3D struktur molekul pati amilosa yang merapat membentuk kristal saat suhu turun.",
+      "flow_prompt_en": "Macro 3D animation 9:16 vertical video of starch molecules retrograding and locking into rigid crystalline chains inside cooling rice grains, scientific laboratory lighting, photorealistic texture.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Pelindung Sel Tubuh",
+      "suggested_filename": "biopolimer_sel_tubuh.mp4",
+      "why_flow_needed": "Visualisasi mikroskopis membran sel manusia dilapisi jaring pelindung biopolimer alami.",
+      "flow_prompt_en": "Microscopic 9:16 vertical B-roll of human cellular membrane reinforcing its defense barrier with organic biopolymer mesh, glowing molecular bonds, medical science documentary style, photorealistic.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Mekanisme Metabolisme Tidur Ekstrem",
+      "suggested_filename": "metabolisme_tidur_otak.mp4",
+      "why_flow_needed": "Visualisasi aliran cairan serebrospinal membersihkan racun otak saat manusia tidur nyenyak.",
+      "flow_prompt_en": "Cinematic macro 9:16 vertical video of glowing cerebrospinal fluid washing through brain tissue neural pathways during deep sleep cycle, biomedical visualization, dark moody atmosphere, ultra-detailed.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ]
+}

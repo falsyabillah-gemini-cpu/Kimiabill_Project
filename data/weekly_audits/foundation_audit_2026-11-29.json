@@ -1,0 +1,46 @@
+{
+  "audited_at_wib": "2026-11-29T20:57:04+07:00",
+  "week_ending": "2026-11-29",
+  "overall_status": "KRITIS",
+  "compile_ok": true,
+  "episodes_checked": 15,
+  "gh_runs_checked": 20,
+  "findings": [
+    {
+      "severity": "KRITIS",
+      "area": "Agent 7 / Auto-Upload",
+      "title": "1 episode minggu ini tidak mendapat link YouTube",
+      "detail": "Episode tanpa YouTube URL: ep_20261123_1827.",
+      "fix_hint": "Periksa batas payload 34 MB, Apps Script webhook logs, dan jalankan rescue upload bila artifact masih ada."
+    },
+    {
+      "severity": "TINGGI",
+      "area": "Jadwal Cron / SLA <=15m",
+      "title": "6 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB",
+      "detail": "ep_20261123_1936_t3 (+44m -> 19:44 WIB); ep_20261124_1228 (+40m -> 12:40 WIB); ep_20261124_1924 (+60m -> 20:00 WIB); ep_20261125_1157 (+21m -> 12:21 WIB); ep_20261126_1521 (+211m -> 15:31 WIB)",
+      "fix_hint": "Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA."
+    },
+    {
+      "severity": "TINGGI",
+      "area": "Providers / Routing Model",
+      "title": "Mayoritas agent (7/15 episode) turun ke model ringan `flash-lite`",
+      "detail": "Model utama/menengah sering kena 503/limit/timeout sebelum mencapai Agent 3/5.",
+      "fix_hint": "Cek status kuota Gemini API Key & urutan fallback model di src/providers.py / config/agents.yaml."
+    },
+    {
+      "severity": "SEDANG",
+      "area": "Kecepatan Produksi",
+      "title": "2 episode berdurasi produksi >20 menit",
+      "detail": "ep_20261123_1936_t3 (20m), ep_20261125_1157 (22m)",
+      "fix_hint": "Optimalkan screening footage Agent 6 / timeout API model."
+    },
+    {
+      "severity": "KRITIS",
+      "area": "GitHub Actions Workflow",
+      "title": "6 workflow run mingguan gagal/dibatalkan",
+      "detail": "#46263208381 (failure), #46256570562 (failure), #45838262401 (cancelled), #45834555762 (failure), #45762433092 (failure)",
+      "fix_hint": "Baca log run gagal di GitHub Actions dan bereskan akar error-nya."
+    }
+  ],
+  "markdown_block": "## Audit Pondasi Sistem & Workflow Mingguan (Antigravity System Check — Status: KRITIS)\n- **Cakupan Pemeriksaan:** Compile Python `src/` (OK), 15 episode minggu ini di arsip, SLA keterlambatan <=15 menit, stabilitas model & fallback, serta 20 run GitHub Actions terakhir.\n- **[KRITIS] Agent 7 / Auto-Upload — 1 episode minggu ini tidak mendapat link YouTube:** Episode tanpa YouTube URL: ep_20261123_1827. *(Saran: Periksa batas payload 34 MB, Apps Script webhook logs, dan jalankan rescue upload bila artifact masih ada.)*\n- **[TINGGI] Jadwal Cron / SLA <=15m — 6 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB:** ep_20261123_1936_t3 (+44m -> 19:44 WIB); ep_20261124_1228 (+40m -> 12:40 WIB); ep_20261124_1924 (+60m -> 20:00 WIB); ep_20261125_1157 (+21m -> 12:21 WIB); ep_20261126_1521 (+211m -> 15:31 WIB) *(Saran: Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA.)*\n- **[TINGGI] Providers / Routing Model — Mayoritas agent (7/15 episode) turun ke model ringan `flash-lite`:** Model utama/menengah sering kena 503/limit/timeout sebelum mencapai Agent 3/5. *(Saran: Cek status kuota Gemini API Key & urutan fallback model di src/providers.py / config/agents.yaml.)*\n- **[SEDANG] Kecepatan Produksi — 2 episode berdurasi produksi >20 menit:** ep_20261123_1936_t3 (20m), ep_20261125_1157 (22m) *(Saran: Optimalkan screening footage Agent 6 / timeout API model.)*\n- **[KRITIS] GitHub Actions Workflow — 6 workflow run mingguan gagal/dibatalkan:** #46263208381 (failure), #46256570562 (failure), #45838262401 (cancelled), #45834555762 (failure), #45762433092 (failure) *(Saran: Baca log run gagal di GitHub Actions dan bereskan akar error-nya.)*\n\n👉 **Butuh Konfirmasi:** Balas **`bereskan`** di chat Antigravity kalau kamu ingin temuan di atas langsung saya perbaiki sekarang."
+}
