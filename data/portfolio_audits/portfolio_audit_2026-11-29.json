@@ -1,0 +1,372 @@
+{
+  "generated_at_wib": "2026-11-29 21:24 WIB",
+  "date": "2026-11-29",
+  "report_title": "KIMIABILL ECOSYSTEM — PORTFOLIO CEO REPORT",
+  "active_units_count": 3,
+  "standby_units": [
+    "Kantor Produk Digital"
+  ],
+  "kpis": {
+    "active_units": 3,
+    "overall_reliability_pct": 91.9,
+    "runs_ok": 57,
+    "runs_total": 62,
+    "total_yt_views": 17964,
+    "total_yt_subs": 60
+  },
+  "units": [
+    {
+      "id": "yt_id",
+      "name": "Kimiabill (YouTube ID)",
+      "handle": "@kimiabill",
+      "type": "youtube",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Project",
+      "health": "SEHAT",
+      "subscribers": 60,
+      "total_views": 17908,
+      "avg_recent_views": 950,
+      "video_count": 17,
+      "history_count": 15,
+      "avg_qa": 9.29,
+      "top_videos": [
+        {
+          "title": "Obat Tinggalkan Sidik Jari di Usus!",
+          "views": 1339,
+          "likes": 28
+        },
+        {
+          "title": "Logam Perak Meniru Zat Radioaktif Berb",
+          "views": 1333,
+          "likes": 21
+        },
+        {
+          "title": "Tanaman Tembakau Jadi Pabrik Obat Kank",
+          "views": 1330,
+          "likes": 22
+        },
+        {
+          "title": "Kenapa Daging Jadi Empuk Direndam Paru",
+          "views": 1310,
+          "likes": 21
+        },
+        {
+          "title": "Rahasia Dapur Panas Meledak",
+          "views": 1307,
+          "likes": 18
+        }
+      ],
+      "runs": {
+        "total": 19,
+        "success": 17,
+        "failure": 2,
+        "success_rate_pct": 89.5,
+        "failed_workflows": [
+          "Kimiabill Daily Auto-Video (failure, 2026-11-29 12:37Z)",
+          "Kimiabill Daily Auto-Video (failure, 2026-11-29 11:18Z)"
+        ],
+        "recent_runs": [
+          {
+            "name": "pages build and deployment",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:57:28Z"
+          },
+          {
+            "name": "Kimiabill Weekly Social Media Audit (Agent 8)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:55:56Z"
+          },
+          {
+            "name": "pages build and deployment",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:06:33Z"
+          },
+          {
+            "name": "Kimiabill Daily Auto-Video",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:00:16Z"
+          },
+          {
+            "name": "Kimiabill Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-11-29T12:38:33Z"
+          },
+          {
+            "name": "Kimiabill Daily Auto-Video",
+            "conclusion": "failure",
+            "created_at": "2026-11-29T12:37:02Z"
+          },
+          {
+            "name": "Kimiabill Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-11-29T12:22:50Z"
+          },
+          {
+            "name": "Kimiabill Daily Auto-Video",
+            "conclusion": "failure",
+            "created_at": "2026-11-29T11:18:20Z"
+          }
+        ]
+      },
+      "milestone_label": "YPP Tier 1 (Subscribers)",
+      "milestone_current": 60,
+      "milestone_target": 500,
+      "milestone_pct": 12.0,
+      "strengths": [
+        "60 subs & 17,908 total views (950 avg views 8 video baru)",
+        "Skor QA video tinggi (9.29/10, 15 ep tercatat)",
+        "Bot Telegram 2-arah + SFX transisi/animasi & notif 2x aktif"
+      ],
+      "issues": [
+        "Apps Script YT ID belum punya izin youtube.force-ssl (pinned comment gagal)",
+        "Beberapa episode butuh 4x revisi footage (~22 menit)"
+      ],
+      "source_mode": "youtube_api_live"
+    },
+    {
+      "id": "yt_eng",
+      "name": "Bill Explains (YouTube ENG)",
+      "handle": "@bill_explains",
+      "type": "youtube",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Project_Eng",
+      "health": "SEHAT",
+      "subscribers": 0,
+      "total_views": 56,
+      "avg_recent_views": 28,
+      "video_count": 9,
+      "history_count": 9,
+      "avg_qa": 9.5,
+      "top_videos": [],
+      "runs": {
+        "total": 20,
+        "success": 20,
+        "failure": 0,
+        "success_rate_pct": 100.0,
+        "failed_workflows": [],
+        "recent_runs": [
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-11-29T14:22:47Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T14:20:23Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T14:15:20Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:56:25Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:45:22Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T13:31:42Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-11-28T16:19:52Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-11-28T15:33:19Z"
+          }
+        ]
+      },
+      "milestone_label": "YPP Global Tier 1 (Subscribers)",
+      "milestone_current": 0,
+      "milestone_target": 500,
+      "milestone_pct": 1.0,
+      "strengths": [
+        "Channel baru rilis 2 Shorts perdana (total 56 views awal)",
+        "Skor QA video tinggi (9.5/10, 9 ep tercatat)",
+        "Auto-thumbnail, auto-comment YT & Telegram berjalan di hari ke-1"
+      ],
+      "issues": [
+        "Secret ENG_YOUTUBE_WEBHOOK_URL belum dihubungkan untuk stats API live"
+      ],
+      "source_mode": "github_and_public_probe"
+    },
+    {
+      "id": "threads_affiliate",
+      "name": "Kantor Affiliate (Threads + Shopee)",
+      "handle": "Threads Affiliate",
+      "type": "threads_affiliate",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Foundation",
+      "health": "PERHATIAN",
+      "pending_queue": 46,
+      "published_count": 5,
+      "draft_only_count": 2,
+      "log_count": 17,
+      "comments_count": 0,
+      "threads_api": {
+        "connected": false,
+        "reason": "THREADS_ACCESS_TOKEN / THREADS_USER_ID belum dipasang di GitHub Secrets repo ini"
+      },
+      "runs": {
+        "total": 23,
+        "success": 20,
+        "failure": 3,
+        "success_rate_pct": 87.0,
+        "failed_workflows": [
+          "Kantor Agent - Publish Konten (3x Sehari) (cancelled, 2026-11-26 17:26Z)",
+          "Kantor Agent - Publish Konten (3x Sehari) (failure, 2026-11-26 05:54Z)",
+          "Kantor Agent 6 - Riset & Audit Threads (Tiap 3 Hari) (failure, 2026-11-25 16:27Z)"
+        ],
+        "recent_runs": [
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T10:51:12Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-11-29T05:51:53Z"
+          },
+          {
+            "name": "Kantor Agent - Admin Komentar & Cek Stok (21.00 WIB)",
+            "conclusion": "success",
+            "created_at": "2026-11-28T14:46:51Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-11-28T13:59:00Z"
+          },
+          {
+            "name": "Kantor Agent 6 - Riset & Audit Threads (Tiap 3 Hari)",
+            "conclusion": "success",
+            "created_at": "2026-11-28T12:40:13Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-11-28T10:50:31Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-11-28T05:52:19Z"
+          },
+          {
+            "name": "Kantor Agent - Admin Komentar & Cek Stok (21.00 WIB)",
+            "conclusion": "success",
+            "created_at": "2026-11-27T14:52:39Z"
+          }
+        ]
+      },
+      "milestone_label": "Target Produk Live Mingguan (3x/hari)",
+      "milestone_current": 5,
+      "milestone_target": 21,
+      "milestone_pct": 23.8,
+      "strengths": [
+        "LIVE di Threads (5 post + reply link, 46 PENDING stok ~15 hari)",
+        "Publish 3x/hari & Admin 21.00 WIB sukses beruntun"
+      ],
+      "issues": [
+        "Workflow gagal: Kantor Agent - Publish Konten (3x Sehari) (cancelled, 2026-11-26 17:26Z)",
+        "Token API Threads Insights belum dipasang (belum baca views/klik)"
+      ],
+      "live_logs": [
+        {
+          "tanggal_wib": "2026-11-28 13:12:28 WIB",
+          "produk": "Aturan 3 barang di permukaan meja biar fokus kerja gak pecah",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18079554410769091"
+        },
+        {
+          "tanggal_wib": "2026-11-28 17:59:31 WIB",
+          "produk": "Kebiasaan masak simpel di kosan vs jajan terus",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18120600878086856"
+        },
+        {
+          "tanggal_wib": "2026-11-28 21:13:51 WIB",
+          "produk": "Homedoki Meja belajar Minimalis/ Meja Komputer / Meja Gaming / Meja Kantor / Meja Rias Panjang / Meja Kamar Tidur Sederhana",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18001233333045900"
+        },
+        {
+          "tanggal_wib": "2026-11-29 13:15:54 WIB",
+          "produk": "Kebiasaan kecil bikin meja kerja gak sumpek",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18107582057633716"
+        },
+        {
+          "tanggal_wib": "2026-11-29 18:10:40 WIB",
+          "produk": "Trik beres-beres kamar kos sempit dalam 10 menit",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18655607398017776"
+        }
+      ],
+      "source_mode": "live_sheet+gh_runs"
+    }
+  ],
+  "priority_fixes": [
+    {
+      "unit": "Kimiabill (YouTube ID)",
+      "severity": "KRITIS",
+      "title": "Apps Script YT ID belum punya izin youtube.force-ssl (pi",
+      "action": "Apps Script YT ID belum punya izin youtube.force-ssl (pinned comment gagal) / Beberapa episode butuh 4x revisi foot"
+    },
+    {
+      "unit": "Bill Explains (YouTube ENG",
+      "severity": "PERHATIAN",
+      "title": "Secret ENG_YOUTUBE_WEBHOOK_URL belum dihubungkan untuk s",
+      "action": "Secret ENG_YOUTUBE_WEBHOOK_URL belum dihubungkan untuk stats API live"
+    },
+    {
+      "unit": "Kantor Affiliate (Threads ",
+      "severity": "KRITIS",
+      "title": "Workflow gagal: Kantor Agent - Publish Konten (3x Sehari",
+      "action": "Workflow gagal: Kantor Agent - Publish Konten (3x Sehari) (cancelled, 2026-11-26 17:26Z) / Token API Threads Insigh"
+    }
+  ],
+  "deltas": {
+    "subs_delta": 5,
+    "views_delta": 9553,
+    "prev_date": "2026-11-26"
+  },
+  "synergy_flows": [
+    "Kimiabill ID mendominasi 17908 views, siap lintas-promosi materi sains ke Bill Explains.",
+    "Bill Explains menambah jangkauan global dengan 9 video meski webhook stats API belum aktif.",
+    "Kantor Affiliate simpan 46 antrean konten, siap dorong konversi trafik dari YouTube ID.",
+    "Ekosistem stabil dengan 3 unit aktif, siap integrasikan data insights lintas platform."
+  ],
+  "roadmap": [
+    [
+      "Izin OAuth",
+      "Perbarui izin youtube.force-ssl pada Apps Script Kimiabill ID agar pinned comment lancar."
+    ],
+    [
+      "Webhook ENG",
+      "Hubungkan Secret ENG_YOUTUBE_WEBHOOK_URL untuk sinkronisasi data live Bill Explains."
+    ],
+    [
+      "Reset Affiliate",
+      "Perbaiki workflow Kantor Agent Publish Konten dan pasang Token API Threads Insights."
+    ],
+    [
+      "Esklasi Produk",
+      "Aktivasikan standby unit Kantor Produk Digital untuk monetisasi trafik 9553 views baru."
+    ]
+  ]
+}

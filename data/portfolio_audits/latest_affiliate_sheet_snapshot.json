@@ -1,11 +1,12 @@
 {
-  "captured_at_wib": "2026-11-26 22:20 WIB",
+  "captured_at_wib": "2026-11-29 21:25 WIB",
   "sheet_id": "1PZ024Tr8kONsIlKf68i2Y-YQLX3BFKhOmS3pvl2BRcc",
   "status_counts": {
     "CONTOH": 2,
-    "PUBLISHED": 3,
+    "PUBLISHED": 5,
     "DRAFT_ONLY": 2,
-    "PENDING": 49
+    "PROCESSING": 1,
+    "PENDING": 46
   },
   "category_counts": {
     "Meja Kerja": 1,
@@ -16,7 +17,7 @@
     "Aksesoris Meja": 9,
     "Rak & Organizer": 9
   },
-  "log_count": 7,
+  "log_count": 17,
   "live_logs": [
     {
       "tanggal_wib": "2026-11-24 21:20:28 WIB",
@@ -66,10 +67,80 @@
       "mode": "LIVE",
       "status": "PUBLISHED",
       "post_id": "18352416712268868"
+    },
+    {
+      "tanggal_wib": "2026-11-27 00:39:35 WIB",
+      "produk": "Kebiasaan kecil bikin meja kerja gak sumpek",
+      "mode": "DRY_RUN",
+      "status": "DRY_RUN",
+      "post_id": ""
+    },
+    {
+      "tanggal_wib": "2026-11-27 00:47:14 WIB",
+      "produk": "Trik beres-beres kamar kos sempit dalam 10 menit",
+      "mode": "DRY_RUN",
+      "status": "DRY_RUN",
+      "post_id": ""
+    },
+    {
+      "tanggal_wib": "2026-11-27 13:13:12 WIB",
+      "produk": "Diskusi setup kerja tim lampu monitor vs lampu meja biasa",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18080399147766595"
+    },
+    {
+      "tanggal_wib": "2026-11-27 18:11:41 WIB",
+      "produk": "Barang kosan yang keliatan sepele tapi ngaruh banget tiap pagi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18098959301443381"
+    },
+    {
+      "tanggal_wib": "2026-11-27 21:30:18 WIB",
+      "produk": "Lampu Meja Komputer Jepit LED 3 Warna Cahaya – USB Clamp Desk Lamp for Laptop & PC",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18113258558239250"
+    },
+    {
+      "tanggal_wib": "2026-11-28 13:12:28 WIB",
+      "produk": "Aturan 3 barang di permukaan meja biar fokus kerja gak pecah",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18079554410769091"
+    },
+    {
+      "tanggal_wib": "2026-11-28 17:59:31 WIB",
+      "produk": "Kebiasaan masak simpel di kosan vs jajan terus",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18120600878086856"
+    },
+    {
+      "tanggal_wib": "2026-11-28 21:13:51 WIB",
+      "produk": "Homedoki Meja belajar Minimalis/ Meja Komputer / Meja Gaming / Meja Kantor / Meja Rias Panjang / Meja Kamar Tidur Sederhana",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18001233333045900"
+    },
+    {
+      "tanggal_wib": "2026-11-29 13:15:54 WIB",
+      "produk": "Kebiasaan kecil bikin meja kerja gak sumpek",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18107582057633716"
+    },
+    {
+      "tanggal_wib": "2026-11-29 18:10:40 WIB",
+      "produk": "Trik beres-beres kamar kos sempit dalam 10 menit",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18655607398017776"
     }
   ],
   "comments_count": 0,
-  "audit_riset_count": 1,
+  "audit_riset_count": 2,
   "settings": {
     "Niche_Utama": "Gadget Meja Kerja & Perlengkapan Kos/Rumah Tangga",
     "Gaya_Bahasa_Threads": "Santai, jujur, conversational, seperti teman merekomendasikan barang (bukan bahasa iklan kaku)",
