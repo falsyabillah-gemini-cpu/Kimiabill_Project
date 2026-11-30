@@ -38,9 +38,10 @@
       "day_label": "Selasa",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Rahasia Garam Haluskan Kopi Pahit",
-      "rationale": "Topik dapur populer dari kandidat dapur"
+      "discipline": "medisinal",
+      "planned_topic": "Kangkung Bikin Ngantuk? Mitos atau Fakta?!",
+      "rationale": "Request langsung Owner untuk DAPUR: kalium, magnesium, L-triptofan & postprandial somnolence (kit_13)",
+      "owner_pinned": true
     },
     {
       "day_label": "Selasa",
@@ -54,9 +55,10 @@
       "day_label": "Rabu",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Kenapa Gorengan & Steak Wangi?",
-      "rationale": "Topik dapur Reaksi Maillard"
+      "discipline": "biologi",
+      "planned_topic": "Benarkah Bayam Bikin Otot Besar?",
+      "rationale": "Request langsung Owner untuk DAPUR: salah ketik koma desimal abad ke-19, zat besi non-heme & ekdisteron (kit_14)",
+      "owner_pinned": true
     },
     {
       "day_label": "Rabu",
@@ -71,8 +73,9 @@
       "slot_time_wib": "12:00",
       "section": "DAPUR",
       "discipline": "medisinal",
-      "planned_topic": "Kalori Nasi Dingin Lebih Rendah",
-      "rationale": "Topik dapur pati resisten"
+      "planned_topic": "Cara Whey Protein Bantu Diet Gym!",
+      "rationale": "Request langsung Owner untuk DAPUR: leusin mTOR, Thermic Effect of Food (20-30%), & supresi hormon lapar ghrelin (kit_15)",
+      "owner_pinned": true
     },
     {
       "day_label": "Kamis",
@@ -87,8 +90,9 @@
       "slot_time_wib": "12:00",
       "section": "DAPUR",
       "discipline": "kimia",
-      "planned_topic": "Putih Telur Bening Jadi Padat",
-      "rationale": "Topik dapur denaturasi protein"
+      "planned_topic": "Kenapa Seduh Kopi & Gula Harus Air Panas?",
+      "rationale": "Request langsung Owner untuk DAPUR: energi kinetik suhu tinggi mempercepat difusi ekstraksi & pelarutan endotermik gula (kit_16)",
+      "owner_pinned": true
     },
     {
       "day_label": "Jumat",
@@ -102,9 +106,10 @@
       "day_label": "Sabtu",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "biologi",
-      "planned_topic": "Kenapa Ragi Bikin Roti Mengembang?",
-      "rationale": "Topik dapur fermentasi ragi"
+      "discipline": "kimia",
+      "planned_topic": "Rahasia Kopi Instan Larut Tanpa Ampas!",
+      "rationale": "Request langsung Owner untuk DAPUR: ekstraksi & pengeringan spray/freeze-drying menyisakan kristal larut air dingin tanpa serat ampas (kit_17)",
+      "owner_pinned": true
     },
     {
       "day_label": "Sabtu",
@@ -118,9 +123,10 @@
       "day_label": "Minggu",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "fisika",
-      "planned_topic": "Es Batu Rumah Keruh vs Kafe",
-      "rationale": "Topik dapur pembekuan terarah"
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
+      "rationale": "Pelengkap DAPUR Minggu siang (enzim allinase & gas syn-propanethial-S-oxide)",
+      "owner_pinned": true
     },
     {
       "day_label": "Minggu",
