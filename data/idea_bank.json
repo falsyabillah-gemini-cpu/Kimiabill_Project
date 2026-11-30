@@ -377,6 +377,14 @@
       "phenomenon": "Kopi instan diseduh dan disaring serat selulosa ampasnya di pabrik, lalu dikeringkan dengan spray-drying atau freeze-drying menjadi kristal zat terlarut murni yang langsung larut di air dingin",
       "hook_3s": "Kopi biasa diseduh air dingin pasti gagal dan penuh ampas, kok kopi instan bisa langsung larut bersih?",
       "real_footage_keywords": ["instant coffee dissolving water", "iced coffee glass pouring", "coffee powder spoon"]
+    },
+    {
+      "id": "kit_18",
+      "discipline": "medisinal",
+      "title": "Kenapa Kopi Bikin Mules?!",
+      "phenomenon": "Asam klorogenat & senyawa kopi merangsang hormon gastrin serta kolesistokinin (CCK) yang mempercepat kontraksi peristaltik usus besar dalam hitungan menit, bahkan pada kopi decaf",
+      "hook_3s": "Minum kopi tanpa kafein pun tetap bikin perut mules lari ke toilet — ternyata ini biang kerok kimianya!",
+      "real_footage_keywords": ["pouring black coffee cup", "person holding stomach", "coffee beans macro"]
     }
   ]
 }

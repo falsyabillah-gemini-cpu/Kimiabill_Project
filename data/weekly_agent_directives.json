@@ -205,7 +205,7 @@
     "Variasikan jenis engine animasi (misalnya menggunakan osilasi, difusi, atau transisi fasa) agar visual tidak monoton."
   ],
   "agent_5_directives": [
-    "Lakukan uji QA dengan menitikberatkan pada daya tarik emosional frame pertama dan kelayakan durasi 38-56 detik.",
+    "Lakukan uji QA dengan menitikberatkan pada daya tarik emosional frame pertama dan kelayakan durasi 27-50 detik.",
     "Validasi bahwa sinkronisasi antara voiceover, teks on-screen, dan SFX berjalan sempurna tanpa jeda kosong.",
     "Tolak video yang masih menggunakan templat animasi tidak relevan atau memiliki durasi di luar standar studio."
   ],

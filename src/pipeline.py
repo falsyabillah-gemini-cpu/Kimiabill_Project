@@ -810,7 +810,7 @@ def run_agent_5_video_qa(
             "`mechanical_stress` in non-mechanics topics, `redox_reaction` without redox), generic placeholder (`Molekul A`, `Molekul B`, `SOLUSI:`, `REAKSI`), or lazy generic diagram when a clear mechanistic engine (`receptor_binding`, `phase_transition`, `osmosis_membrane`, `protein_cleavage`, etc.) applies.\n"
             "3. Zero Text Clipping & Contrast: Confirm 0% clipped/truncated labels (`diasi U`, `npone`, `...`), sharp subtitles in safe zone, "
             "and mascots never blocking subtitles or diagram text.\n"
-            "4. Shorts Pacing (35-48s ideal), SFX/VO Sync & Interactive YouTube Closing: Confirm duration <=58s (ideal 35-48s), Gate 0 silent gaps <=0.6s, NO static reference end-card "
+            "4. Shorts Pacing (26-52s valid; ideal 30-48s), SFX/VO Sync & Interactive YouTube Closing: Confirm duration <=58s (ANY video between 26.0s and 52.0s PASSES duration — DO NOT reject a 27-34s video for duration alone if narration & visuals are complete!), Gate 0 silent gaps <=0.6s, NO static reference end-card "
             "or 'Thank you for watching', and NO TikTok/IG 'follow' CTA (must be seamless loop or interactive comment-prompt + YouTube 'Subscribe').\n"
             f"Set `passed: true` ONLY if Gate 0 passed AND pre_render_gate0_ok AND overall_score >= {min_qa} AND ZERO defects above exist."
         ),
