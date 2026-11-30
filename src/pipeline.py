@@ -525,7 +525,10 @@ def run_agent_1_to_3(
     else:
         lo_d, hi_d = 35, 47
     est_words_lo, est_words_hi = int(lo_d * 3.0), int(hi_d * 3.1)
-    duration_rule = f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 rich scenes, ~21-29 words per scene — NEVER below 95 words and NEVER exceed 48 seconds!)"
+    duration_rule = (
+        f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 scenes — "
+        "EVERY single scene MUST contain 2 full Indonesian sentences of ~21-29 words each so total is NEVER below 95 words and NEVER exceeds 48s!)"
+    )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
     req_a3_note = (
@@ -542,8 +545,8 @@ def run_agent_1_to_3(
     a3_system_prompt = (
         "You are Agent 3 (High-Retention Indonesian Science Shorts Scriptwriter & Storyboarder) for @kimiabill (YouTube Shorts).\n"
         f"STRICT DURATION & STRUCTURE ({duration_rule}):\n"
-        "- **0–3 detik (scene_1 Hook):** Langsung konflik/ancaman/fakta kontraintuitif yang mengejutkan di kalimat pertama (zero greeting, zero slow intro, zero spoiler judul) untuk menahan penonton sebelum detik ke-5.\n"
-        "- **3–40 detik (scenes 2–4 Isi):** Penjelasan mekanisme ilmiah padat, konkret, bebas typo (gunakan Bahasa Indonesia baku yang natural, misalnya 'Taruhan deh' BUKAN 'Taro Handei'; tulis istilah ilmiah standar seperti 'kapsaisin', 'glimfatik', 'paklitaksel').\n"
+        "- **0–3 detik (scene_1 Hook):** 2 kalimat padat (20–26 kata): langsung konflik/ancaman/fakta kontraintuitif yang mengejutkan tanpa salam & zero spoiler judul.\n"
+        "- **3–40 detik (scenes 2–4 Isi):** Masing-masing scene 2 kalimat lengkap (22–28 kata per scene) menjelaskan mekanisme ilmiah konkret secara mendalam, bebas typo (Bahasa Indonesia baku natural, ejaan ilmiah Indonesia seperti 'kapsaisin', 'glimfatik', 'paklitaksel').\n"
         "- **Penutup (scene terakhir — ZERO DEAD-AIR / SEAMLESS LOOP + INTERACTIVE CTA):** Akhiri di klimaks yang memicu opini/debat 1-kata penonton di komentar (misal: 'Kamu tim X atau Y?' / 'Pernah ngalamin? Tulis di bawah!') + ajakan **'Subscribe'** singkat <=1,5 detik atau *seamless loop* ke pembuka. "
         "(DILARANG KERAS memakai kata **'follow'** di naskah atau caption YouTube! JANGAN taruh kartu referensi statis atau 'Thank you for watching'!)\n"
         "- **Referensi:** Isi field `references` untuk deskripsi YouTube (jurnal/institusi, tahun, URL/DOI yang valid; jangan mengarang URL palsu!).\n"

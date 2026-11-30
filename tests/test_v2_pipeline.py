@@ -931,7 +931,7 @@ class TestCeoAuditUpgrades(unittest.TestCase):
                 _full, _res, _subs, tot = te.generate_episode_voiceover([sc1, sc2], Path(td))
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0]["rate"], "+4%")
-        self.assertEqual(calls[1]["rate"], "-8%")
+        self.assertEqual(calls[1]["rate"], "-10%")
         self.assertEqual(calls[1]["voice"], te.LOCKED_DEFAULT_VOICE)
         self.assertEqual(m_asm.call_count, 2)
         self.assertAlmostEqual(tot, 27.9, places=1)

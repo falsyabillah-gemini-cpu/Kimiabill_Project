@@ -416,11 +416,15 @@ def generate_episode_voiceover(
         end_tail=end_tail,
     )
 
-    # Auto-rescue pacing if natural spoken audio fell slightly below Shorts floor (<27.5s)
-    min_safe_dur = float(os.environ.get("TTS_MIN_SAFE_DURATION_SEC", "27.5"))
-    if total_dur < min_safe_dur and locked_rate != "-8%":
-        rescue_rate = "-8%" if total_dur < 25.0 else "-4%"
-        rescue_pause = 0.42 if total_dur < 25.0 else 0.34
+    # Auto-rescue pacing if natural spoken audio fell below Shorts safe floor (<28.0s)
+    min_safe_dur = float(os.environ.get("TTS_MIN_SAFE_DURATION_SEC", "28.0"))
+    if total_dur < min_safe_dur and locked_rate not in ("-10%", "-8%"):
+        if total_dur < 24.5:
+            rescue_rate, rescue_pause = "-10%", 0.45
+        elif total_dur < 26.5:
+            rescue_rate, rescue_pause = "-6%", 0.38
+        else:
+            rescue_rate, rescue_pause = "-2%", 0.30
         print(
             f"[tts] Durasi awal {total_dur:.2f}s (< {min_safe_dur}s) — menstabilkan tempo "
             f"locked voice '{locked_voice}' ke rate='{rescue_rate}' + jeda {rescue_pause}s agar lolos Shorts Gate 0..."
