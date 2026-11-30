@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -259,48 +260,15 @@ def _make_silence_wav(path: Path, duration_sec: float) -> None:
     )
 
 
-def generate_episode_voiceover(
+def _assemble_voiceover_from_mp3s(
     scenes: list[SceneSpec],
-    out_dir: Path,
-    voice: str = LOCKED_DEFAULT_VOICE,
-    rate: str = "+4%",
-    pitch: str = "+4Hz",
-    volume: str = "+0%",
-    inter_scene_pause_sec: float = 0.15,
-    tail_pause_sec: float = 0.15,
-) -> tuple[str, list[SceneVoiceResult], list[SubtitleChunk], float]:
-    """Synthesize locked `id-ID-ArdiNeural` voiceover, trim dead silence <=0.16s, and build clean baku subtitles."""
-    locked_voice = (voice or LOCKED_DEFAULT_VOICE).strip()
-    locked_rate = (rate or "+4%").strip()
-    locked_pitch = (pitch or "+4Hz").strip()
-    locked_volume = (volume or "+0%").strip()
-    inter_pause = max(0.08, min(0.20, float(inter_scene_pause_sec)))
-    end_tail = max(0.10, min(0.20, float(tail_pause_sec)))
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    voice_parts_dir = out_dir / "voice_parts"
-    voice_parts_dir.mkdir(parents=True, exist_ok=True)
-
-    baku_texts = [sanitize_indonesian_script(sc.narration) for sc in scenes]
-    tts_texts = [to_tts_phonetic(baku) for baku in baku_texts]
-    raw_mp3s = [voice_parts_dir / f"{sc.scene_id}.mp3" for sc in scenes]
-
-    print(
-        f"[tts] Locked Edge-TTS voice='{locked_voice}' rate='{locked_rate}' "
-        f"pitch='{locked_pitch}' volume='{locked_volume}' ({len(scenes)} scenes)"
-    )
-
-    asyncio.run(
-        _synth_all_scenes_concurrently(
-            tts_texts=tts_texts,
-            raw_mp3_paths=raw_mp3s,
-            voice=locked_voice,
-            rate=locked_rate,
-            pitch=locked_pitch,
-            volume=locked_volume,
-        )
-    )
-
+    baku_texts: list[str],
+    raw_mp3s: list[Path],
+    voice_parts_dir: Path,
+    full_voice: Path,
+    inter_pause: float,
+    end_tail: float,
+) -> tuple[list[SceneVoiceResult], list[SubtitleChunk], float]:
     pause_wav = voice_parts_dir / "pause.wav"
     _make_silence_wav(pause_wav, inter_pause)
     tail_wav = voice_parts_dir / "tail_pause.wav"
@@ -368,7 +336,6 @@ def generate_episode_voiceover(
     concat_list.write_text(
         "\n".join(f"file '{p.resolve()}'" for p in concat_inputs), encoding="utf-8"
     )
-    full_voice = out_dir / "voiceover_full.wav"
     subprocess.run(
         [
             "ffmpeg",
@@ -394,4 +361,88 @@ def generate_episode_voiceover(
         stderr=subprocess.DEVNULL,
     )
     total_dur = probe_duration(full_voice)
+    return scene_results, all_subtitles, total_dur
+
+
+def generate_episode_voiceover(
+    scenes: list[SceneSpec],
+    out_dir: Path,
+    voice: str = LOCKED_DEFAULT_VOICE,
+    rate: str = "+4%",
+    pitch: str = "+4Hz",
+    volume: str = "+0%",
+    inter_scene_pause_sec: float = 0.15,
+    tail_pause_sec: float = 0.15,
+) -> tuple[str, list[SceneVoiceResult], list[SubtitleChunk], float]:
+    """Synthesize locked `id-ID-ArdiNeural` voiceover, trim dead silence <=0.16s, and auto-rescue <27.5s pacing."""
+    locked_voice = (voice or LOCKED_DEFAULT_VOICE).strip()
+    locked_rate = (rate or "+4%").strip()
+    locked_pitch = (pitch or "+4Hz").strip()
+    locked_volume = (volume or "+0%").strip()
+    inter_pause = max(0.08, min(0.25, float(inter_scene_pause_sec)))
+    end_tail = max(0.10, min(0.25, float(tail_pause_sec)))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    voice_parts_dir = out_dir / "voice_parts"
+    voice_parts_dir.mkdir(parents=True, exist_ok=True)
+
+    baku_texts = [sanitize_indonesian_script(sc.narration) for sc in scenes]
+    tts_texts = [to_tts_phonetic(baku) for baku in baku_texts]
+    raw_mp3s = [voice_parts_dir / f"{sc.scene_id}.mp3" for sc in scenes]
+    full_voice = out_dir / "voiceover_full.wav"
+
+    print(
+        f"[tts] Locked Edge-TTS voice='{locked_voice}' rate='{locked_rate}' "
+        f"pitch='{locked_pitch}' volume='{locked_volume}' ({len(scenes)} scenes)"
+    )
+
+    asyncio.run(
+        _synth_all_scenes_concurrently(
+            tts_texts=tts_texts,
+            raw_mp3_paths=raw_mp3s,
+            voice=locked_voice,
+            rate=locked_rate,
+            pitch=locked_pitch,
+            volume=locked_volume,
+        )
+    )
+    scene_results, all_subtitles, total_dur = _assemble_voiceover_from_mp3s(
+        scenes=scenes,
+        baku_texts=baku_texts,
+        raw_mp3s=raw_mp3s,
+        voice_parts_dir=voice_parts_dir,
+        full_voice=full_voice,
+        inter_pause=inter_pause,
+        end_tail=end_tail,
+    )
+
+    # Auto-rescue pacing if natural spoken audio fell slightly below Shorts floor (<27.5s)
+    min_safe_dur = float(os.environ.get("TTS_MIN_SAFE_DURATION_SEC", "27.5"))
+    if total_dur < min_safe_dur and locked_rate != "-8%":
+        rescue_rate = "-8%" if total_dur < 25.0 else "-4%"
+        rescue_pause = 0.42 if total_dur < 25.0 else 0.34
+        print(
+            f"[tts] Durasi awal {total_dur:.2f}s (< {min_safe_dur}s) — menstabilkan tempo "
+            f"locked voice '{locked_voice}' ke rate='{rescue_rate}' + jeda {rescue_pause}s agar lolos Shorts Gate 0..."
+        )
+        asyncio.run(
+            _synth_all_scenes_concurrently(
+                tts_texts=tts_texts,
+                raw_mp3_paths=raw_mp3s,
+                voice=locked_voice,
+                rate=rescue_rate,
+                pitch=locked_pitch,
+                volume=locked_volume,
+            )
+        )
+        scene_results, all_subtitles, total_dur = _assemble_voiceover_from_mp3s(
+            scenes=scenes,
+            baku_texts=baku_texts,
+            raw_mp3s=raw_mp3s,
+            voice_parts_dir=voice_parts_dir,
+            full_voice=full_voice,
+            inter_pause=rescue_pause,
+            end_tail=rescue_pause,
+        )
+
     return str(full_voice), scene_results, all_subtitles, total_dur

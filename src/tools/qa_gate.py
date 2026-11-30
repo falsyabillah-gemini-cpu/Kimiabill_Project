@@ -47,9 +47,9 @@ def run_pre_render_gate0_checks(state: EpisodeState) -> tuple[bool, list[str]]:
             ep_blob_parts.append(s.overlay_badge)
     ep_blob_low = " ".join(ep_blob_parts).lower()
 
-    if total_words < 72:
+    if total_words < 88:
         issues.append(
-            f"Narration too short ({total_words} words < 72 words minimum; risks falling below 25s after silence trim). Target 85-115 words (32-46s)."
+            f"Narration too short ({total_words} words < 88 words minimum; id-ID-ArdiNeural +4% falls below 25s). Target 105-145 words (35-47s)."
         )
 
     if FOLLOW_CTA_RE.search(state.agent3.title or "") or FOLLOW_CTA_RE.search(state.agent3.caption_social or ""):

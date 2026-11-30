@@ -83,17 +83,17 @@ def _sample_state(scene2: SceneSpec | None = None, cta_narration: str = "Subscri
         scene_id="scene_1",
         purpose="hook",
         duration_sec=5.0,
-        narration="Kenapa minum air es justru bikin rasa pedas cabai di lidah makin menyebar ke seluruh mulut dan terasa semakin panas?",
+        narration="Kenapa minum air es justru bikin rasa pedas cabai di lidah makin menyebar luas ke seluruh rongga mulut dan terasa semakin panas terbakar?",
         visual_query="drinking cold water",
     )
     s2 = scene2 or _sample_scene(
-        narration="Ternyata molekul bergerak bebas dari kapsaisin bersifat nonpolar, sehingga senyawa ini menempel erat di reseptor panas TRPV1 pada permukaan lidah tanpa bisa dilarutkan atau bereaksi dengan air dingin biasa."
+        narration="Ternyata molekul aktif dari senyawa kapsaisin bersifat nonpolar, sehingga senyawa ini langsung menempel sangat erat di reseptor panas TRPV1 pada permukaan lidah manusia tanpa bisa dilarutkan atau bereaksi dengan air dingin biasa."
     )
     s3 = SceneSpec(
         scene_id="scene_3",
         purpose="takeaway",
         duration_sec=8.0,
-        narration="Sebaliknya, segelas susu dingin mengandung protein kasein dan lemak alami yang langsung mengikat molekul kapsaisin nonpolar lalu membilasnya dari reseptor lidah jauh lebih efektif.",
+        narration="Sebaliknya, segelas susu dingin penuh mengandung protein kasein dan butiran lemak alami yang langsung mengikat erat molekul kapsaisin nonpolar lalu membilasnya bersih dari reseptor lidah jauh lebih efektif.",
         visual_query="milk glass pour",
     )
     s4 = SceneSpec(
@@ -653,10 +653,10 @@ class TestGapFillWaterfallAndContracts(unittest.TestCase):
 
         from src.pipeline import _sanitize_agent3_output
 
-        s1 = _sample_scene("scene_1", "Kenapa es mengapung di air padahal wujudnya padat dan lebih keras dari air cair di bawahnya setiap hari?", kind="process_flow")
-        s2 = _sample_scene("scene_2", "Saat air membeku, ikatan hidrogen membentuk kisi kristal heksagonal yang lebih renggang sehingga volume es membesar dan massa jenisnya turun.", kind="process_flow")
-        s3 = _sample_scene("scene_3", "Rongga antar molekul es membuat volume es mengembang sekitar sembilan persen lebih besar daripada volume air cair sebelumnya.", kind="process_flow")
-        s4 = _sample_scene("scene_4", "Akibat massa jenis es turun menjadi lebih ringan dari air cair, lapisan es selalu mengapung dan Subscribe channel ini sekarang!", kind="process_flow")
+        s1 = _sample_scene("scene_1", "Kenapa es mengapung di permukaan air dingin padahal wujudnya padat dan jauh lebih keras dibandingkan air cair di bawahnya setiap hari?", kind="process_flow")
+        s2 = _sample_scene("scene_2", "Saat suhu air turun hingga membeku, ikatan hidrogen antar molekul membentuk kisi kristal heksagonal yang lebih renggang sehingga volume es membesar dan massa jenisnya turun.", kind="process_flow")
+        s3 = _sample_scene("scene_3", "Rongga terbuka antar molekul air di dalam kristal es membuat volume es mengembang sekitar sembilan persen lebih besar dibandingkan volume air cair sebelumnya.", kind="process_flow")
+        s4 = _sample_scene("scene_4", "Akibat massa jenis es turun menjadi lebih ringan dibandingkan air cair di bawahnya, lapisan es selalu mengapung menjaga kehidupan dan Subscribe channel ini sekarang!", kind="process_flow")
 
         ep_raw = EpisodeState(
             episode_id="ep_mech_dup",
@@ -910,6 +910,31 @@ class TestCeoAuditUpgrades(unittest.TestCase):
             ):
                 u_ok = pa._audit_youtube_unit({"id": "yt_id", "name": "Kimiabill", "repo": "o/r", "local_repo": True})
             self.assertFalse(any("youtube.force-ssl" in i for i in u_ok["issues"]))
+
+    def test_tts_auto_rescue_when_below_min_safe_duration(self) -> None:
+        import src.tools.tts_engine as te
+
+        sc1 = _sample_scene("scene_1", "Narasi pendek pertama untuk uji auto rescue tempo suara.")
+        sc2 = _sample_scene("scene_2", "Narasi kedua singkat untuk cek resintesis aman.")
+        calls: list[dict] = []
+
+        async def _fake_synth(**kwargs):
+            calls.append({"rate": kwargs["rate"], "voice": kwargs["voice"]})
+            for p in kwargs["raw_mp3_paths"]:
+                Path(p).write_bytes(b"ID3")
+
+        with tempfile.TemporaryDirectory() as td:
+            with (
+                patch.object(te, "_synth_all_scenes_concurrently", side_effect=_fake_synth),
+                patch.object(te, "_assemble_voiceover_from_mp3s", side_effect=[([], [], 22.8), ([], [], 27.9)]) as m_asm,
+            ):
+                _full, _res, _subs, tot = te.generate_episode_voiceover([sc1, sc2], Path(td))
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0]["rate"], "+4%")
+        self.assertEqual(calls[1]["rate"], "-8%")
+        self.assertEqual(calls[1]["voice"], te.LOCKED_DEFAULT_VOICE)
+        self.assertEqual(m_asm.call_count, 2)
+        self.assertAlmostEqual(tot, 27.9, places=1)
 
 
 if __name__ == "__main__":

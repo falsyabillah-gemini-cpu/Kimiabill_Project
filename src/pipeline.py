@@ -524,8 +524,8 @@ def run_agent_1_to_3(
         hi_d = min(48, int(custom_dur[1]))
     else:
         lo_d, hi_d = 35, 47
-    est_words_lo, est_words_hi = int(lo_d * 2.3), int(hi_d * 2.45)
-    duration_rule = f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 tight scenes — NEVER exceed 48 seconds!)"
+    est_words_lo, est_words_hi = int(lo_d * 3.0), int(hi_d * 3.1)
+    duration_rule = f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 rich scenes, ~21-29 words per scene — NEVER below 95 words and NEVER exceed 48 seconds!)"
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
     req_a3_note = (
