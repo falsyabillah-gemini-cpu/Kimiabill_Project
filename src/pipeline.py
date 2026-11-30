@@ -350,16 +350,23 @@ def run_agent_1_to_3(
     preferred_bucket = ratio_g.get("preferred_next_bucket", "everyday")
 
     slot_map_hint: list[str] = []
+    pinned_slot_topic: Optional[str] = None
     if weekly_dir.get("next_week_topic_map"):
         day_names = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
         today_name = day_names[datetime.now(ZoneInfo("Asia/Jakarta")).weekday()].lower()
         target_sec = "KARAT" if is_karat else ("DAPUR" if is_kitchen else "REGULER")
         for slot in weekly_dir["next_week_topic_map"]:
             if str(slot.get("day_label", "")).lower().startswith(today_name[:4]) and str(slot.get("section", "")).upper() == target_sec:
+                planned = str(slot.get("planned_topic") or "").strip()
                 slot_map_hint.append(
                     f"PETA TOPIK AGENT 8 ({slot.get('day_label')} {slot.get('slot_time_wib')} {target_sec}): "
-                    f"Prioritaskan ide '{slot.get('planned_topic')}' ({slot.get('discipline')}) — alasan: {slot.get('rationale')}"
+                    f"Prioritaskan ide '{planned}' ({slot.get('discipline')}) — alasan: {slot.get('rationale')}"
                 )
+                if slot.get("owner_pinned") and planned and not topic_hint:
+                    is_dup_pin, _ = check_topic_duplication(planned, avoid_titles=avoid_titles, base_dir=BASE_DIR)
+                    if not is_dup_pin:
+                        pinned_slot_topic = planned
+                        topic_hint = planned
                 break
 
     a1_cfg = agents_cfg["agents"]["agent_1_ideation"]
@@ -380,7 +387,12 @@ def run_agent_1_to_3(
         f"AUDIENCE COMMENT REQUEST PRIORITY: Viewer '{requested_by}' specifically requested: '{topic_hint}' "
         f"(comment: '{request_source_comment or topic_hint}'). Put a fulfilling, accurate pure-science idea as Candidate #1! "
         if requested_by and topic_hint
-        else ""
+        else (
+            f"OWNER SCHEDULED SLOT PRIORITY: Owner specifically pinned topic '{pinned_slot_topic}' for this slot! "
+            f"You MUST put '{pinned_slot_topic}' as Candidate #1 with accurate pure-science mechanism & filmable real-footage keywords! "
+            if pinned_slot_topic
+            else ""
+        )
     )
     all_avoid = list(dict.fromkeys(
         (avoid_titles or [])
@@ -455,7 +467,11 @@ def run_agent_1_to_3(
     req_a2_note = (
         f"Viewer '{requested_by}' requested '{topic_hint}' — keep that candidate selected cleanly! "
         if requested_by and topic_hint
-        else ""
+        else (
+            f"OWNER SLOT PIN: Keep owner-requested topic '{pinned_slot_topic}' selected as winner cleanly! "
+            if pinned_slot_topic
+            else ""
+        )
     )
     state.agent2 = call_structured_agent(
         provider=a2_cfg["provider"],

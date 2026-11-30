@@ -21,9 +21,10 @@
       "day_label": "Senin",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
-      "rationale": "Topik dapur populer dari kandidat dapur"
+      "discipline": "medisinal",
+      "planned_topic": "Kenapa Kopi Bikin Mules?!",
+      "rationale": "Request langsung Owner untuk Senin 12:00 WIB: hormon gastrin & CCK merangsang peristaltik usus besar",
+      "owner_pinned": true
     },
     {
       "day_label": "Senin",

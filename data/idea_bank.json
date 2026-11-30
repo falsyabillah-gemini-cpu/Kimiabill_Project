@@ -337,6 +337,46 @@
       "phenomenon": "Pembekuan segala arah di freezer rumah menjebak gelembung udara terlarut & mineral di tengah es, beda dengan pembekuan terarah (directional freezing)",
       "hook_3s": "Sama-sama dari air bening, tapi kenapa es batu di freezer rumah selalu putih keruh sedangkan es kafe bening seperti kristal?",
       "real_footage_keywords": ["crystal clear ice cube glass", "ice cubes tray freezer", "pouring cold water ice"]
+    },
+    {
+      "id": "kit_13",
+      "discipline": "medisinal",
+      "title": "Kangkung Bikin Ngantuk? Mitos atau Fakta?!",
+      "phenomenon": "Kangkung tidak mengandung obat tidur; rasa kantuk setelah makan tumis kangkung dipicu kalium/magnesium relaksan otot, sedikit L-triptofan, dan aliran darah ke saluran cerna setelah makan besar",
+      "hook_3s": "Banyak yang bilang makan kangkung bikin ngantuk berat — ternyata bukan karena zat tidur di daunnya!",
+      "real_footage_keywords": ["green leafy vegetables cooking", "stir fry spinach pan", "sleepy tired person"]
+    },
+    {
+      "id": "kit_14",
+      "discipline": "biologi",
+      "title": "Benarkah Bayam Bikin Otot Besar?",
+      "phenomenon": "Mitos zat besi bayam berawal dari salah ketik koma desimal abad ke-19; zat besi non-heme bayam rendah diserap tubuh, sedangkan senyawa ekdisteron butuh porsi berkg-kg agar berefek anabolik",
+      "hook_3s": "Gara-gara satu salah ketik koma desimal, seluruh dunia percaya bayam bikin otot meledak seperti Popeye!",
+      "real_footage_keywords": ["fresh spinach leaves washing", "person lifting dumbbell gym", "cooking spinach kitchen"]
+    },
+    {
+      "id": "kit_15",
+      "discipline": "medisinal",
+      "title": "Cara Whey Protein Bantu Diet Gym!",
+      "phenomenon": "Whey kaya asam amino leusin pemicu jalur mTOR sintesis otot, memiliki Thermic Effect of Food tinggi (20-30% kalori terpakai mencerna protein), serta menekan hormon lapar ghrelin saat defisit kalori",
+      "hook_3s": "Minum whey protein pas diet emang bikin kurus sendiri? Nggak, tapi efek kimianya ke rasa lapar bikin kaget!",
+      "real_footage_keywords": ["protein shake bottle mixing", "gym workout weights", "milk powder scoop"]
+    },
+    {
+      "id": "kit_16",
+      "discipline": "kimia",
+      "title": "Kenapa Seduh Kopi & Gula Harus Air Panas?",
+      "phenomenon": "Suhu tinggi meningkatkan energi kinetik molekul air sehingga tumbukan dan laju difusi mempercepat ekstraksi senyawa aroma teh/kopi serta pelarutan endotermik kristal gula",
+      "hook_3s": "Coba aduk gula atau teh pakai air dingin vs air panas — kenapa bedanya bisa langsung kelihatan dalam detik?!",
+      "real_footage_keywords": ["pouring hot water tea mug", "dissolving sugar spoon glass", "steaming coffee cup"]
+    },
+    {
+      "id": "kit_17",
+      "discipline": "kimia",
+      "title": "Rahasia Kopi Instan Larut Tanpa Ampas!",
+      "phenomenon": "Kopi instan diseduh dan disaring serat selulosa ampasnya di pabrik, lalu dikeringkan dengan spray-drying atau freeze-drying menjadi kristal zat terlarut murni yang langsung larut di air dingin",
+      "hook_3s": "Kopi biasa diseduh air dingin pasti gagal dan penuh ampas, kok kopi instan bisa langsung larut bersih?",
+      "real_footage_keywords": ["instant coffee dissolving water", "iced coffee glass pouring", "coffee powder spoon"]
     }
   ]
 }
