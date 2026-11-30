@@ -6,30 +6,45 @@
       "mode": "next_video",
       "target_episode_id": "",
       "text": "aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
+    },
+    {
+      "created_at_wib": "2026-11-30 11:49 WIB",
+      "mode": "next_video",
+      "target_episode_id": "",
+      "text": "Ganti topik"
     }
   ],
   "agent_directives": {
     "agent_1": [
+      "Ganti topik konten dan ajukan ide-ide topik baru yang segar untuk video selanjutnya.",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_2": [
+      "Pilih ide topik baru yang paling menarik dan susun hook yang kuat untuk episode berikutnya.",
+      "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_3": [
       "WAJIB isi `sfx_cue` non-'none' (pilih whoosh/riser/pop/spark/ding/chime bebas copyright) di SETIAP scene, terutama setiap pergantian footage & kemunculan animasi.",
+      "Wajib menyisipkan cue SFX di setiap transisi footage dan animasi. Gunakan 100% SFX sintetis internal bebas copyright (whoosh, pop, spark, ding, chime, riser).",
+      "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_5": [
       "Pastikan seluruh pergantian footage & scene animasi memakai SFX bebas copyright yang pas dan seimbang.",
+      "Audit penempatan SFX pada setiap animasi dan pergantian footage. Pastikan studio memakai 100% SFX sintetis internal bebas copyright (whoosh, pop, spark, ding, chime, riser).",
+      "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_6": [
       "[ARAHAN OWNER]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_7": [
+      "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_8": [
+      "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ]
   },
