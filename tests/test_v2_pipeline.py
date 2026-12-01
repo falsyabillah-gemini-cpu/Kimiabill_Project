@@ -153,10 +153,11 @@ class TestWorkflowsAndConfigs(unittest.TestCase):
         daily = yaml.safe_load(daily_raw)
         on_block = daily.get("on") or daily.get(True)
         crons = [item["cron"] for item in on_block["schedule"]]
-        self.assertIn("30 3 * * *", crons)
-        self.assertIn("30 10 * * *", crons)
+        self.assertIn("47 2 * * *", crons)
+        self.assertIn("47 9 * * *", crons)
         self.assertIn("telegram_rerender", on_block["repository_dispatch"]["types"])
         self.assertIn("telegram_reject_next", on_block["repository_dispatch"]["types"])
+        self.assertIn("scheduled_produce", on_block["repository_dispatch"]["types"])
         self.assertEqual(on_block["workflow_dispatch"]["inputs"]["publish_mode"]["default"], "draft")
         self.assertIn('cache: "pip"', daily_raw)
 
@@ -164,12 +165,14 @@ class TestWorkflowsAndConfigs(unittest.TestCase):
         audit = yaml.safe_load(audit_raw)
         audit_on = audit.get("on") or audit.get(True)
         audit_crons = [item["cron"] for item in audit_on["schedule"]]
-        self.assertIn("30 4 * * *", audit_crons)
-        self.assertIn("45 4 * * *", audit_crons)
-        self.assertIn("30 11 * * *", audit_crons)
-        self.assertIn("45 11 * * *", audit_crons)
+        self.assertIn("13 4 * * *", audit_crons)
+        self.assertIn("37 4 * * *", audit_crons)
+        self.assertIn("13 11 * * *", audit_crons)
+        self.assertIn("37 11 * * *", audit_crons)
         self.assertIn("telegram_approve", audit_on["repository_dispatch"]["types"])
         self.assertIn("telegram_ai_audit", audit_on["repository_dispatch"]["types"])
+        self.assertIn("scheduled_reminder", audit_on["repository_dispatch"]["types"])
+        self.assertIn("scheduled_ai_audit", audit_on["repository_dispatch"]["types"])
 
     def test_dual_slot_target_publish_time_selection(self) -> None:
         from src.tools.review_manager import compute_target_publish_iso

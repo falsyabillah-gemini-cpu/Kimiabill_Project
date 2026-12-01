@@ -441,12 +441,53 @@ function pollTelegram() {
     });
     props.setProperty("TG_OFFSET", String(offset));
   } finally {
+    _maybeRunExactWibSchedule(props);
     lock.releaseLock();
   }
 }
 
+function _maybeRunExactWibSchedule(props) {
+  try {
+    const githubPat = String(props.getProperty("GITHUB_PAT") || "").trim();
+    const githubRepo = String(props.getProperty("GITHUB_REPO") || "falsyabillah-gemini-cpu/Kimiabill_Project").trim();
+    if (!githubPat) return;
+    const now = new Date();
+    const dayStr = Utilities.formatDate(now, "Asia/Jakarta", "yyyy-MM-dd");
+    const hhmm = Utilities.formatDate(now, "Asia/Jakarta", "HH:mm");
+    const slots = [
+      { id: "prod_1200", hh: 10, mm: 15, ev: "scheduled_produce", pub: "12:00" },
+      { id: "rem_1200",  hh: 11, mm: 30, ev: "scheduled_reminder", pub: "12:00" },
+      { id: "ai_1200",   hh: 11, mm: 45, ev: "scheduled_ai_audit", pub: "12:00" },
+      { id: "prod_1900", hh: 17, mm: 15, ev: "scheduled_produce", pub: "19:00" },
+      { id: "rem_1900",  hh: 18, mm: 30, ev: "scheduled_reminder", pub: "19:00" },
+      { id: "ai_1900",   hh: 18, mm: 45, ev: "scheduled_ai_audit", pub: "19:00" },
+    ];
+    const parts = hhmm.split(":");
+    const curMin = Number(parts[0]) * 60 + Number(parts[1]);
+    slots.forEach(function (s) {
+      const targetMin = s.hh * 60 + s.mm;
+      if (curMin >= targetMin && curMin <= targetMin + 8) {
+        const key = "EXACT_SCHED_" + s.id + "_" + dayStr;
+        if (!props.getProperty(key)) {
+          props.setProperty(key, hhmm);
+          const resp = _dispatchGithubEvent(githubRepo, githubPat, s.ev, { target_publish_time_wib: s.pub });
+          console.log("[exact_wib_sched] " + s.id + " (" + hhmm + " WIB) -> " + s.ev + " HTTP " + resp.getResponseCode());
+        }
+      }
+    });
+  } catch (schedErr) {
+    console.log("[exact_wib_sched] error: " + String(schedErr));
+  }
+}
+
+function runExactWibScheduleTick() {
+  const props = PropertiesService.getScriptProperties();
+  _maybeRunExactWibSchedule(props);
+}
+
 /**
  * Alternatif 100% bebas error 302: hapus webhook dan cek Telegram tiap 1 menit lewat Apps Script trigger.
+ * Sekaligus mengaktifkan penjadwalan TEPAT WAKTU WIB (10:15, 11:30, 11:45, 17:15, 18:30, 18:45) anti-antrean GitHub!
  */
 function enableTelegramPollingMode() {
   const props = PropertiesService.getScriptProperties();
@@ -469,7 +510,7 @@ function enableTelegramPollingMode() {
   });
   ScriptApp.newTrigger("pollTelegram").timeBased().everyMinutes(1).create();
   pollTelegram();
-  _replyTg(botToken, allowedChatId, "✅ Mode Polling 1-menit Apps Script aktif (pesan & tombol audit inline aktif)!");
+  _replyTg(botToken, allowedChatId, "✅ Mode Polling 1-menit & Jadwal Presisi WIB Apps Script aktif!");
 }
 
 function doPost(e) {

@@ -2,12 +2,12 @@ name: Kimiabill Daily Auto-Video
 
 on:
   schedule:
-    # Slot Siang (target tayang 12:00 WIB): produksi 10:30 WIB (03:30 UTC) -> lead audit 90 menit
-    - cron: "30 3 * * *"
-    # Slot Malam (target tayang 19:00 WIB): produksi 17:30 WIB (10:30 UTC) -> lead audit 90 menit
-    - cron: "30 10 * * *"
+    # Slot Siang (target tayang 12:00 WIB): menit ganjil 09:47 WIB (02:47 UTC) anti-macet cron :30 (cadangan jika Apps Script belum trigger)
+    - cron: "47 2 * * *"
+    # Slot Malam (target tayang 19:00 WIB): menit ganjil 16:47 WIB (09:47 UTC) anti-macet cron :30 (cadangan jika Apps Script belum trigger)
+    - cron: "47 9 * * *"
   repository_dispatch:
-    types: [telegram_feedback, telegram_rerender, telegram_reject_next]
+    types: [telegram_feedback, telegram_rerender, telegram_reject_next, scheduled_produce]
   workflow_dispatch:
     inputs:
       publish_mode:
@@ -56,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SKIP="false"
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.action }}" = "scheduled_produce" ]; then
             ACTIVE=$(gh run list -R "${{ github.repository }}" --workflow daily_kimiabill.yml --limit 10 --json databaseId,status --jq "[.[] | select((.status == \"in_progress\" or .status == \"queued\") and (.databaseId != ${{ github.run_id }}))] | length")
             if [ "${ACTIVE:-0}" -gt 0 ]; then
               echo "Sudah ada run produksi yang sedang berjalan — watchdog keluar dengan aman tanpa duplikasi."
@@ -238,7 +238,7 @@ jobs:
           PY
 
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && github.event_name != 'repository_dispatch' }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -251,11 +251,11 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           PUBLISH_MODE: ${{ inputs.publish_mode || vars.PUBLISH_MODE || 'draft' }}
-          PUBLISH_TIME_WIB: ${{ inputs.target_publish_time_wib || (github.event.schedule == '30 3 * * *' && '12:00') || (github.event.schedule == '30 10 * * *' && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
-          TARGET_PUBLISH_TIME_WIB: ${{ inputs.target_publish_time_wib || (github.event.schedule == '30 3 * * *' && '12:00') || (github.event.schedule == '30 10 * * *' && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
+          PUBLISH_TIME_WIB: ${{ inputs.target_publish_time_wib || github.event.client_payload.target_publish_time_wib || (github.event.schedule == '47 2 * * *' && '12:00') || (github.event.schedule == '47 9 * * *' && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
+          TARGET_PUBLISH_TIME_WIB: ${{ inputs.target_publish_time_wib || github.event.client_payload.target_publish_time_wib || (github.event.schedule == '47 2 * * *' && '12:00') || (github.event.schedule == '47 9 * * *' && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
           AUDIT_LEAD_MINUTES: "90"
           ENABLE_AI_FALLBACK_AUDIT: "true"
-          SKIP_IF_SLOT_PUBLISHED: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
+          SKIP_IF_SLOT_PUBLISHED: ${{ (github.event_name == 'schedule' || github.event.action == 'scheduled_produce') && 'true' || 'false' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -273,7 +273,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           OWNER_FEEDBACK_OVERRIDE: ${{ github.event.inputs.owner_feedback || '' }}
           SAVE_AS_BACKUP: ${{ github.event.inputs.save_as_backup || 'false' }}
-          ALLOW_BACKUP_FALLBACK: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
+          ALLOW_BACKUP_FALLBACK: ${{ (github.event_name == 'schedule' || github.event.action == 'scheduled_produce') && 'true' || 'false' }}
           AUTO_UPLOAD_GDRIVE: "true"
         run: |
           if [ -n "$OWNER_FEEDBACK_OVERRIDE" ]; then

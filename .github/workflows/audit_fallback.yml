@@ -2,14 +2,14 @@ name: Kimiabill Audit Reminder & AI Chief Editor Fallback
 
 on:
   schedule:
-    # Slot Siang (target tayang 12:00 WIB):
-    - cron: "30 4 * * *"   # 11:30 WIB: Pengingat Audit jika belum direspons
-    - cron: "45 4 * * *"   # 11:45 WIB: AI Chief Editor Blind Audit Fallback
-    # Slot Malam (target tayang 19:00 WIB):
-    - cron: "30 11 * * *"  # 18:30 WIB: Pengingat Audit jika belum direspons
-    - cron: "45 11 * * *"  # 18:45 WIB: AI Chief Editor Blind Audit Fallback
+    # Slot Siang (target tayang 12:00 WIB) — menit ganjil anti-antrean cron global:
+    - cron: "13 4 * * *"   # 11:13 WIB: Pengingat Audit jika belum direspons
+    - cron: "37 4 * * *"   # 11:37 WIB: AI Chief Editor Blind Audit Fallback
+    # Slot Malam (target tayang 19:00 WIB) — menit ganjil anti-antrean cron global:
+    - cron: "13 11 * * *"  # 18:13 WIB: Pengingat Audit jika belum direspons
+    - cron: "37 11 * * *"  # 18:37 WIB: AI Chief Editor Blind Audit Fallback
   repository_dispatch:
-    types: [telegram_approve, telegram_ai_audit, telegram_save_backup, telegram_reject_use_backup]
+    types: [telegram_approve, telegram_ai_audit, telegram_save_backup, telegram_reject_use_backup, scheduled_reminder, scheduled_ai_audit]
   workflow_dispatch:
     inputs:
       action:
@@ -47,7 +47,7 @@ jobs:
           cache-dependency-path: "requirements.txt"
 
       - name: Install FFmpeg & Fonts (AI Audit Only)
-        if: ${{ (github.event_name == 'schedule' && (github.event.schedule == '45 4 * * *' || github.event.schedule == '45 11 * * *')) || (github.event_name == 'repository_dispatch' && github.event.action == 'telegram_ai_audit') || (github.event_name == 'workflow_dispatch' && (inputs.action == 'ai_audit' || inputs.action == '')) }}
+        if: ${{ (github.event_name == 'schedule' && (github.event.schedule == '37 4 * * *' || github.event.schedule == '37 11 * * *')) || (github.event_name == 'repository_dispatch' && (github.event.action == 'telegram_ai_audit' || github.event.action == 'scheduled_ai_audit')) || (github.event_name == 'workflow_dispatch' && (inputs.action == 'ai_audit' || inputs.action == '')) }}
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1 || ! fc-list | grep -qi "DejaVuSans-Bold"; then
             sudo apt-get update -qq
@@ -76,7 +76,7 @@ jobs:
           GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PUBLISH_TIME_WIB: ${{ (github.event.schedule == '30 4 * * *' || github.event.schedule == '45 4 * * *') && '12:00' || ((github.event.schedule == '30 11 * * *' || github.event.schedule == '45 11 * * *') && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
+          PUBLISH_TIME_WIB: ${{ github.event.client_payload.target_publish_time_wib || ((github.event.schedule == '13 4 * * *' || github.event.schedule == '37 4 * * *') && '12:00') || ((github.event.schedule == '13 11 * * *' || github.event.schedule == '37 11 * * *') && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
           ENABLE_AI_FALLBACK_AUDIT: "true"
           EVENT_NAME: ${{ github.event_name }}
           EVENT_ACTION: ${{ github.event.action || '' }}
@@ -100,7 +100,7 @@ jobs:
           manual_action = os.environ.get("DISPATCH_ACTION", "ai_audit")
           ep_id = os.environ.get("EPISODE_ID", "").strip()
 
-          if (ev == "schedule" and cron in ("30 4 * * *", "30 11 * * *")) or (ev == "workflow_dispatch" and manual_action == "reminder"):
+          if (ev == "schedule" and cron in ("13 4 * * *", "13 11 * * *")) or (ev == "repository_dispatch" and ev_action == "scheduled_reminder") or (ev == "workflow_dispatch" and manual_action == "reminder"):
               res = send_pending_review_reminder()
           elif (ev == "repository_dispatch" and ev_action == "telegram_approve") or (ev == "workflow_dispatch" and manual_action == "approve"):
               res = handle_telegram_approve(ep_id, by_ai=False)
@@ -109,7 +109,7 @@ jobs:
           elif (ev == "repository_dispatch" and ev_action == "telegram_reject_use_backup") or (ev == "workflow_dispatch" and manual_action == "reject_use_backup"):
               res = handle_telegram_reject_use_backup(ep_id)
           else:
-              force = (ev != "schedule")
+              force = (ev == "workflow_dispatch" or ev_action == "telegram_ai_audit")
               res = run_chief_editor_audit(ep_id, force=force)
           print("[audit_fallback]", json.dumps(res, ensure_ascii=False))
           PY
