@@ -32,6 +32,7 @@ from src.tools.asset_scout import scout_assets_for_scenes
 from src.tools.gdrive_sync import upload_episode_to_gdrive
 from src.tools.mechanistic_animator import render_hybrid_science_video
 from src.tools.qa_gate import run_gate0_checks
+from src.tools.remotion_renderer import is_remotion_available, render_remotion_hybrid_science_video
 from src.tools.social_publisher import publish_to_all_platforms
 from src.tools.thumbnail_maker import generate_cover_thumbnail
 from src.tools.trend_scout import build_agent1_brief
@@ -153,7 +154,9 @@ def build_render_plan(
             winner_disc = winner.discipline
 
     segments: list[TimelineSegment] = []
+    word_timings = []
     total_segs = len(scene_timings)
+    remotion_full_used = 0
     for seg_i, timing in enumerate(scene_timings):
         sc = scene_map[timing.scene_id]
         ast = asset_map[timing.scene_id]
@@ -176,6 +179,23 @@ def build_render_plan(
             if seg_i == 0 and ast.duration_sec > timing.duration_sec + 1.5
             else 0.0
         )
+        ast_source = str(getattr(ast, "source", "") or "")
+        is_missing_footage = ast_source in ("tier3_ambient", "ai_scene") or ast_source.startswith("tier3")
+        wants_microscopic_remotion = (
+            bool(getattr(sc, "allow_remotion_visual", False))
+            and seg_i > 0
+            and seg_i < total_segs - 1
+            and remotion_full_used < 2
+        )
+        if is_missing_footage or wants_microscopic_remotion:
+            visual_mode = "remotion_full_science"
+            remotion_full_used += 1
+        else:
+            visual_mode = "footage_with_overlay"
+
+        wt_list = list(getattr(timing, "word_timings", []) or [])
+        word_timings.extend(wt_list)
+
         segments.append(
             TimelineSegment(
                 scene_id=timing.scene_id,
@@ -184,6 +204,8 @@ def build_render_plan(
                 duration_sec=timing.duration_sec,
                 footage_path=ast.footage_path,
                 footage_start_offset=offsets.get(timing.scene_id, default_off),
+                footage_source=ast_source,
+                visual_mode=visual_mode,
                 narration=sc.narration,
                 overlay_badge=sc.overlay_badge,
                 mechanism=sc.mechanism,
@@ -210,9 +232,11 @@ def build_render_plan(
 
     total_dur = segments[-1].end_sec if segments else 0.0
     use_mascot = bool(brand.get("video", {}).get("mascot", {}).get("enabled", True))
+    preferred_engine = "remotion_hybrid" if is_remotion_available() else "pillow_hybrid"
     return RenderPlan(
         version=version,
         resolution_mode=resolution_mode,
+        renderer_engine=preferred_engine,
         title=state.agent3.title,
         discipline=winner_disc,
         section_tag=section_tag,
@@ -224,6 +248,7 @@ def build_render_plan(
         total_duration_sec=round(total_dur, 3),
         segments=segments,
         subtitles=subtitles,
+        word_timings=word_timings,
         output_video_path=str(out_mp4),
         subtitle_font_size_ratio=eff_sub_ratio,
         bgm_gain_db=eff_bgm_gain_db,
@@ -561,6 +586,8 @@ def run_agent_1_to_3(
         "- NEVER output placeholders like 'Molekul A', 'Molekul B', 'Actor A', 'SOLUSI:', 'REAKSI', or 'Produk'! "
         "Every `mechanism` MUST specify exact Indonesian `title` (<=28 chars), concrete `actor_a` (<=16 chars), concrete `actor_b` (<=16 chars, or '' ONLY for highlight_stat/minimal_formula_badge), and concrete `result` (<=22 chars).\n"
         "- Ensure scientific accuracy (e.g., nonpolar capsaicin does NOT dissolve/react with cold water — it binds TRPV1 receptors and dissolves better in fats/casein!).\n"
+        "- Fill `mechanism.condition_badge` ONLY with real verified physical/chemical parameters when relevant (e.g. `100°C -> 180°C`, `pH 2.0`, `104.5° H-O-H`, `Sudut 120°`, `ΔV 1600×`) — NEVER invent numbers! Add concise `mechanism.mechanism_note` (<= 52 chars) stating the core law/mechanism.\n"
+        "- Set `allow_remotion_visual: true` ONLY on max 1-2 middle scenes (never scene_1 hook, never all scenes) where microscopic/molecular action cannot be filmed by a camera; keep real everyday camera footage everywhere else.\n"
         "- Assign copyright-free `sfx_cue` (`riser`, `whoosh`, `pop`, `spark`, `ding`, `chime`) on every scene.\n"
         f"{req_a3_note}{karat_a3_note}{kitchen_a3_note}"
     )
@@ -758,8 +785,10 @@ def run_agent_4_proxy_and_gate0(
         bgm_gain_db=bgm_gain_db,
         scene_offsets=scene_offsets,
     )
+    if version > 1 and not plan.word_timings and state.render_plan and state.render_plan.word_timings:
+        plan.word_timings = list(state.render_plan.word_timings)
     use_mascot = bool(brand.get("video", {}).get("mascot", {}).get("enabled", True))
-    video_path, sheet_path = render_hybrid_science_video(
+    video_path, sheet_path = render_remotion_hybrid_science_video(
         plan=plan,
         work_dir=paths["renders"],
         output_mp4=Path(plan.output_video_path),
@@ -873,7 +902,7 @@ def run_final_hd_render(episode_id: str) -> tuple[EpisodeState, str, str]:
         paths["ep_dir"] / f"FINAL_{state.agent3.episode_slug}_1080p.mp4"
     )
     use_mascot = bool(brand.get("video", {}).get("mascot", {}).get("enabled", True))
-    video_path, sheet_path = render_hybrid_science_video(
+    video_path, sheet_path = render_remotion_hybrid_science_video(
         plan=final_plan,
         work_dir=paths["renders"],
         output_mp4=Path(final_plan.output_video_path),

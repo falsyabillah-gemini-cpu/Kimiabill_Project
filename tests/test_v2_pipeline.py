@@ -939,6 +939,60 @@ class TestCeoAuditUpgrades(unittest.TestCase):
         self.assertEqual(m_asm.call_count, 2)
         self.assertAlmostEqual(tot, 27.9, places=1)
 
+    def test_selective_remotion_visual_mode_and_word_timings(self) -> None:
+        from src.pipeline import build_render_plan
+        from src.state import Agent6Output, SceneAsset
+        from src.tools.tts_engine import SceneVoiceResult, _aligned_baku_word_timings
+
+        s1 = _sample_scene("scene_1", "Kenapa kopi bikin perut langsung mules di pagi hari?")
+        s2 = _sample_scene("scene_2", "Kafein memicu hormon gastrin dan gerakan peristaltik usus.", kind="receptor_binding", title="RESEPTOR GASTRIN", actor_a="Kafein", actor_b="Reseptor Usus", result="Peristaltik Naik")
+        s2.allow_remotion_visual = True
+        s2.mechanism.condition_badge = "pH 2.0 • Lambung"
+        s2.mechanism.mechanism_note = "Stimulasi hormon gastrin mempercepat kontraksi kolon"
+        s3 = _sample_scene("scene_3", "Asam lambung dan empedu terdorong cepat menuju usus besar.", kind="process_flow", title="ALUR PENCERNAAN", actor_a="Asam Klorida", actor_b="Empedu", result="Kontraksi Cepat")
+        s4 = _sample_scene("scene_4", "Efek ini muncul bahkan pada kopi tanpa kafein. Kamu tim mana? Subscribe!")
+
+        ep = EpisodeState(
+            episode_id="ep_remotion_sel",
+            agent3=Agent3Output(
+                episode_slug="kopi-bikin-mules",
+                title="Kenapa Kopi Bikin Mules?!",
+                caption_social="Subscribe @kimiabill!",
+                hashtags=["#kimiabill"],
+                scenes=[s1, s2, s3, s4],
+            ),
+            agent6=Agent6Output(
+                assets=[
+                    SceneAsset(scene_id="scene_1", footage_path="/tmp/s1.mp4", source="pexels", source_url="https://pexels.com/1", license="Pexels", duration_sec=6.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_2", footage_path="/tmp/s2.mp4", source="pixabay", source_url="https://pixabay.com/2", license="Pixabay", duration_sec=7.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_3", footage_path="/tmp/s3.mp4", source="tier3_ambient", source_url="tier3://ambient_plate", license="Generated", duration_sec=7.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_4", footage_path="/tmp/s4.mp4", source="pexels", source_url="https://pexels.com/4", license="Pexels", duration_sec=6.0, width=1080, height=1920),
+                ]
+            ),
+        )
+        raw_evs = [(0.05, 0.35, "Kafein"), (0.36, 0.72, "memicu"), (0.73, 1.15, "gastrin")]
+        wt = _aligned_baku_word_timings("Kafein memicu hormon gastrin.", offset_sec=5.0, speech_duration=2.0, raw_word_events=raw_evs)
+        self.assertEqual(len(wt), 4)
+        self.assertGreaterEqual(wt[0].start, 5.0)
+        self.assertLessEqual(wt[-1].end, 7.1)
+
+        timings = [
+            SceneVoiceResult("scene_1", "/tmp/v.wav", 0.0, 5.0, 5.0, [], word_timings=wt[:2]),
+            SceneVoiceResult("scene_2", "/tmp/v.wav", 5.0, 12.0, 7.0, [], word_timings=wt[2:]),
+            SceneVoiceResult("scene_3", "/tmp/v.wav", 12.0, 19.0, 7.0, [], word_timings=[]),
+            SceneVoiceResult("scene_4", "/tmp/v.wav", 19.0, 26.0, 7.0, [], word_timings=[]),
+        ]
+        with patch("src.pipeline.StudioMemory") as m_mem:
+            m_mem.return_value.get_sfx_path.return_value = None
+            plan = build_render_plan(ep, "/tmp/v.wav", timings, [], resolution_mode="final_1080p")
+
+        modes = [seg.visual_mode for seg in plan.segments]
+        self.assertEqual(modes[0], "footage_with_overlay")   # scene_1 stays real footage
+        self.assertEqual(modes[1], "remotion_full_science")  # allow_remotion_visual=True mid-scene
+        self.assertEqual(modes[2], "remotion_full_science")  # tier3_ambient auto-replaced by Remotion
+        self.assertEqual(modes[3], "footage_with_overlay")   # ending stays real footage
+        self.assertEqual(len(plan.word_timings), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

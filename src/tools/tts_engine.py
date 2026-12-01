@@ -14,14 +14,14 @@ import json
 import os
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import edge_tts
 
-from src.state import SceneSpec, SubtitleChunk
+from src.state import SceneSpec, SubtitleChunk, WordTiming
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 PRONUNCIATION_DICT_PATH = BASE_DIR / "config" / "pronunciation_dict.json"
@@ -36,6 +36,7 @@ class SceneVoiceResult:
     end_sec: float
     duration_sec: float
     subtitles: list[SubtitleChunk]
+    word_timings: list[WordTiming] = field(default_factory=list)
 
 
 @lru_cache(maxsize=4)
@@ -145,27 +146,84 @@ def _group_words_to_chunks(
     return chunks
 
 
+def _aligned_baku_word_timings(
+    baku_text: str,
+    offset_sec: float,
+    speech_duration: float,
+    raw_word_events: list[tuple[float, float, str]] | None = None,
+) -> list[WordTiming]:
+    """Map clean baku Indonesian words to exact Edge-TTS WordBoundary speech envelope."""
+    words = [w for w in baku_text.strip().split() if w]
+    if not words:
+        return []
+
+    usable_dur = max(0.25, speech_duration - 0.04)
+    start_pad = 0.02
+
+    # When Edge-TTS emitted real WordBoundary timings, use their real onset cadence scaled to trimmed speech_duration
+    if raw_word_events and len(raw_word_events) >= 2:
+        raw_t0 = raw_word_events[0][0]
+        raw_t1 = max(raw_t0 + 0.15, raw_word_events[-1][1])
+        raw_span = raw_t1 - raw_t0
+        norm_events = [
+            (
+                max(0.0, (s - raw_t0) / raw_span) * usable_dur + start_pad,
+                max(0.01, (e - raw_t0) / raw_span) * usable_dur + start_pad,
+            )
+            for s, e, _ in raw_word_events
+        ]
+        # Map N baku words onto M spoken word boundary slots preserving punctuation cadence
+        m = len(norm_events)
+        n = len(words)
+        out: list[WordTiming] = []
+        for idx, w in enumerate(words):
+            lo = int(idx * m / n)
+            hi = max(lo, int(((idx + 1) * m) / n) - 1)
+            lo = min(lo, m - 1)
+            hi = min(hi, m - 1)
+            ws = offset_sec + norm_events[lo][0]
+            we = offset_sec + norm_events[hi][1]
+            if we <= ws:
+                we = ws + max(0.08, usable_dur / max(1, n))
+            out.append(WordTiming(start=round(ws, 3), end=round(we, 3), word=w))
+        return out
+
+    weights = [max(len(w), 2) + (2.5 if w.endswith((".", "!", "?", ",")) else 0.0) for w in words]
+    total_w = sum(weights)
+    cursor = start_pad
+    out = []
+    for w, wt in zip(words, weights):
+        dur = usable_dur * (wt / total_w)
+        out.append(
+            WordTiming(
+                start=round(offset_sec + cursor, 3),
+                end=round(offset_sec + cursor + dur, 3),
+                word=w,
+            )
+        )
+        cursor += dur
+    return out
+
+
 def _aligned_baku_subtitles(
     baku_text: str,
     offset_sec: float,
     speech_duration: float,
     max_words: int = 4,
     max_chars: int = 24,
+    raw_word_events: list[tuple[float, float, str]] | None = None,
 ) -> list[SubtitleChunk]:
     """Generate tight, synced subtitle chunks strictly from clean baku Indonesian text."""
-    words = [w for w in baku_text.strip().split() if w]
-    if not words:
+    timings = _aligned_baku_word_timings(
+        baku_text=baku_text,
+        offset_sec=offset_sec,
+        speech_duration=speech_duration,
+        raw_word_events=raw_word_events,
+    )
+    if not timings:
         return []
-    weights = [max(len(w), 2) + (2.5 if w.endswith((".", "!", "?", ",")) else 0.0) for w in words]
-    total_w = sum(weights)
-    usable_dur = max(0.25, speech_duration - 0.04)
-    cursor = 0.02
-    word_events: list[tuple[float, float, str]] = []
-    for w, wt in zip(words, weights):
-        dur = usable_dur * (wt / total_w)
-        word_events.append((cursor, cursor + dur, w))
-        cursor += dur
-    return _group_words_to_chunks(word_events, offset_sec, max_words=max_words, max_chars=max_chars)
+    rel_events = [(wt.start - offset_sec, wt.end - offset_sec, wt.word) for wt in timings]
+    return _group_words_to_chunks(rel_events, offset_sec, max_words=max_words, max_chars=max_chars)
 
 
 async def _synth_one_scene_edge_locked(
@@ -268,6 +326,7 @@ def _assemble_voiceover_from_mp3s(
     full_voice: Path,
     inter_pause: float,
     end_tail: float,
+    raw_word_events_list: list[list[tuple[float, float, str]]] | None = None,
 ) -> tuple[list[SceneVoiceResult], list[SubtitleChunk], float]:
     pause_wav = voice_parts_dir / "pause.wav"
     _make_silence_wav(pause_wav, inter_pause)
@@ -278,6 +337,7 @@ def _assemble_voiceover_from_mp3s(
     all_subtitles: list[SubtitleChunk] = []
     concat_inputs: list[Path] = []
     cursor = 0.0
+    events_by_scene = raw_word_events_list or [[] for _ in scenes]
 
     for idx, (scene, baku_txt, raw_mp3) in enumerate(zip(scenes, baku_texts, raw_mp3s)):
         clean_wav = voice_parts_dir / f"{scene.scene_id}.wav"
@@ -308,10 +368,18 @@ def _assemble_voiceover_from_mp3s(
         )
 
         speech_dur = probe_duration(clean_wav)
+        raw_ev = events_by_scene[idx] if idx < len(events_by_scene) else []
+        word_timings = _aligned_baku_word_timings(
+            baku_text=baku_txt,
+            offset_sec=cursor,
+            speech_duration=speech_dur,
+            raw_word_events=raw_ev,
+        )
         subs = _aligned_baku_subtitles(
             baku_text=baku_txt,
             offset_sec=cursor,
             speech_duration=speech_dur,
+            raw_word_events=raw_ev,
         )
 
         is_last = idx == len(scenes) - 1
@@ -325,6 +393,7 @@ def _assemble_voiceover_from_mp3s(
                 end_sec=round(cursor + seg_dur, 3),
                 duration_sec=round(seg_dur, 3),
                 subtitles=subs,
+                word_timings=word_timings,
             )
         )
         all_subtitles.extend(subs)
@@ -396,7 +465,7 @@ def generate_episode_voiceover(
         f"pitch='{locked_pitch}' volume='{locked_volume}' ({len(scenes)} scenes)"
     )
 
-    asyncio.run(
+    raw_word_events_list = asyncio.run(
         _synth_all_scenes_concurrently(
             tts_texts=tts_texts,
             raw_mp3_paths=raw_mp3s,
@@ -414,6 +483,7 @@ def generate_episode_voiceover(
         full_voice=full_voice,
         inter_pause=inter_pause,
         end_tail=end_tail,
+        raw_word_events_list=raw_word_events_list,
     )
 
     # Auto-rescue pacing if natural spoken audio fell below Shorts safe floor (<28.0s)
@@ -429,7 +499,7 @@ def generate_episode_voiceover(
             f"[tts] Durasi awal {total_dur:.2f}s (< {min_safe_dur}s) — menstabilkan tempo "
             f"locked voice '{locked_voice}' ke rate='{rescue_rate}' + jeda {rescue_pause}s agar lolos Shorts Gate 0..."
         )
-        asyncio.run(
+        raw_word_events_list = asyncio.run(
             _synth_all_scenes_concurrently(
                 tts_texts=tts_texts,
                 raw_mp3_paths=raw_mp3s,
@@ -447,6 +517,7 @@ def generate_episode_voiceover(
             full_voice=full_voice,
             inter_pause=rescue_pause,
             end_tail=rescue_pause,
+            raw_word_events_list=raw_word_events_list,
         )
 
     return str(full_voice), scene_results, all_subtitles, total_dur

@@ -10,3 +10,5 @@ episodes/*/*.mp4
 .DS_Store
 references/
 data/pixabay_cache.json
+remotion/node_modules/
+remotion/.bundle-cache/

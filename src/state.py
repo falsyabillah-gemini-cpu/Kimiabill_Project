@@ -133,6 +133,14 @@ class MechanismVisual(BaseModel):
         default=None,
         description="Optional color theme hint (blue, green, orange, purple, cyan, red, amber)",
     )
+    condition_badge: str = Field(
+        default="",
+        description="Optional measurable scientific condition/unit (e.g. '100°C -> 180°C', 'pH 2.0', 'ΔV 1600x', '104.5° H-O-H')",
+    )
+    mechanism_note: str = Field(
+        default="",
+        description="Optional concise physical/chemical law justification (<= 56 chars)",
+    )
 
     @model_validator(mode="after")
     def validate_no_placeholders_and_limits(self) -> "MechanismVisual":
@@ -147,6 +155,10 @@ class MechanismVisual(BaseModel):
             raise ValueError(f"MechanismVisual.result uses forbidden placeholder/empty text: '{self.result}'")
         if self.caption and contains_forbidden_placeholder(self.caption):
             raise ValueError(f"MechanismVisual.caption contains forbidden placeholder: '{self.caption}'")
+        if self.condition_badge and contains_forbidden_placeholder(self.condition_badge):
+            raise ValueError(f"MechanismVisual.condition_badge contains forbidden placeholder: '{self.condition_badge}'")
+        if self.mechanism_note and contains_forbidden_placeholder(self.mechanism_note):
+            raise ValueError(f"MechanismVisual.mechanism_note contains forbidden placeholder: '{self.mechanism_note}'")
         if len(self.title.strip()) > 32:
             raise ValueError(f"MechanismVisual.title exceeds 32 chars ({len(self.title)}): '{self.title}'")
         if len(self.actor_a.strip()) > 20:
@@ -174,6 +186,10 @@ class SceneSpec(BaseModel):
     mechanism: Optional[MechanismVisual] = Field(
         default=None,
         description="Structured scientific animation spec for visual mechanistic illustration (atoms, electrons, chains, receptors, waves, graphs)",
+    )
+    allow_remotion_visual: bool = Field(
+        default=False,
+        description="True ONLY for 1-2 microscopic/sub-atomic scenes where camera footage cannot capture the process; real-world scenes stay False",
     )
     sfx_cue: Optional[Literal["whoosh", "pop", "riser", "chime", "ding", "spark", "none"]] = "whoosh"
     motion: Literal["slow_zoom_in", "slow_zoom_out", "pan_right", "static"] = "slow_zoom_in"
@@ -211,6 +227,12 @@ class Agent6Output(BaseModel):
     bgm_path: Optional[str] = None
 
 
+class WordTiming(BaseModel):
+    start: float
+    end: float
+    word: str
+
+
 class SubtitleChunk(BaseModel):
     start: float
     end: float
@@ -224,6 +246,8 @@ class TimelineSegment(BaseModel):
     duration_sec: float
     footage_path: str
     footage_start_offset: float = 0.0
+    footage_source: str = ""
+    visual_mode: Literal["footage_with_overlay", "remotion_full_science"] = "footage_with_overlay"
     narration: str = ""
     overlay_badge: Optional[str] = None
     mechanism: Optional[MechanismVisual] = None
@@ -236,6 +260,7 @@ class TimelineSegment(BaseModel):
 class RenderPlan(BaseModel):
     version: int = 1
     resolution_mode: Literal["proxy_480p", "final_1080p"] = "proxy_480p"
+    renderer_engine: Literal["remotion_hybrid", "pillow_hybrid"] = "remotion_hybrid"
     title: str = ""
     discipline: str = "kimia"
     section_tag: str = "REGULER"
@@ -248,6 +273,7 @@ class RenderPlan(BaseModel):
     total_duration_sec: float
     segments: list[TimelineSegment]
     subtitles: list[SubtitleChunk]
+    word_timings: list[WordTiming] = Field(default_factory=list)
     output_video_path: str
     subtitle_font_size_ratio: float = 0.052
     bgm_gain_db: float = -24.0
