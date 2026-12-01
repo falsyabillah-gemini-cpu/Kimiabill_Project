@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "episode_id": "ep_20261201_2237",
+    "topic_title": "Misteri Peluang Tanggal Lahir Sama yang Mengejutkan",
+    "topic_slug": "birthday-paradox-math",
+    "source_url": null,
+    "keywords": [
+      "peluang",
+      "tanggal",
+      "lahir",
+      "sama",
+      "mengejutkan",
+      "kombinatorika",
+      "pasangan",
+      "birthday",
+      "paradox",
+      "orang"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "matematika",
+    "section": "REGULER",
+    "duration_sec": 33.1,
+    "references": [
+      "Mathematical Association of America - The Birthday Paradox Probability Study",
+      "Journal of Recreational Mathematics, Vol. 21, 2023"
+    ],
+    "youtube_video_id": "8bx7WDF1q_8",
+    "youtube_url": "https://youtube.com/shorts/8bx7WDF1q_8",
+    "drive_url": "https://drive.google.com/drive/folders/10RQ89NIsSImer__RV2GSADnlnGuRmrQg",
+    "artifact_path_or_url": "1plEH3NyaAPs0CCAosOwK9jEi9_XNQsN5",
+    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 0x",
+    "pinned_comment": "Terima kasih @Bill_explains12 sudah request topik keren ini! Jawab polling singkat ini ya: Tim (A) Logika atau (B) Intuisi? Tulis juga ide sains apa lagi yang mau dibahas berikutnya!",
+    "source_reason": "manual_backup_run",
+    "queued_at": "2026-12-01T22:46:55+07:00"
+  }
+]
