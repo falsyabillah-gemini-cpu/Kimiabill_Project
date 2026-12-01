@@ -571,5 +571,43 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261201_1207",
+    "published_at": "2026-12-01T12:14:44+07:00",
+    "published_at_wib": "2026-12-01T12:14:44+07:00",
+    "title": "Rahasia Sains Kangkung Bikin Ngantuk",
+    "topic_slug": "kangkung_bikin_ngantuk_sains",
+    "source_url": null,
+    "keywords": [
+      "kangkung",
+      "ngantuk",
+      "senyawa",
+      "kalium",
+      "magnesium",
+      "triptofan",
+      "membantu",
+      "sintesis",
+      "serotonin",
+      "melatonin",
+      "diperkuat",
+      "respons",
+      "postprandial",
+      "somnolence"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "medisinal",
+    "section": "DAPUR",
+    "youtube_url": "https://youtube.com/shorts/OSc_z_ssIPA",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/19dxDtGKTbR3czyGUDyYwxqoxlOYC1B1c",
+    "qa_score": null,
+    "duration_sec": 37.7,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
