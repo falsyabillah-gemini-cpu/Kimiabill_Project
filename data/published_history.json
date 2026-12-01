@@ -609,5 +609,97 @@
     "publish_mode": "public",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261201_1854_r1t2",
+    "published_at": "2026-12-01T18:59:47+07:00",
+    "published_at_wib": "2026-12-01T18:59:47+07:00",
+    "title": "Kenapa Sarang Lebah Segi Enam?",
+    "topic_slug": "kenapa-sarang-lebah-segi-enam",
+    "source_url": null,
+    "keywords": [
+      "sarang",
+      "lebah",
+      "segi",
+      "enam",
+      "konjektur",
+      "honeycomb",
+      "efisiensi",
+      "optimalisasi",
+      "ruang",
+      "geometri",
+      "dua",
+      "dimensi",
+      "keliling",
+      "minimum"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "matematika",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/LaoKv8omNWQ",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1gW2eMKAJKeKwqWiYvud07GA7yA6tWoWJ",
+    "qa_score": 9.5,
+    "duration_sec": 42.262,
+    "hook_line": "Kenapa seluruh arsitek serangga di bumi menolak keras bentuk lingkaran dan kotak? Lebah nggak pernah sekolah matematika, tapi mereka tahu persis bentuk ruang pa",
+    "revisions_used": 0,
+    "topic_attempts_used": 2,
+    "production_seconds": 479.7,
+    "publish_mode": "public",
+    "agent_models": {
+      "Agent 1 (Ideasi Topik)": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)",
+      "Agent 2 (Auditor Hook)": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)",
+      "Agent 3 (Skrip & Storyboard)": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)",
+      "Agent Lain": "gemini-3.5-flash-lite",
+      "Agent 6 (Screening Klip)": "gemini-3.5-flash-lite (2x)",
+      "Agent 5 (QA Video v1)": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)",
+      "Agent 7 (Packaging & SEO)": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)"
+    },
+    "mechanisms_used": [
+      {
+        "scene_id": "scene_1",
+        "kind": "math_geometry",
+        "title": "EFISIENSI GEOMETRI",
+        "actor_a": "Sarang Lebah",
+        "actor_b": "Heksagon",
+        "result": "Keliling Minimum",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_2",
+        "kind": "concept_comparison",
+        "title": "PERBANDINGAN BENTUK",
+        "actor_a": "Lingkaran",
+        "actor_b": "Heksagon",
+        "result": "Tanpa Celah Kosong",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_3",
+        "kind": "surface_surfactant",
+        "title": "OPTIMALISASI RUANG",
+        "actor_a": "Gelembung Sabun",
+        "actor_b": "Dinding Sel",
+        "result": "Volume Maksimal",
+        "preset_id": "soap_micelle_lift"
+      },
+      {
+        "scene_id": "scene_4",
+        "kind": "crystal_lattice",
+        "title": "PEMBENTUKAN SUDUT",
+        "actor_a": "Lilin Lebah",
+        "actor_b": "Suhu Koloni",
+        "result": "Sudut 120 Derajat",
+        "preset_id": null
+      },
+      {
+        "scene_id": "scene_5",
+        "kind": "highlight_stat",
+        "title": "EFISIENSI ALAM",
+        "actor_a": "Matematika",
+        "actor_b": "",
+        "result": "100% Efisien",
+        "preset_id": null
+      }
+    ]
   }
 ]
