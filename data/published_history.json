@@ -701,5 +701,48 @@
         "preset_id": null
       }
     ]
+  },
+  {
+    "episode_id": "ep_20261202_1147",
+    "published_at": "2026-12-02T12:06:20+07:00",
+    "published_at_wib": "2026-12-02T12:06:20+07:00",
+    "title": "Mitos Bayam Bikin Otot Kekar?",
+    "topic_slug": "mitos-bayam-bikin-otot",
+    "source_url": null,
+    "keywords": [
+      "mitos",
+      "bayam",
+      "otot",
+      "kekar",
+      "kadar",
+      "zat",
+      "besi",
+      "akibat",
+      "salah",
+      "ketik",
+      "koma",
+      "desimal",
+      "abad",
+      "serta",
+      "efek",
+      "fitoekdisteroid",
+      "nyata",
+      "sintesis",
+      "sel"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "biologi",
+    "section": "DAPUR",
+    "youtube_url": "https://youtube.com/shorts/jJCeYNDJmSM",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1fBhef3kuW8Dpu7JB_vBdp4H7Wq2Xo9MZ",
+    "qa_score": null,
+    "duration_sec": 29.9,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
