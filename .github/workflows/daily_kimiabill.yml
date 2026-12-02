@@ -306,8 +306,16 @@ jobs:
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update pipeline state & audit queue [skip ci]"
-            git pull --rebase origin "$BRANCH" || true
-            git push
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin "$BRANCH" || true
+              if git push; then
+                exit 0
+              fi
+              sleep_s=$((attempt * 10))
+              echo "[git] push gagal pada percobaan $attempt/5; retry dalam ${sleep_s}s..."
+              sleep "$sleep_s"
+            done
+            exit 1
           fi
 
       - name: Upload Rendered Video Artifact

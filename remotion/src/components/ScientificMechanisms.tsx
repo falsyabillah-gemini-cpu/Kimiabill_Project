@@ -249,19 +249,21 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         const bubbles = [0, 1, 2, 3, 4, 5].map((i) => {
           const p = (tSec * 0.65 + i * 0.17) % 1;
           return {
-            x: cx - 130 + (i % 5) * 65 + Math.sin(tSec * 4 + i) * 10,
-            y: interpolate(p, [0, 1], [cy + 75, 48]),
-            r: 10 + (i % 3) * 5,
+            x: cx - 150 + (i % 5) * 72 + Math.sin(tSec * 4 + i) * 10,
+            y: interpolate(p, [0, 1], [cy + 22, 42]),
+            r: 10 + (i % 3) * 4,
           };
         });
         return (
           <g>
-            <rect x={210} y={cy + 40} width={440} height={66} rx={12} fill="rgba(56,217,255,0.22)" stroke={theme.secondary} strokeWidth={3} />
-            <text x={cx} y={cy + 80} fill="#FFFFFF" fontSize={20} fontWeight={800} textAnchor="middle">Substrat + H⁺</text>
+            <rect x={165} y={cy + 40} width={530} height={64} rx={14} fill="rgba(56,217,255,0.22)" stroke={theme.secondary} strokeWidth={3} />
+            <text x={cx} y={cy + 79} fill="#FFFFFF" fontSize={21} fontWeight={800} textAnchor="middle">
+              {`${mechanism.actor_a}${mechanism.actor_b ? ` + ${mechanism.actor_b}` : ""}`.slice(0, 34)}
+            </text>
             {bubbles.map((b, i) => (
               <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="rgba(124,240,255,0.38)" stroke="#FFFFFF" strokeWidth={2.5} />
             ))}
-            <text x={cx + 210} y={85} fill="#FFD633" fontSize={20} fontWeight={800} textAnchor="middle">Gas ↑</text>
+            <text x={730} y={66} fill="#FFD633" fontSize={20} fontWeight={800} textAnchor="end">{mechanism.result.slice(0, 18)} ↑</text>
           </g>
         );
       }
@@ -308,16 +310,45 @@ export const ScientificMechanismCard: React.FC<Props> = ({
 
       case "math_geometry": {
         const sweep = interpolate(enter, [0, 1], [0, 1]);
-        const hexPts = Array.from({ length: 6 }, (_, i) => {
-          const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-          return `${cx + Math.cos(a) * 86 * sweep},${cy + Math.sin(a) * 86 * sweep}`;
+        const topicBlob = `${mechanism.title} ${mechanism.actor_a} ${mechanism.actor_b} ${mechanism.result} ${mechanism.caption}`.toLowerCase();
+        const isPolygonTopic = /heksa|segi|sudut|sarang|lebah|poligon|geometri|120/.test(topicBlob);
+        if (isPolygonTopic) {
+          const hexPts = Array.from({ length: 6 }, (_, i) => {
+            const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
+            return `${cx + Math.cos(a) * 86 * sweep},${cy + Math.sin(a) * 86 * sweep}`;
+          }).join(" ");
+          return (
+            <g>
+              <line x1={140} y1={cy + 85} x2={720} y2={cy + 85} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
+              <line x1={170} y1={35} x2={170} y2={cy + 95} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
+              <polygon points={hexPts} fill="rgba(139,92,246,0.26)" stroke="#FFD633" strokeWidth={4.5} />
+              <text x={cx} y={cy + 8} fill="#FFFFFF" fontSize={24} fontWeight={900} textAnchor="middle">120° Optimal</text>
+            </g>
+          );
+        }
+
+        const curvePts = Array.from({ length: 24 }, (_, i) => {
+          const frac = (i / 23) * sweep;
+          const px = 175 + frac * 535;
+          const py = cy + 82 - Math.pow(frac, 1.85) * 145;
+          return `${px.toFixed(1)},${py.toFixed(1)}`;
         }).join(" ");
+        const tipFrac = sweep;
+        const tipX = 175 + tipFrac * 535;
+        const tipY = cy + 82 - Math.pow(tipFrac, 1.85) * 145;
         return (
           <g>
-            <line x1={140} y1={cy + 85} x2={720} y2={cy + 85} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
-            <line x1={170} y1={35} x2={170} y2={cy + 95} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
-            <polygon points={hexPts} fill="rgba(139,92,246,0.26)" stroke="#FFD633" strokeWidth={4.5} />
-            <text x={cx} y={cy + 8} fill="#FFFFFF" fontSize={24} fontWeight={900} textAnchor="middle">120° Optimal</text>
+            <line x1={155} y1={cy + 84} x2={730} y2={cy + 84} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
+            <line x1={175} y1={32} x2={175} y2={cy + 98} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
+            <line x1={175} y1={cy + 10} x2={725} y2={cy + 10} stroke="rgba(255,214,51,0.32)" strokeDasharray="7 6" strokeWidth={2} />
+            <polyline fill="none" stroke={theme.secondary} strokeWidth={5.5} strokeLinecap="round" points={curvePts} />
+            <circle cx={tipX} cy={tipY} r={10} fill="#FFD633" stroke="#0B1221" strokeWidth={3} />
+            <text x={445} y={cy + 64} fill="#E2E8F0" fontSize={18} fontWeight={700} textAnchor="middle">
+              {mechanism.actor_a.slice(0, 22)}
+            </text>
+            <text x={690} y={54} fill="#FFD633" fontSize={22} fontWeight={900} textAnchor="end">
+              {mechanism.result.slice(0, 18)}
+            </text>
           </g>
         );
       }
