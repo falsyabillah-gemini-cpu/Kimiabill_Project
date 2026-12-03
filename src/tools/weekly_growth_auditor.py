@@ -99,7 +99,10 @@ def queue_audience_requests(
 
 
 def get_next_pending_audience_request() -> Optional[dict[str, Any]]:
+    owners = {"@bill_explains12", "@bill_explains", "@kimiabill"}
     for item in load_audience_requests():
+        if str(item.get("requester_name", "")).lower() in owners:
+            continue
         if item.get("status") == "pending":
             return item
     return None

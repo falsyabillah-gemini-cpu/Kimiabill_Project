@@ -426,7 +426,6 @@ def run_one_automated_episode() -> None:
                                 )
                         if (
                             state.request_id
-                            and pub_mode_now == "public"
                             and state.status == "uploaded"
                             and state.youtube_url
                         ):

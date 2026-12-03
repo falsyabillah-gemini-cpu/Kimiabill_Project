@@ -557,7 +557,7 @@ def run_agent_1_to_3(
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
     req_a3_note = (
-        f"FULFILLS VIEWER REQUEST FROM '{requested_by}': mention {spoken_requester} briefly right alongside scene_1 hook! "
+        f"FULFILLS VIEWER REQUEST FROM '{requested_by}': mention {spoken_requester} ONLY in the FINAL scene as a short thank-you. NEVER greet (no 'Halo @...') and NEVER mention the requester in scene_1: scene_1 must be a pure curiosity/threat hook! "
         if requested_by
         else ""
     )
@@ -632,8 +632,19 @@ def run_agent_1_to_3(
     if not ok_pre_final:
         raise RuntimeError(f"Agent 3 failed Pre-Render Gate 0: {pre_issues_final}")
 
-    if requested_by and not state.agent3.requested_by:
-        state.agent3.requested_by = requested_by
+    if requested_by:
+        import re as _re
+        def _tok(t):
+            return {w for w in _re.findall(r"[a-z0-9]{4,}", (t or "").lower())}
+        want = _tok(topic_hint) | _tok(request_source_comment)
+        got = _tok(state.agent3.title) | _tok(getattr(state.agent3, "topic", ""))
+        if want and not (want & got):
+            print(f"[pipeline] Topik hasil ('{state.agent3.title}') tidak cocok dengan request '{topic_hint}' -> requested_by dibatalkan.")
+            state.requested_by = None
+            state.request_id = None
+            state.agent3.requested_by = None
+        elif not state.agent3.requested_by:
+            state.agent3.requested_by = requested_by
     state.status = "scripted"
     save_state(state)
     return state
