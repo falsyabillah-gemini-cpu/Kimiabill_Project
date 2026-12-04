@@ -32,11 +32,11 @@
     "qa_summary": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi) | LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 0x",
     "target_publish_iso": "2026-12-04T12:00:00+07:00",
     "telegram_message_id": 209,
-    "status": "awaiting_review",
+    "status": "approved",
     "reminder_sent": false,
     "created_at": "2026-12-04T11:16:30+07:00",
-    "updated_at": "2026-12-04T11:16:31+07:00",
-    "decision_note": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi)"
+    "updated_at": "2026-12-04T11:25:47+07:00",
+    "decision_note": "Scheduled Private -> Tayang 12:00 WIB"
   },
   "history": [
     {
@@ -614,11 +614,11 @@
       "qa_summary": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi) | LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 0x",
       "target_publish_iso": "2026-12-04T12:00:00+07:00",
       "telegram_message_id": 209,
-      "status": "awaiting_review",
+      "status": "approved",
       "reminder_sent": false,
       "created_at": "2026-12-04T11:16:30+07:00",
-      "updated_at": "2026-12-04T11:16:31+07:00",
-      "decision_note": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi)"
+      "updated_at": "2026-12-04T11:25:47+07:00",
+      "decision_note": "Scheduled Private -> Tayang 12:00 WIB"
     }
   ]
 }
