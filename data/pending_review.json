@@ -1,47 +1,42 @@
 {
   "current": {
-    "episode_id": "ep_20261203_1903",
-    "topic_title": "Kenapa Air Laut Bisa Asin?",
-    "topic_slug": "misteri-garam-air-laut-bill-explains12",
+    "episode_id": "ep_20261201_2237",
+    "topic_title": "Misteri Peluang Tanggal Lahir Sama yang Mengejutkan",
+    "topic_slug": "birthday-paradox-math",
     "source_url": null,
     "keywords": [
-      "air",
-      "laut",
-      "asin",
-      "anomali",
-      "mana",
-      "struktur",
-      "kristal",
-      "heksagonal",
-      "ikatan",
-      "hidrogen",
-      "membuat",
-      "volume",
-      "membeku",
-      "menjadi",
-      "renggang"
+      "peluang",
+      "tanggal",
+      "lahir",
+      "sama",
+      "mengejutkan",
+      "kombinatorika",
+      "pasangan",
+      "birthday",
+      "paradox",
+      "orang"
     ],
     "topic_bucket": "everyday",
-    "discipline": "fisika",
+    "discipline": "matematika",
     "section": "REGULER",
-    "duration_sec": 38.3,
+    "duration_sec": 33.1,
     "references": [
-      "USGS - How Did Oceans Get Salty? (2023)",
-      "National Oceanic and Atmospheric Administration - Ocean Chemistry Research"
+      "Mathematical Association of America - The Birthday Paradox Probability Study",
+      "Journal of Recreational Mathematics, Vol. 21, 2023"
     ],
-    "youtube_video_id": "U64LNn6wKD0",
-    "youtube_url": "https://youtube.com/shorts/U64LNn6wKD0",
-    "drive_url": "https://drive.google.com/drive/folders/1rEIpP7-U7RkkbPTeWw7dWCohJu7Gelg6",
-    "artifact_path_or_url": "1zKDhtOXGes8Rx5eoaTgQVPrrrwGeXbgA",
+    "youtube_video_id": "8bx7WDF1q_8",
+    "youtube_url": "https://youtube.com/shorts/8bx7WDF1q_8",
+    "drive_url": "https://drive.google.com/drive/folders/10RQ89NIsSImer__RV2GSADnlnGuRmrQg",
+    "artifact_path_or_url": "1plEH3NyaAPs0CCAosOwK9jEi9_XNQsN5",
     "revision_count": 0,
-    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 10.0 | Audio: 9.5 | Revisi: 0x",
-    "target_publish_iso": "2026-12-03T19:00:00+07:00",
-    "telegram_message_id": 201,
-    "status": "approved",
+    "qa_summary": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi) | LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 0x",
+    "target_publish_iso": "2026-12-04T12:00:00+07:00",
+    "telegram_message_id": 209,
+    "status": "awaiting_review",
     "reminder_sent": false,
-    "created_at": "2026-12-03T19:12:21+07:00",
-    "updated_at": "2026-12-03T19:15:30+07:00",
-    "decision_note": "Published Public Sekarang"
+    "created_at": "2026-12-04T11:16:30+07:00",
+    "updated_at": "2026-12-04T11:16:31+07:00",
+    "decision_note": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi)"
   },
   "history": [
     {
@@ -585,6 +580,45 @@
       "created_at": "2026-12-03T19:12:21+07:00",
       "updated_at": "2026-12-03T19:15:30+07:00",
       "decision_note": "Published Public Sekarang"
+    },
+    {
+      "episode_id": "ep_20261201_2237",
+      "topic_title": "Misteri Peluang Tanggal Lahir Sama yang Mengejutkan",
+      "topic_slug": "birthday-paradox-math",
+      "source_url": null,
+      "keywords": [
+        "peluang",
+        "tanggal",
+        "lahir",
+        "sama",
+        "mengejutkan",
+        "kombinatorika",
+        "pasangan",
+        "birthday",
+        "paradox",
+        "orang"
+      ],
+      "topic_bucket": "everyday",
+      "discipline": "matematika",
+      "section": "REGULER",
+      "duration_sec": 33.1,
+      "references": [
+        "Mathematical Association of America - The Birthday Paradox Probability Study",
+        "Journal of Recreational Mathematics, Vol. 21, 2023"
+      ],
+      "youtube_video_id": "8bx7WDF1q_8",
+      "youtube_url": "https://youtube.com/shorts/8bx7WDF1q_8",
+      "drive_url": "https://drive.google.com/drive/folders/10RQ89NIsSImer__RV2GSADnlnGuRmrQg",
+      "artifact_path_or_url": "1plEH3NyaAPs0CCAosOwK9jEi9_XNQsN5",
+      "revision_count": 0,
+      "qa_summary": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi) | LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 0x",
+      "target_publish_iso": "2026-12-04T12:00:00+07:00",
+      "telegram_message_id": 209,
+      "status": "awaiting_review",
+      "reminder_sent": false,
+      "created_at": "2026-12-04T11:16:30+07:00",
+      "updated_at": "2026-12-04T11:16:31+07:00",
+      "decision_note": "Fallback otomatis gagal produksi (Topik 'Melipat Kertas 42 Kali Sampai Bulan!' belum lolos QA setelah 2 revisi)"
     }
   ]
 }
