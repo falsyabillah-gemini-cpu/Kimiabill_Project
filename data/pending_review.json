@@ -38,11 +38,11 @@
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.1/10 | Visual: 9.2 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 1x",
     "target_publish_iso": "2026-12-05T19:00:00+07:00",
     "telegram_message_id": 224,
-    "status": "awaiting_review",
+    "status": "approved",
     "reminder_sent": false,
     "created_at": "2026-12-05T17:51:17+07:00",
-    "updated_at": "2026-12-05T17:51:23+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-05T17:52:35+07:00",
+    "decision_note": "Scheduled Private -> Tayang 19:00 WIB"
   },
   "history": [
     {
@@ -760,11 +760,11 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.1/10 | Visual: 9.2 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 1x",
       "target_publish_iso": "2026-12-05T19:00:00+07:00",
       "telegram_message_id": 224,
-      "status": "awaiting_review",
+      "status": "approved",
       "reminder_sent": false,
       "created_at": "2026-12-05T17:51:17+07:00",
-      "updated_at": "2026-12-05T17:51:23+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-05T17:52:35+07:00",
+      "decision_note": "Scheduled Private -> Tayang 19:00 WIB"
     }
   ]
 }
