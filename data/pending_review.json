@@ -42,11 +42,11 @@
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.6/10 | Visual: 9.7 | Subtitle: 9.5 | Audio: 9.6 | Revisi: 0x",
     "target_publish_iso": "2026-12-05T12:00:00+07:00",
     "telegram_message_id": 219,
-    "status": "awaiting_review",
+    "status": "approved",
     "reminder_sent": false,
     "created_at": "2026-12-05T10:50:14+07:00",
-    "updated_at": "2026-12-05T10:50:20+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-05T12:02:05+07:00",
+    "decision_note": "Published Public Sekarang"
   },
   "history": [
     {
@@ -719,11 +719,11 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.6/10 | Visual: 9.7 | Subtitle: 9.5 | Audio: 9.6 | Revisi: 0x",
       "target_publish_iso": "2026-12-05T12:00:00+07:00",
       "telegram_message_id": 219,
-      "status": "awaiting_review",
+      "status": "approved",
       "reminder_sent": false,
       "created_at": "2026-12-05T10:50:14+07:00",
-      "updated_at": "2026-12-05T10:50:20+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-05T12:02:05+07:00",
+      "decision_note": "Published Public Sekarang"
     }
   ]
 }
