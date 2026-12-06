@@ -1,0 +1,163 @@
+{
+  "next_week_topic_map": [
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
+      "rationale": "Pilar dapur favorit, bahas enzim allinase gas mata."
+    },
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "medisinal",
+      "planned_topic": "Cara Kerja Unik Obat Cacing",
+      "rationale": "Memenuhi pending audience request @ABLAYL-f2x."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Rahasia Kimia Reaksi Maillard Daging",
+      "rationale": "Kitchen chemistry candidate aroma gurih lezat."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Sains Imunitas Pria Saat Demam",
+      "rationale": "Memenuhi pending audience request @ayusawitrid."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "medisinal",
+      "planned_topic": "Kenapa Nasi Dingin Rendah Kalori?",
+      "rationale": "Kitchen chemistry candidate retrogradasi pati."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Pola Deret Fibonacci di Tubuhmu",
+      "rationale": "Mengisi disiplin matematika zero-video discipline gap."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Ragi Bikin Roti Mengembang?",
+      "rationale": "Kitchen chemistry candidate fermentasi ragi."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Suara Hujan Bikin Tenang?",
+      "rationale": "Isi gap disiplin fisika dengan gelombang suara."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Teh Berubah Warna Asam?",
+      "rationale": "Kitchen chemistry candidate indikator pH alami."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Algoritma Antrean Kasir Supermarket",
+      "rationale": "Isi gap matematika aplikasi harian pembaca."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Pisang Cepat Matang Berdekatan?",
+      "rationale": "Kitchen chemistry candidate hormon etilen."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "biologi",
+      "planned_topic": "Biopolimer Alami Pelindung Sel Tubuh",
+      "rationale": "Riset paper biopolimer sel penangkal stres."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Es Batu Rumah Keruh?",
+      "rationale": "Kitchen chemistry candidate pembekuan air."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "medisinal",
+      "planned_topic": "Mekanisme Metabolisme Suhu Ekstrem",
+      "rationale": "Riset paper metabolisme tidur dan suhu."
+    }
+  ],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Iris Bawang Bikin Nangis?",
+      "suggested_filename": "en_bawang_allinase_01.mp4",
+      "why_flow_needed": "Macro shot zat sulfur keluar dari sel bawang yang teriris pisau.",
+      "flow_prompt_en": "Extreme macro shot of a sharp knife slicing through a red onion cell layer, releasing microscopic glowing volatile sulfur gas molecules into the air, photorealistic laboratory lighting, vertical 9:16, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 12:00 WIB (DAPUR)",
+      "topic_title": "Rahasia Kimia Reaksi Maillard Daging",
+      "suggested_filename": "reaksi_maillard_daging_02.mp4",
+      "why_flow_needed": "Visualisasi mikroskopis reaksi asam amino dan gula di atas wajan panas.",
+      "flow_prompt_en": "Macro 9:16 vertical CGI animation of amino acid molecules and reducing sugars bonding together under high heat on a sizzling pan surface, golden brown crust forming, photorealistic, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Rabu 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Nasi Dingin Rendah Kalori?",
+      "suggested_filename": "retrogradasi_pati_nasi_03.mp4",
+      "why_flow_needed": "Struktur rantai amilosa pati nasi berubah mengkristal saat didinginkan.",
+      "flow_prompt_en": "Microscopic view of rice starch molecules amylose rearranging and forming tight crystalline resistant starch structures during cooling process, scientific 3D render, vertical 9:16, no watermarks",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Pelindung Sel Tubuh",
+      "suggested_filename": "biopolimer_sel_tubuh_04.mp4",
+      "why_flow_needed": "Simulasi mikroskopis biopolimer pelindung dinding sel dari radikal bebas.",
+      "flow_prompt_en": "Advanced biomedical 3D animation of natural biopolymer mesh shielding human cellular membranes against free radical attacks, glowing biological response, vertical 9:16, photorealistic",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Mekanisme Metabolisme Suhu Ekstrem",
+      "suggested_filename": "metabolisme_suhu_ekstrim_05.mp4",
+      "why_flow_needed": "Visualisasi termal pembuluh darah manusia merespons perubahan suhu.",
+      "flow_prompt_en": "Thermal infrared scanning visualization of human skin capillaries contracting and expanding to regulate internal core temperature in extreme cold and heat, scientific visualization, vertical 9:16",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ]
+}

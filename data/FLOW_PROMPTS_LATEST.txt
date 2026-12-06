@@ -1,4 +1,4 @@
-PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-11-29)
+PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-12-06)
 ====================================================================
 
 1) LINK MENUJU GOOGLE AI FLOW
@@ -13,8 +13,8 @@ PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-11-29)
 
 3) LETAK FILE PROMPT MINGGUAN
    - Langsung di badan email ini (lihat bagian #5 di bawah)
-   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1mGO6Ez5_k15uZ39uxep-28xrEsOxtu-s/view?usp=drivesdk)
-   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-11-29.txt
+   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1odvP0_fraPbb64_4pcZvtCL9B4ebgzdZ/view?usp=drivesdk)
+   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-12-06.txt
 
 4) CEK SISA KREDIT & PERENCANAAN PENGGUNAAN
    Agent tidak dapat membaca sisa kredit Google Flow secara otomatis karena tidak ada API saldo akun Google One/Flow.
@@ -28,38 +28,38 @@ Opsional: isi angka sisa kredit di GitHub Repo Variable `FLOW_CREDITS_REMAINING`
 5) DAFTAR PROMPT SIAP SALIN KE GOOGLE AI FLOW (PILIHAN SAJA, TIDAK SEMUANYA)
 --------------------------------------------------------------------
 [1] Senin 12:00 WIB (DAPUR) | Topik: Kenapa Iris Bawang Bikin Nangis?
-    Simpan di Drive sebagai : bawang_gas_enzim.mp4
+    Simpan di Drive sebagai : en_bawang_allinase_01.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi makro enzim allinase merubah asam amino menjadi gas perih di udara.
+    Kenapa pakai Flow       : Macro shot zat sulfur keluar dari sel bawang yang teriris pisau.
     PROMPT (Copy-Paste)     :
-    Extreme macro closeup 9:16 vertical video of onion cell walls breaking apart, microscopic enzymes reacting and releasing invisible vapor particles, laboratory science aesthetic, photorealistic, cinematic lighting, no text.
+    Extreme macro shot of a sharp knife slicing through a red onion cell layer, releasing microscopic glowing volatile sulfur gas molecules into the air, photorealistic laboratory lighting, vertical 9:16, no text
 
-[2] Selasa 19:00 WIB (REGULER) | Topik: Medan Elektromagnetik SUTET vs Otak
-    Simpan di Drive sebagai : sutet_elektromagnetik_otak.mp4
+[2] Selasa 12:00 WIB (DAPUR) | Topik: Rahasia Kimia Reaksi Maillard Daging
+    Simpan di Drive sebagai : reaksi_maillard_daging_02.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Simulasi medan magnet tak terlihat di sekitar kabel tegangan tinggi mendekati sel saraf otak.
+    Kenapa pakai Flow       : Visualisasi mikroskopis reaksi asam amino dan gula di atas wajan panas.
     PROMPT (Copy-Paste)     :
-    Cinematic 9:16 vertical video showing glowing electromagnetic wave pulses radiating from giant high-voltage power lines towards a human head silhouette, scientific visualization style, dark background, highly detailed.
+    Macro 9:16 vertical CGI animation of amino acid molecules and reducing sugars bonding together under high heat on a sizzling pan surface, golden brown crust forming, photorealistic, no text
 
-[3] Kamis 12:00 WIB (DAPUR) | Topik: Kalori Nasi Dingin Lebih Rendah
-    Simpan di Drive sebagai : nasi_dingin_pati.mp4
+[3] Rabu 12:00 WIB (DAPUR) | Topik: Kenapa Nasi Dingin Rendah Kalori?
+    Simpan di Drive sebagai : retrogradasi_pati_nasi_03.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Animasi 3D struktur molekul pati amilosa yang merapat membentuk kristal saat suhu turun.
+    Kenapa pakai Flow       : Struktur rantai amilosa pati nasi berubah mengkristal saat didinginkan.
     PROMPT (Copy-Paste)     :
-    Macro 3D animation 9:16 vertical video of starch molecules retrograding and locking into rigid crystalline chains inside cooling rice grains, scientific laboratory lighting, photorealistic texture.
+    Microscopic view of rice starch molecules amylose rearranging and forming tight crystalline resistant starch structures during cooling process, scientific 3D render, vertical 9:16, no watermarks
 
 [4] Sabtu 19:00 WIB (KARAT) | Topik: Biopolimer Alami Pelindung Sel Tubuh
-    Simpan di Drive sebagai : biopolimer_sel_tubuh.mp4
+    Simpan di Drive sebagai : biopolimer_sel_tubuh_04.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi mikroskopis membran sel manusia dilapisi jaring pelindung biopolimer alami.
+    Kenapa pakai Flow       : Simulasi mikroskopis biopolimer pelindung dinding sel dari radikal bebas.
     PROMPT (Copy-Paste)     :
-    Microscopic 9:16 vertical B-roll of human cellular membrane reinforcing its defense barrier with organic biopolymer mesh, glowing molecular bonds, medical science documentary style, photorealistic.
+    Advanced biomedical 3D animation of natural biopolymer mesh shielding human cellular membranes against free radical attacks, glowing biological response, vertical 9:16, photorealistic
 
-[5] Minggu 19:00 WIB (KARAT) | Topik: Mekanisme Metabolisme Tidur Ekstrem
-    Simpan di Drive sebagai : metabolisme_tidur_otak.mp4
+[5] Minggu 19:00 WIB (KARAT) | Topik: Mekanisme Metabolisme Suhu Ekstrem
+    Simpan di Drive sebagai : metabolisme_suhu_ekstrim_05.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi aliran cairan serebrospinal membersihkan racun otak saat manusia tidur nyenyak.
+    Kenapa pakai Flow       : Visualisasi termal pembuluh darah manusia merespons perubahan suhu.
     PROMPT (Copy-Paste)     :
-    Cinematic macro 9:16 vertical video of glowing cerebrospinal fluid washing through brain tissue neural pathways during deep sleep cycle, biomedical visualization, dark moody atmosphere, ultra-detailed.
+    Thermal infrared scanning visualization of human skin capillaries contracting and expanding to regulate internal core temperature in extreme cold and heat, scientific visualization, vertical 9:16
 
 -- Kimiabill Studio Automated Planner

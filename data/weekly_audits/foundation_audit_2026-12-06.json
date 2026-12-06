@@ -1,0 +1,25 @@
+{
+  "audited_at_wib": "2026-12-06T20:55:11+07:00",
+  "week_ending": "2026-12-06",
+  "overall_status": "KRITIS",
+  "compile_ok": true,
+  "episodes_checked": 13,
+  "gh_runs_checked": 20,
+  "findings": [
+    {
+      "severity": "TINGGI",
+      "area": "Jadwal Cron / SLA <=15m",
+      "title": "3 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB",
+      "detail": "ep_20261130_1239_r1t2 (+44m -> 12:44 WIB); ep_20261203_1903 (+15m -> 19:15 WIB); ep_20261206_1046_r1t2 (+20m -> 12:20 WIB)",
+      "fix_hint": "Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA."
+    },
+    {
+      "severity": "KRITIS",
+      "area": "GitHub Actions Workflow",
+      "title": "2 workflow run mingguan gagal/dibatalkan",
+      "detail": "#46360146743 (failure), #46357168340 (failure)",
+      "fix_hint": "Baca log run gagal di GitHub Actions dan bereskan akar error-nya."
+    }
+  ],
+  "markdown_block": "## Audit Pondasi Sistem & Workflow Mingguan (Antigravity System Check — Status: KRITIS)\n- **Cakupan Pemeriksaan:** Compile Python `src/` (OK), 13 episode minggu ini di arsip, SLA keterlambatan <=15 menit, stabilitas model & fallback, serta 20 run GitHub Actions terakhir.\n- **[TINGGI] Jadwal Cron / SLA <=15m — 3 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB:** ep_20261130_1239_r1t2 (+44m -> 12:44 WIB); ep_20261203_1903 (+15m -> 19:15 WIB); ep_20261206_1046_r1t2 (+20m -> 12:20 WIB) *(Saran: Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA.)*\n- **[KRITIS] GitHub Actions Workflow — 2 workflow run mingguan gagal/dibatalkan:** #46360146743 (failure), #46357168340 (failure) *(Saran: Baca log run gagal di GitHub Actions dan bereskan akar error-nya.)*\n\n👉 **Butuh Konfirmasi:** Balas **`bereskan`** di chat Antigravity kalau kamu ingin temuan di atas langsung saya perbaiki sekarang."
+}
