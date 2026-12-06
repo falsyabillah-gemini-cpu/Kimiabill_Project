@@ -1023,5 +1023,43 @@
     "publish_mode": "public",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261206_1740",
+    "published_at": "2026-12-06T18:17:08+07:00",
+    "published_at_wib": "2026-12-06T18:17:08+07:00",
+    "title": "Mengapa Langit Sore Berdarah?",
+    "topic_slug": "mengapa-langit-sore-berdarah",
+    "source_url": null,
+    "keywords": [
+      "langit",
+      "sore",
+      "berdarah",
+      "hamburan",
+      "rayleigh",
+      "gelombang",
+      "cahaya",
+      "pendek",
+      "biru",
+      "atmosfer",
+      "bumi",
+      "posisi",
+      "matahari",
+      "berubah"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "fisika",
+    "section": "KARAT",
+    "youtube_url": "https://youtube.com/shorts/LsZ6UTCMGoo",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1inrk2MF3G6ShelIWM3Y4gbtXXhboCGA7",
+    "qa_score": null,
+    "duration_sec": 32.2,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "scheduled",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
