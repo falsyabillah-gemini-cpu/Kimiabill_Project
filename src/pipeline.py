@@ -156,7 +156,7 @@ def build_render_plan(
     segments: list[TimelineSegment] = []
     word_timings = []
     total_segs = len(scene_timings)
-    remotion_full_used = 0
+    remotion_planned_used = 0
     for seg_i, timing in enumerate(scene_timings):
         sc = scene_map[timing.scene_id]
         ast = asset_map[timing.scene_id]
@@ -185,11 +185,13 @@ def build_render_plan(
             bool(getattr(sc, "allow_remotion_visual", False))
             and seg_i > 0
             and seg_i < total_segs - 1
-            and remotion_full_used < 2
+            and remotion_planned_used < 1
         )
-        if is_missing_footage or wants_microscopic_remotion:
+        if wants_microscopic_remotion:
             visual_mode = "remotion_full_science"
-            remotion_full_used += 1
+            remotion_planned_used += 1
+        elif is_missing_footage:
+            visual_mode = "remotion_full_science"
         else:
             visual_mode = "footage_with_overlay"
 
@@ -403,8 +405,8 @@ def run_agent_1_to_3(
         else ""
     )
     kitchen_a1_note = (
-        "KIMIA DAPUR MODE ACTIVE: Prioritize hyper-relatable everyday food, drink, cooking, and home chemistry phenomena "
-        "with concrete filmable real footage! "
+        "KIMIA DAPUR MODE STRICTLY ACTIVE: ALL 3 candidates MUST be hyper-relatable everyday FOOD, DRINK, COOKING, "
+        "KITCHEN, or HOME CHEMISTRY phenomena with concrete filmable real footage! Strictly forbid unrelated archaeology/space/history topics. "
         if is_kitchen
         else ""
     )
@@ -466,9 +468,19 @@ def run_agent_1_to_3(
     state.status = "ideated"
     save_state(state)
 
-    # Filter out any duplicate candidates deterministically BEFORE Agent 2 scores them
+    # Filter out any duplicate or off-slot candidates deterministically BEFORE Agent 2 scores them
+    import re as _k_re
+
+    off_kitchen_re = _k_re.compile(
+        r"\b(colosseum|piramida|arkeologi|lubang hitam|black hole|galaksi|fosil|dinosaurus|astronomi|komet|asteroid|sutet)\b",
+        flags=_k_re.IGNORECASE,
+    )
     fresh_candidates = []
     for cand in state.agent1.candidates:
+        cand_blob = f"{cand.title} {cand.phenomenon} {cand.core_explanation}"
+        if is_kitchen and not topic_hint and off_kitchen_re.search(cand_blob):
+            print(f"[slot-guard] Menolak kandidat non-dapur '{cand.title}' pada slot KIMIA DAPUR.")
+            continue
         is_dup, dup_reason = check_topic_duplication(
             cand.title,
             source_url=cand.viral_source_url,
@@ -482,7 +494,7 @@ def run_agent_1_to_3(
             fresh_candidates.append(cand)
     if not fresh_candidates and not topic_hint:
         raise RuntimeError(
-            "Semua kandidat Agent 1 terdeteksi duplikat dengan published_history/rejected_topics; mencoba topik baru."
+            "Semua kandidat Agent 1 terdeteksi duplikat/off-slot dengan published_history/rejected_topics; mencoba topik baru."
         )
     if fresh_candidates:
         state.agent1.candidates = fresh_candidates
@@ -584,10 +596,11 @@ def run_agent_1_to_3(
         "- `mechanical_stress` / `polymer_crosslink` IS STRICTLY FORBIDDEN unless the topic is genuinely mechanics/material strength/polymers.\n"
         "- `redox_reaction` / `electron_transfer` IS STRICTLY FORBIDDEN unless there is actual electron transfer / oxidation-reduction.\n"
         "- NEVER output placeholders like 'Molekul A', 'Molekul B', 'Actor A', 'SOLUSI:', 'REAKSI', or 'Produk'! "
+        "ALL `overlay_badge`, `mechanism.title`, `actor_a`, `actor_b`, `result`, and `caption` MUST be in crisp INDONESIAN (NO generic English badges like 'White Light' or 'Mars Sunset'!). "
         "Every `mechanism` MUST specify exact Indonesian `title` (<=28 chars), concrete `actor_a` (<=16 chars), concrete `actor_b` (<=16 chars, or '' ONLY for highlight_stat/minimal_formula_badge), and concrete `result` (<=22 chars).\n"
         "- Ensure scientific accuracy (e.g., nonpolar capsaicin does NOT dissolve/react with cold water — it binds TRPV1 receptors and dissolves better in fats/casein!).\n"
         "- Fill `mechanism.condition_badge` ONLY with real verified physical/chemical parameters when relevant (e.g. `100°C -> 180°C`, `pH 2.0`, `104.5° H-O-H`, `Sudut 120°`, `ΔV 1600×`) — NEVER invent numbers! Add concise `mechanism.mechanism_note` (<= 52 chars) stating the core law/mechanism.\n"
-        "- Set `allow_remotion_visual: true` ONLY on max 1-2 middle scenes (never scene_1 hook, never all scenes) where microscopic/molecular action cannot be filmed by a camera; keep real everyday camera footage everywhere else.\n"
+        "- Set `allow_remotion_visual: true` ONLY on max 1 middle scene (never scene_1 hook, never scene_5 ending, never consecutive dark-canvas scenes) where microscopic/molecular action cannot be filmed by a camera; keep real everyday camera footage everywhere else.\n"
         "- Assign copyright-free `sfx_cue` (`riser`, `whoosh`, `pop`, `spark`, `ding`, `chime`) on every scene.\n"
         f"{req_a3_note}{karat_a3_note}{kitchen_a3_note}"
     )

@@ -216,6 +216,17 @@ def send_audit_review_message(
     dur_sec = round(float(state.render_plan.total_duration_sec), 1) if state.render_plan else 0.0
     refs = (state.render_plan.references if state.render_plan else []) or []
     score = state.agent5_history[-1].overall_score if state.agent5_history else 0.0
+    pinned_cmt: Optional[str] = None
+    a7_p = ep_dir / "handoffs" / "agent7_package.json"
+    if a7_p.exists():
+        try:
+            a7 = json.loads(a7_p.read_text(encoding="utf-8"))
+            for cp in a7.get("platform_copies") or []:
+                if cp.get("platform") == "youtube_shorts" and cp.get("pinned_comment"):
+                    pinned_cmt = str(cp["pinned_comment"]).strip()
+                    break
+        except Exception:
+            pass
 
     rec = PendingReviewRecord(
         episode_id=state.episode_id,
@@ -228,6 +239,7 @@ def send_audit_review_message(
         section=state.render_plan.section_tag if state.render_plan else "REGULER",
         duration_sec=dur_sec,
         references=refs,
+        pinned_comment=pinned_cmt,
         youtube_video_id=yt_vid,
         youtube_url=yt_url,
         drive_url=drive_url,
@@ -400,7 +412,7 @@ def handle_telegram_approve(
         target_dt = target_dt.replace(tzinfo=WIB)
 
     ep_dir = BASE_DIR / "episodes" / rec.episode_id
-    first_cmt: Optional[str] = None
+    first_cmt: Optional[str] = rec.pinned_comment
     a7_p = ep_dir / "handoffs" / "agent7_package.json"
     if a7_p.exists():
         try:
@@ -423,6 +435,7 @@ def handle_telegram_approve(
                 rec.youtube_video_id,
                 privacy_status="private",
                 publish_at_iso=target_dt.isoformat(timespec="seconds"),
+                first_comment=first_cmt,
             )
             mode_label = f"Scheduled Private -> Tayang {target_dt.strftime('%H:%M WIB')}"
         else:
@@ -722,8 +735,8 @@ def handle_telegram_save_backup(episode_id: str = "") -> dict[str, Any]:
     rec.decision_note = "Disimpan owner ke Bank Video Cadangan"
     rec.updated_at = datetime.now(WIB).isoformat(timespec="seconds")
 
-    # Preserve pinned comment if episode state exists locally
-    pinned_cmt: Optional[str] = None
+    # Preserve pinned comment from PendingReviewRecord or local handoffs
+    pinned_cmt: Optional[str] = rec.pinned_comment
     a7_p = BASE_DIR / "episodes" / rec.episode_id / "handoffs" / "agent7_package.json"
     if a7_p.exists():
         try:
@@ -785,18 +798,25 @@ def promote_backup_to_slot(
 
     if publish_mode == "public" and yt_vid:
         now_wib = datetime.now(WIB)
+        b_cmt = backup_item.get("pinned_comment")
         if now_wib < pub_dt:
+            if b_cmt:
+                try:
+                    post_youtube_comment(str(yt_vid), str(b_cmt))
+                except Exception:
+                    pass
             upd = update_youtube_publish_status(
                 str(yt_vid),
                 privacy_status="private",
                 publish_at_iso=pub_dt.isoformat(timespec="seconds"),
+                first_comment=b_cmt,
             )
             mode_label = f"Scheduled Private -> Tayang {pub_hhmm}"
         else:
             upd = update_youtube_publish_status(
                 str(yt_vid),
                 privacy_status="public",
-                first_comment=backup_item.get("pinned_comment"),
+                first_comment=b_cmt,
             )
             mode_label = "Published Public Sekarang"
 
@@ -839,6 +859,7 @@ def promote_backup_to_slot(
         section=str(backup_item.get("section") or "REGULER"),
         duration_sec=float(backup_item.get("duration_sec") or 0.0),
         references=list(backup_item.get("references") or []),
+        pinned_comment=backup_item.get("pinned_comment"),
         youtube_video_id=yt_vid,
         youtube_url=yt_url,
         drive_url=drive_url,

@@ -21,6 +21,72 @@ function getTheme(accent?: string | null, discipline?: string) {
   return PALETTE.cyan;
 }
 
+function wrapSvgLines(raw: string, maxChars: number, maxLines = 2): string[] {
+  const words = (raw || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [""];
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    const cand = cur ? `${cur} ${w}` : w;
+    if (cand.length <= maxChars) {
+      cur = cand;
+    } else {
+      if (cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        lines.push(w);
+        cur = "";
+      }
+      if (lines.length >= maxLines) break;
+    }
+  }
+  if (cur && lines.length < maxLines) {
+    lines.push(cur);
+  } else if (cur && lines.length === maxLines) {
+    lines[maxLines - 1] = `${lines[maxLines - 1]} ${cur}`.trim();
+  }
+  return lines.slice(0, maxLines);
+}
+
+const SvgText: React.FC<{
+  text: string;
+  x: number;
+  y: number;
+  fill: string;
+  fontSize?: number;
+  fontWeight?: number;
+  textAnchor?: "start" | "middle" | "end";
+  maxChars?: number;
+  maxLines?: number;
+  lineHeight?: number;
+}> = ({
+  text,
+  x,
+  y,
+  fill,
+  fontSize = 20,
+  fontWeight = 800,
+  textAnchor = "middle",
+  maxChars = 14,
+  maxLines = 2,
+  lineHeight = 1.18,
+}) => {
+  const lines = wrapSvgLines(text, maxChars, maxLines);
+  const effSize = lines.length > 1 ? Math.max(15, fontSize - 2) : text.length > maxChars - 1 ? Math.max(15, fontSize - 2) : fontSize;
+  const step = effSize * lineHeight;
+  const startY = y - ((lines.length - 1) * step) / 2;
+  return (
+    <text x={x} y={startY} fill={fill} fontSize={effSize} fontWeight={fontWeight} textAnchor={textAnchor}>
+      {lines.map((ln, idx) => (
+        <tspan key={idx} x={x} dy={idx === 0 ? 0 : step}>
+          {ln}
+        </tspan>
+      ))}
+    </text>
+  );
+};
+
 interface Props {
   mechanism: MechanismVisual;
   discipline: string;
@@ -44,13 +110,13 @@ export const ScientificMechanismCard: React.FC<Props> = ({
   const isFull = variant === "full_canvas";
 
   const svgW = 860;
-  const svgH = isFull ? 480 : 285;
+  const svgH = isFull ? 480 : 250;
 
   const renderScientificDiagram = () => {
     const k = mechanism.kind;
     const cx = svgW / 2;
     const cy = svgH / 2;
-    const scaleY = isFull ? 1.25 : 1;
+    const scaleY = isFull ? 1.25 : 0.95;
 
     switch (k) {
       case "electron_transfer":
@@ -61,10 +127,10 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         return (
           <g>
             {/* Donor / Anoda orbital */}
-            <circle cx={210} cy={cy} r={66 * scaleY} fill="rgba(56,217,255,0.14)" stroke={theme.secondary} strokeWidth={4} />
-            <circle cx={210} cy={cy} r={42 * scaleY} fill="none" stroke={theme.secondary} strokeDasharray="7 6" strokeWidth={2.5} opacity={0.65} />
-            <text x={210} y={cy - 4} fill="#FFFFFF" fontSize={22} fontWeight={800} textAnchor="middle">{mechanism.actor_a.slice(0, 14)}</text>
-            <text x={210} y={cy + 24} fill={theme.secondary} fontSize={16} fontWeight={700} textAnchor="middle">Donor e⁻</text>
+            <circle cx={210} cy={cy} r={68 * scaleY} fill="rgba(56,217,255,0.14)" stroke={theme.secondary} strokeWidth={4} />
+            <circle cx={210} cy={cy} r={44 * scaleY} fill="none" stroke={theme.secondary} strokeDasharray="7 6" strokeWidth={2.5} opacity={0.65} />
+            <SvgText text={mechanism.actor_a} x={210} y={cy - 10} fill="#FFFFFF" fontSize={20} maxChars={12} />
+            <text x={210} y={cy + 28} fill={theme.secondary} fontSize={15} fontWeight={700} textAnchor="middle">Donor e⁻</text>
 
             {/* Curved redox vector path */}
             <path
@@ -81,37 +147,37 @@ export const ScientificMechanismCard: React.FC<Props> = ({
             <text x={ex} y={ey + 6} fill="#0B1221" fontSize={18} fontWeight={900} textAnchor="middle">e⁻</text>
 
             {/* Acceptor / Katoda orbital */}
-            <circle cx={650} cy={cy} r={66 * scaleY} fill="rgba(255,132,42,0.16)" stroke="#FF842A" strokeWidth={4} />
-            <text x={650} y={cy - 4} fill="#FFFFFF" fontSize={22} fontWeight={800} textAnchor="middle">{(mechanism.actor_b || "Akseptor").slice(0, 14)}</text>
-            <text x={650} y={cy + 24} fill="#FFD633" fontSize={16} fontWeight={700} textAnchor="middle">Reduksi</text>
+            <circle cx={650} cy={cy} r={68 * scaleY} fill="rgba(255,132,42,0.16)" stroke="#FF842A" strokeWidth={4} />
+            <SvgText text={mechanism.actor_b || "Akseptor"} x={650} y={cy - 10} fill="#FFFFFF" fontSize={20} maxChars={12} />
+            <text x={650} y={cy + 28} fill="#FFD633" fontSize={15} fontWeight={700} textAnchor="middle">Reduksi</text>
           </g>
         );
       }
 
       case "receptor_binding": {
         const dock = interpolate(Math.sin(tSec * 2.4), [-1, 1], [0.15, 1]);
-        const ligandX = interpolate(dock, [0, 1], [205, 440]);
+        const ligandX = interpolate(dock, [0, 1], [195, 420]);
         const pulse = dock > 0.8 ? (dock - 0.8) * 5 : 0;
         return (
           <g>
             {/* Cell Membrane Bilayer */}
-            <rect x={455} y={30} width={38} height={svgH - 60} rx={18} fill="rgba(56,217,255,0.18)" stroke={theme.secondary} strokeWidth={3} />
+            <rect x={435} y={24} width={38} height={svgH - 48} rx={18} fill="rgba(56,217,255,0.18)" stroke={theme.secondary} strokeWidth={3} />
             {/* Receptor Pocket Lock */}
             <path
-              d={`M 455 ${cy - 72} L 540 ${cy - 72} L 540 ${cy - 34} L 490 ${cy - 34} L 490 ${cy + 34} L 540 ${cy + 34} L 540 ${cy + 72} L 455 ${cy + 72} Z`}
+              d={`M 435 ${cy - 68} L 520 ${cy - 68} L 520 ${cy - 32} L 470 ${cy - 32} L 470 ${cy + 32} L 520 ${cy + 32} L 520 ${cy + 68} L 435 ${cy + 68} Z`}
               fill={theme.primary}
               stroke="#FFFFFF"
               strokeWidth={3.5}
             />
-            <text x={500} y={cy + 98} fill={theme.secondary} fontSize={18} fontWeight={800} textAnchor="middle">{(mechanism.actor_b || "Reseptor").slice(0, 16)}</text>
+            <SvgText text={mechanism.actor_b || "Reseptor"} x={480} y={cy + 92} fill={theme.secondary} fontSize={17} maxChars={16} />
             {/* Ligand Key */}
             <g transform={`translate(${ligandX}, ${cy})`}>
-              <path d="M -88 -30 L 34 -30 L 34 -18 L 66 -18 L 66 18 L 34 18 L 34 30 L -88 30 Z" fill="#FFD633" stroke="#0B1221" strokeWidth={4} />
-              <text x={-26} y={7} fill="#0B1221" fontSize={17} fontWeight={900} textAnchor="middle">{mechanism.actor_a.slice(0, 12)}</text>
+              <path d="M -98 -32 L 32 -32 L 32 -18 L 64 -18 L 64 18 L 32 18 L 32 32 L -98 32 Z" fill="#FFD633" stroke="#0B1221" strokeWidth={4} />
+              <SvgText text={mechanism.actor_a} x={-33} y={2} fill="#0B1221" fontSize={16} fontWeight={900} maxChars={11} />
             </g>
             {/* Signal cascade wave */}
-            <circle cx={605} cy={cy} r={24 + pulse * 48} fill="none" stroke="#24C47C" strokeWidth={4} opacity={Math.max(0, 1 - pulse)} />
-            <text x={700} y={cy + 7} fill="#7DFFBD" fontSize={21} fontWeight={800} textAnchor="middle">{mechanism.result.slice(0, 16)}</text>
+            <circle cx={585} cy={cy} r={22 + pulse * 44} fill="none" stroke="#24C47C" strokeWidth={4} opacity={Math.max(0, 1 - pulse)} />
+            <SvgText text={mechanism.result} x={715} y={cy + 2} fill="#7DFFBD" fontSize={19} maxChars={14} />
           </g>
         );
       }
@@ -256,14 +322,19 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         });
         return (
           <g>
-            <rect x={165} y={cy + 40} width={530} height={64} rx={14} fill="rgba(56,217,255,0.22)" stroke={theme.secondary} strokeWidth={3} />
-            <text x={cx} y={cy + 79} fill="#FFFFFF" fontSize={21} fontWeight={800} textAnchor="middle">
-              {`${mechanism.actor_a}${mechanism.actor_b ? ` + ${mechanism.actor_b}` : ""}`.slice(0, 34)}
-            </text>
+            <rect x={155} y={cy + 36} width={550} height={68} rx={14} fill="rgba(56,217,255,0.22)" stroke={theme.secondary} strokeWidth={3} />
+            <SvgText
+              text={`${mechanism.actor_a}${mechanism.actor_b ? ` + ${mechanism.actor_b}` : ""}`}
+              x={cx}
+              y={cy + 70}
+              fill="#FFFFFF"
+              fontSize={20}
+              maxChars={32}
+            />
             {bubbles.map((b, i) => (
               <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="rgba(124,240,255,0.38)" stroke="#FFFFFF" strokeWidth={2.5} />
             ))}
-            <text x={730} y={66} fill="#FFD633" fontSize={20} fontWeight={800} textAnchor="end">{mechanism.result.slice(0, 18)} ↑</text>
+            <SvgText text={`${mechanism.result} ↑`} x={810} y={54} fill="#FFD633" fontSize={19} textAnchor="end" maxChars={18} />
           </g>
         );
       }
@@ -275,7 +346,7 @@ export const ScientificMechanismCard: React.FC<Props> = ({
           for (let c = -2; c <= 2; c++) {
             pts.push({
               x: cx + c * 82 + (r % 2) * 20 + (c === 0 ? disrupt : 0),
-              y: cy + r * 62 + (r === 0 ? -disrupt * 0.6 : 0),
+              y: cy + r * 56 + (r === 0 ? -disrupt * 0.6 : 0),
             });
           }
         }
@@ -296,14 +367,14 @@ export const ScientificMechanismCard: React.FC<Props> = ({
       case "force_wave": {
         const pts = Array.from({ length: 42 }, (_, i) => {
           const x = 110 + i * 15.5;
-          const y = cy + Math.sin(i * 0.42 - tSec * 6.5) * 58;
+          const y = cy + Math.sin(i * 0.42 - tSec * 6.5) * 52;
           return `${x},${y}`;
         }).join(" ");
         return (
           <g>
             <line x1={100} y1={cy} x2={760} y2={cy} stroke="rgba(255,255,255,0.28)" strokeDasharray="6 6" strokeWidth={2} />
             <polyline fill="none" stroke={theme.secondary} strokeWidth={6} strokeLinecap="round" points={pts} />
-            <text x={cx} y={48} fill="#FFD633" fontSize={20} fontWeight={800} textAnchor="middle">Osilasi & Transfer Energi (λ)</text>
+            <text x={cx} y={38} fill="#FFD633" fontSize={19} fontWeight={800} textAnchor="middle">Osilasi &amp; Transfer Energi (λ)</text>
           </g>
         );
       }
@@ -315,47 +386,45 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         if (isPolygonTopic) {
           const hexPts = Array.from({ length: 6 }, (_, i) => {
             const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-            return `${cx + Math.cos(a) * 86 * sweep},${cy + Math.sin(a) * 86 * sweep}`;
+            return `${cx + Math.cos(a) * 82 * sweep},${cy + Math.sin(a) * 82 * sweep}`;
           }).join(" ");
           return (
             <g>
               <line x1={140} y1={cy + 85} x2={720} y2={cy + 85} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
               <line x1={170} y1={35} x2={170} y2={cy + 95} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
               <polygon points={hexPts} fill="rgba(139,92,246,0.26)" stroke="#FFD633" strokeWidth={4.5} />
-              <text x={cx} y={cy + 8} fill="#FFFFFF" fontSize={24} fontWeight={900} textAnchor="middle">120° Optimal</text>
+              <text x={cx} y={cy + 8} fill="#FFFFFF" fontSize={23} fontWeight={900} textAnchor="middle">120° Optimal</text>
             </g>
           );
         }
 
+        const axisY = cy + 68;
+        const curveSpan = isFull ? 145 : 120;
         const curvePts = Array.from({ length: 24 }, (_, i) => {
           const frac = (i / 23) * sweep;
           const px = 175 + frac * 535;
-          const py = cy + 82 - Math.pow(frac, 1.85) * 145;
+          const py = axisY - 2 - Math.pow(frac, 1.85) * curveSpan;
           return `${px.toFixed(1)},${py.toFixed(1)}`;
         }).join(" ");
         const tipFrac = sweep;
         const tipX = 175 + tipFrac * 535;
-        const tipY = cy + 82 - Math.pow(tipFrac, 1.85) * 145;
+        const tipY = axisY - 2 - Math.pow(tipFrac, 1.85) * curveSpan;
         return (
           <g>
-            <line x1={155} y1={cy + 84} x2={730} y2={cy + 84} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
-            <line x1={175} y1={32} x2={175} y2={cy + 98} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
-            <line x1={175} y1={cy + 10} x2={725} y2={cy + 10} stroke="rgba(255,214,51,0.32)" strokeDasharray="7 6" strokeWidth={2} />
+            <line x1={155} y1={axisY} x2={730} y2={axisY} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
+            <line x1={175} y1={28} x2={175} y2={axisY + 12} stroke="rgba(255,255,255,0.4)" strokeWidth={2.5} />
+            <line x1={175} y1={axisY - Math.round(curveSpan * 0.48)} x2={725} y2={axisY - Math.round(curveSpan * 0.48)} stroke="rgba(255,214,51,0.3)" strokeDasharray="7 6" strokeWidth={2} />
             <polyline fill="none" stroke={theme.secondary} strokeWidth={5.5} strokeLinecap="round" points={curvePts} />
             <circle cx={tipX} cy={tipY} r={10} fill="#FFD633" stroke="#0B1221" strokeWidth={3} />
-            <text x={445} y={cy + 64} fill="#E2E8F0" fontSize={18} fontWeight={700} textAnchor="middle">
-              {mechanism.actor_a.slice(0, 22)}
-            </text>
-            <text x={690} y={54} fill="#FFD633" fontSize={22} fontWeight={900} textAnchor="end">
-              {mechanism.result.slice(0, 18)}
-            </text>
+            <SvgText text={mechanism.actor_a} x={450} y={axisY + 26} fill="#E2E8F0" fontSize={18} fontWeight={700} maxChars={24} maxLines={1} />
+            <SvgText text={mechanism.result} x={720} y={42} fill="#FFD633" fontSize={20} fontWeight={900} textAnchor="end" maxChars={20} />
           </g>
         );
       }
 
       case "mechanical_stress":
       case "polymer_crosslink": {
-        const bend = Math.sin(tSec * 2.5) * 24;
+        const bend = Math.sin(tSec * 2.5) * 22;
         return (
           <g>
             <path d={`M 140 ${cy - 30} Q ${cx} ${cy - 30 + bend} 720 ${cy - 30}`} fill="none" stroke={theme.secondary} strokeWidth={7} />
@@ -372,13 +441,18 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         const pop = spring({ frame, fps, config: { damping: 12, stiffness: 150 } });
         return (
           <g transform={`scale(${0.92 + 0.08 * pop})`} style={{ transformOrigin: `${cx}px ${cy}px` }}>
-            <rect x={140} y={cy - 76} width={580} height={152} rx={26} fill="rgba(15,23,42,0.75)" stroke="#FFD633" strokeWidth={4} />
-            <text x={cx} y={cy - 10} fill="#FFD633" fontSize={36} fontWeight={900} textAnchor="middle">
-              {mechanism.result}
-            </text>
-            <text x={cx} y={cy + 36} fill="#E2E8F0" fontSize={22} fontWeight={700} textAnchor="middle">
-              {mechanism.actor_a}{mechanism.actor_b ? ` + ${mechanism.actor_b}` : ""}
-            </text>
+            <rect x={120} y={cy - 72} width={620} height={144} rx={26} fill="rgba(15,23,42,0.75)" stroke="#FFD633" strokeWidth={4} />
+            <SvgText text={mechanism.result} x={cx} y={cy - 14} fill="#FFD633" fontSize={32} fontWeight={900} maxChars={22} maxLines={1} />
+            <SvgText
+              text={`${mechanism.actor_a}${mechanism.actor_b ? ` + ${mechanism.actor_b}` : ""}`}
+              x={cx}
+              y={cy + 34}
+              fill="#E2E8F0"
+              fontSize={21}
+              fontWeight={700}
+              maxChars={32}
+              maxLines={1}
+            />
           </g>
         );
       }
@@ -386,15 +460,15 @@ export const ScientificMechanismCard: React.FC<Props> = ({
       case "concept_comparison": {
         return (
           <g>
-            <rect x={95} y={cy - 74} width={295} height={148} rx={22} fill="rgba(56,217,255,0.16)" stroke={theme.secondary} strokeWidth={3.5} />
-            <text x={242} y={cy - 8} fill="#FFFFFF" fontSize={25} fontWeight={800} textAnchor="middle">{mechanism.actor_a}</text>
-            <text x={242} y={cy + 30} fill="#7CF0FF" fontSize={18} fontWeight={700} textAnchor="middle">Sisi A</text>
+            <rect x={85} y={cy - 70} width={305} height={140} rx={22} fill="rgba(56,217,255,0.16)" stroke={theme.secondary} strokeWidth={3.5} />
+            <SvgText text={mechanism.actor_a} x={237} y={cy - 14} fill="#FFFFFF" fontSize={23} maxChars={16} />
+            <text x={237} y={cy + 36} fill="#7CF0FF" fontSize={17} fontWeight={700} textAnchor="middle">Sisi A</text>
 
-            <text x={cx} y={cy + 10} fill="#FFD633" fontSize={30} fontWeight={900} textAnchor="middle">VS</text>
+            <text x={cx} y={cy + 10} fill="#FFD633" fontSize={28} fontWeight={900} textAnchor="middle">VS</text>
 
-            <rect x={470} y={cy - 74} width={295} height={148} rx={22} fill="rgba(255,132,42,0.18)" stroke="#FF842A" strokeWidth={3.5} />
-            <text x={617} y={cy - 8} fill="#FFFFFF" fontSize={25} fontWeight={800} textAnchor="middle">{mechanism.actor_b || mechanism.result}</text>
-            <text x={617} y={cy + 30} fill="#FFD633" fontSize={18} fontWeight={700} textAnchor="middle">Sisi B</text>
+            <rect x={470} y={cy - 70} width={305} height={140} rx={22} fill="rgba(255,132,42,0.18)" stroke="#FF842A" strokeWidth={3.5} />
+            <SvgText text={mechanism.actor_b || mechanism.result} x={622} y={cy - 14} fill="#FFFFFF" fontSize={23} maxChars={16} />
+            <text x={622} y={cy + 36} fill="#FFD633" fontSize={17} fontWeight={700} textAnchor="middle">Sisi B</text>
           </g>
         );
       }
@@ -405,16 +479,16 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         const pulseX = interpolate((tSec * 0.85) % 1, [0, 1], [235, 625]);
         return (
           <g>
-            <rect x={75} y={cy - 54} width={205} height={108} rx={20} fill="rgba(56,132,255,0.22)" stroke={theme.secondary} strokeWidth={3.5} />
-            <text x={177} y={cy + 7} fill="#FFFFFF" fontSize={21} fontWeight={800} textAnchor="middle">{mechanism.actor_a}</text>
+            <rect x={60} y={cy - 54} width={220} height={108} rx={20} fill="rgba(56,132,255,0.22)" stroke={theme.secondary} strokeWidth={3.5} />
+            <SvgText text={mechanism.actor_a} x={170} y={cy + 2} fill="#FFFFFF" fontSize={20} maxChars={14} />
 
-            <line x1={290} y1={cy} x2={345} y2={cy} stroke="#FFD633" strokeWidth={4} />
-            <rect x={350} y={cy - 54} width={175} height={108} rx={20} fill="rgba(139,92,246,0.24)" stroke="#C4B5FD" strokeWidth={3.5} />
-            <text x={437} y={cy + 7} fill="#FFFFFF" fontSize={20} fontWeight={800} textAnchor="middle">{mechanism.actor_b || "Proses"}</text>
+            <line x1={286} y1={cy} x2={336} y2={cy} stroke="#FFD633" strokeWidth={4} />
+            <rect x={340} y={cy - 54} width={185} height={108} rx={20} fill="rgba(139,92,246,0.24)" stroke="#C4B5FD" strokeWidth={3.5} />
+            <SvgText text={mechanism.actor_b || "Proses"} x={432} y={cy + 2} fill="#FFFFFF" fontSize={19} maxChars={12} />
 
-            <line x1={535} y1={cy} x2={585} y2={cy} stroke="#24C47C" strokeWidth={4} />
-            <rect x={590} y={cy - 54} width={205} height={108} rx={20} fill="rgba(36,196,124,0.24)" stroke="#24C47C" strokeWidth={3.5} />
-            <text x={692} y={cy + 7} fill="#7DFFBD" fontSize={21} fontWeight={800} textAnchor="middle">{mechanism.result}</text>
+            <line x1={531} y1={cy} x2={576} y2={cy} stroke="#24C47C" strokeWidth={4} />
+            <rect x={580} y={cy - 54} width={220} height={108} rx={20} fill="rgba(36,196,124,0.24)" stroke="#24C47C" strokeWidth={3.5} />
+            <SvgText text={mechanism.result} x={690} y={cy + 2} fill="#7DFFBD" fontSize={20} maxChars={14} />
 
             <circle cx={pulseX} cy={cy - 68} r={8} fill="#FFD633" />
           </g>
@@ -429,19 +503,19 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         position: "absolute",
         left: 60,
         right: 60,
-        top: isFull ? 320 : 295,
+        top: isFull ? 320 : 940,
         transform: `translateY(${interpolate(enter, [0, 1], [32, 0])}px) scale(${interpolate(enter, [0, 1], [0.93, 1])})`,
         opacity: enter,
-        background: isFull ? "rgba(8, 15, 30, 0.86)" : "rgba(10, 18, 34, 0.80)",
+        background: isFull ? "rgba(8, 15, 30, 0.86)" : "rgba(10, 18, 34, 0.84)",
         backdropFilter: "blur(10px)",
         border: `2.5px solid ${theme.secondary}`,
         borderRadius: 28,
         boxShadow: `0 18px 46px rgba(0,0,0,0.48), 0 0 28px ${theme.glow}`,
-        padding: isFull ? "24px 26px 22px" : "16px 20px 14px",
+        padding: isFull ? "24px 26px 22px" : "14px 18px 12px",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 10,
+        gap: isFull ? 10 : 6,
       }}
     >
       {/* Header Row: Title + Condition Badge */}
@@ -458,11 +532,14 @@ export const ScientificMechanismCard: React.FC<Props> = ({
           style={{
             background: theme.primary,
             color: "#FFFFFF",
-            fontSize: 22,
+            fontSize: 21,
             fontWeight: 900,
+            lineHeight: 1.15,
             padding: "6px 16px",
             borderRadius: 999,
-            letterSpacing: 0.4,
+            letterSpacing: 0.3,
+            flexShrink: 1,
+            minWidth: 0,
           }}
         >
           {mechanism.title}
@@ -473,10 +550,12 @@ export const ScientificMechanismCard: React.FC<Props> = ({
               background: "rgba(255, 214, 51, 0.16)",
               border: "1.5px solid #FFD633",
               color: "#FFD633",
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: 800,
               padding: "5px 14px",
               borderRadius: 999,
+              flexShrink: 0,
+              whiteSpace: "nowrap",
             }}
           >
             {mechanism.condition_badge}
@@ -487,7 +566,7 @@ export const ScientificMechanismCard: React.FC<Props> = ({
       {/* Main SVG Scientific Simulation */}
       <svg
         viewBox={`0 0 ${svgW} ${svgH}`}
-        style={{ width: "100%", height: isFull ? 440 : 245, overflow: "visible" }}
+        style={{ width: "100%", height: isFull ? 440 : 215, overflow: "visible" }}
       >
         {renderScientificDiagram()}
       </svg>
@@ -500,20 +579,18 @@ export const ScientificMechanismCard: React.FC<Props> = ({
           justifyContent: "space-between",
           alignItems: "center",
           borderTop: "1px solid rgba(255,255,255,0.14)",
-          paddingTop: 10,
+          paddingTop: 8,
           gap: 12,
         }}
       >
         <div
           style={{
             color: "#E2E8F0",
-            fontSize: 20,
+            fontSize: 19,
             fontWeight: 700,
             flex: 1,
             minWidth: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
+            lineHeight: 1.2,
           }}
         >
           {mechanism.caption || mechanism.mechanism_note || `${mechanism.actor_a}${mechanism.actor_b ? ` × ${mechanism.actor_b}` : ""}`}
@@ -521,9 +598,12 @@ export const ScientificMechanismCard: React.FC<Props> = ({
         <div
           style={{
             color: "#7DFFBD",
-            fontSize: 21,
+            fontSize: 19,
             fontWeight: 900,
-            whiteSpace: "nowrap",
+            lineHeight: 1.2,
+            textAlign: "right",
+            maxWidth: "46%",
+            flexShrink: 0,
           }}
         >
           → {mechanism.result}

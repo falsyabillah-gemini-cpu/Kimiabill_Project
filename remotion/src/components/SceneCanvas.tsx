@@ -171,7 +171,7 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         requestedBy={requestedBy}
       />
 
-      {/* Layer 3: Scene 1 Hook Banner OR Mechanistic Scientific Animation */}
+      {/* Layer 3: Scene 1 Hook Banner OR Middle-Scene Mechanistic Scientific Animation */}
       {isFirst && (
         <HookTitleBanner
           title={title}
@@ -181,24 +181,24 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         />
       )}
 
-      {segment.mechanism ? (
+      {!isFirst && !isLast && segment.mechanism ? (
         <ScientificMechanismCard
           mechanism={segment.mechanism}
           discipline={discipline}
           variant={isRemotionFull ? "full_canvas" : "overlay"}
         />
-      ) : segment.overlay_badge ? (
+      ) : !isFirst && !isLast && isRemotionFull && segment.overlay_badge ? (
         <ScientificMechanismCard
           mechanism={{
             kind: "minimal_formula_badge",
-            title: isRemotionFull ? "SIMULASI KONSEP SAINS" : "CATATAN SAINS",
+            title: "SIMULASI KONSEP SAINS",
             actor_a: segment.overlay_badge,
             actor_b: "",
             result: segment.overlay_badge,
             caption: "",
           }}
           discipline={discipline}
-          variant={isRemotionFull ? "full_canvas" : "overlay"}
+          variant="full_canvas"
         />
       ) : null}
 

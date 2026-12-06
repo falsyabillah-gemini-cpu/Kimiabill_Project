@@ -993,6 +993,76 @@ class TestCeoAuditUpgrades(unittest.TestCase):
         self.assertEqual(modes[3], "footage_with_overlay")   # ending stays real footage
         self.assertEqual(len(plan.word_timings), 4)
 
+    def test_remote_telegram_approve_uses_persisted_pinned_comment_and_caps_planned_remotion(self) -> None:
+        import src.tools.review_manager as rm
+        from src.pipeline import build_render_plan
+        from src.state import Agent6Output, SceneAsset
+        from src.tools.tts_engine import SceneVoiceResult
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            pr_path = tmp / "pending_review.json"
+            rec = PendingReviewRecord(
+                episode_id="ep_remote_cmt_test",
+                topic_title="Kenapa Bawang Bikin Nangis?",
+                topic_slug="kenapa-bawang-bikin-nangis",
+                pinned_comment="Tim nangis pas iris bawang atau santai aja? Tulis di bawah!",
+                youtube_video_id="yt_cmt_999",
+                youtube_url="https://youtube.com/shorts/yt_cmt_999",
+                status="awaiting_review",
+                target_publish_iso="2026-12-06T12:00:00+07:00",
+            )
+            with (
+                patch.object(rm, "PENDING_REVIEW_PATH", pr_path),
+                patch.object(rm, "BASE_DIR", tmp),
+                patch.object(rm, "clear_audit_buttons_on_telegram"),
+                patch("src.tools.weekly_growth_auditor.record_published_episode"),
+                patch.object(rm, "update_youtube_publish_status", return_value={"ok": True}) as m_yt,
+            ):
+                rm.upsert_review_record(rec)
+                res = rm.handle_telegram_approve("ep_remote_cmt_test")
+            self.assertEqual(res["status"], "approved")
+            self.assertEqual(
+                m_yt.call_args.kwargs["first_comment"],
+                "Tim nangis pas iris bawang atau santai aja? Tulis di bawah!",
+            )
+
+        # Even if 2 middle scenes set allow_remotion_visual=True when real footage exists, max 1 becomes remotion_full_science
+        s1 = _sample_scene("scene_1", "Kenapa kopi bikin perut langsung mules?")
+        s2 = _sample_scene("scene_2", "Kafein memicu gastrin.", kind="receptor_binding", title="GASTRIN", actor_a="Kafein", actor_b="Reseptor", result="Sintesis Otot Cepat")
+        s2.allow_remotion_visual = True
+        s3 = _sample_scene("scene_3", "Asam lambung naik.", kind="process_flow", title="ASAM LAMBUNG", actor_a="Asam", actor_b="Lambung", result="Kontraksi Cepat")
+        s3.allow_remotion_visual = True
+        s4 = _sample_scene("scene_4", "Kamu tim kopi apa? Subscribe!")
+        ep = EpisodeState(
+            episode_id="ep_cap1",
+            agent3=Agent3Output(
+                episode_slug="kap-remotion",
+                title="Kenapa Kopi Bikin Mules?",
+                caption_social="Subscribe!",
+                hashtags=["#kimiabill"],
+                scenes=[s1, s2, s3, s4],
+            ),
+            agent6=Agent6Output(
+                assets=[
+                    SceneAsset(scene_id="scene_1", footage_path="/tmp/s1.mp4", source="pexels", source_url="https://pexels.com/1", license="Pexels", duration_sec=6.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_2", footage_path="/tmp/s2.mp4", source="pexels", source_url="https://pexels.com/2", license="Pexels", duration_sec=7.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_3", footage_path="/tmp/s3.mp4", source="pixabay", source_url="https://pixabay.com/3", license="Pixabay", duration_sec=7.0, width=1080, height=1920),
+                    SceneAsset(scene_id="scene_4", footage_path="/tmp/s4.mp4", source="pexels", source_url="https://pexels.com/4", license="Pexels", duration_sec=6.0, width=1080, height=1920),
+                ]
+            ),
+        )
+        timings = [
+            SceneVoiceResult("scene_1", "/tmp/v.wav", 0.0, 5.0, 5.0, [], word_timings=[]),
+            SceneVoiceResult("scene_2", "/tmp/v.wav", 5.0, 12.0, 7.0, [], word_timings=[]),
+            SceneVoiceResult("scene_3", "/tmp/v.wav", 12.0, 19.0, 7.0, [], word_timings=[]),
+            SceneVoiceResult("scene_4", "/tmp/v.wav", 19.0, 26.0, 7.0, [], word_timings=[]),
+        ]
+        with patch("src.pipeline.StudioMemory") as m_mem:
+            m_mem.return_value.get_sfx_path.return_value = None
+            plan = build_render_plan(ep, "/tmp/v.wav", timings, [], resolution_mode="final_1080p")
+        self.assertEqual([seg.visual_mode for seg in plan.segments].count("remotion_full_science"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

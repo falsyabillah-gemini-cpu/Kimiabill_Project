@@ -534,6 +534,7 @@ class PendingReviewRecord(BaseModel):
     section: str = "REGULER"
     duration_sec: float = 0.0
     references: list[str] = Field(default_factory=list)
+    pinned_comment: Optional[str] = None
     youtube_video_id: Optional[str] = None
     youtube_url: Optional[str] = None
     drive_url: Optional[str] = None

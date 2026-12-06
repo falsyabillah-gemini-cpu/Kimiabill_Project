@@ -130,9 +130,9 @@ export const HookTitleBanner: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Kinetic hook title sits cleanly in upper-middle card ONLY on scene 1, fading nicely by 3.2s so visual keeps breathing
+  // Kinetic hook title sits cleanly in lower-middle zone ONLY on scene 1 (leaving upper B-roll clear), fading smoothly by 4.2s
   const enter = spring({ frame, fps, config: { damping: 14, stiffness: 150 } });
-  const fadeOut = t > 2.6 ? interpolate(t, [2.6, 3.3], [1, 0], { extrapolateRight: "clamp" }) : 1;
+  const fadeOut = t > 3.6 ? interpolate(t, [3.6, 4.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
   if (fadeOut <= 0.02 || !title) return null;
 
   const eyebrow =
@@ -150,7 +150,7 @@ export const HookTitleBanner: React.FC<{
         position: "absolute",
         left: 76,
         right: 76,
-        top: 890,
+        top: 990,
         opacity: enter * fadeOut,
         transform: `translateY(${interpolate(enter, [0, 1], [24, 0])}px)`,
         background: "rgba(255, 255, 255, 0.96)",
