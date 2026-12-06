@@ -1,0 +1,366 @@
+{
+  "generated_at_wib": "2026-12-06 21:23 WIB",
+  "date": "2026-12-06",
+  "report_title": "KIMIABILL ECOSYSTEM — PORTFOLIO CEO REPORT",
+  "active_units_count": 3,
+  "standby_units": [
+    "Kantor Produk Digital"
+  ],
+  "kpis": {
+    "active_units": 3,
+    "overall_reliability_pct": 98.4,
+    "runs_ok": 62,
+    "runs_total": 63,
+    "total_yt_views": 30782,
+    "total_yt_subs": 66
+  },
+  "units": [
+    {
+      "id": "yt_id",
+      "name": "Kimiabill (YouTube ID)",
+      "handle": "@kimiabill",
+      "type": "youtube",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Project",
+      "health": "SEHAT",
+      "subscribers": 66,
+      "total_views": 30726,
+      "avg_recent_views": 560,
+      "video_count": 33,
+      "history_count": 28,
+      "avg_qa": 9.31,
+      "top_videos": [
+        {
+          "title": "Rahasia Kopi Hilang Tanpa Ampas!",
+          "views": 1173,
+          "likes": 9
+        },
+        {
+          "title": "Kenapa Air Laut Asin?",
+          "views": 1045,
+          "likes": 15
+        },
+        {
+          "title": "Radiasi SUTET Bikin Bodoh?",
+          "views": 906,
+          "likes": 9
+        },
+        {
+          "title": "Tanggal Lahir Sama",
+          "views": 891,
+          "likes": 3
+        },
+        {
+          "title": "Bahaya Tersembunyi Suplemen Sendi!",
+          "views": 838,
+          "likes": 5
+        }
+      ],
+      "runs": {
+        "total": 19,
+        "success": 19,
+        "failure": 0,
+        "success_rate_pct": 100.0,
+        "failed_workflows": [],
+        "recent_runs": [
+          {
+            "name": "pages build and deployment",
+            "conclusion": "success",
+            "created_at": "2026-12-06T13:55:36Z"
+          },
+          {
+            "name": "Kimiabill Weekly Social Media Audit (Agent 8)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T13:54:00Z"
+          },
+          {
+            "name": "Kimiabill Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-06T12:23:24Z"
+          },
+          {
+            "name": "Kimiabill Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-06T11:53:41Z"
+          },
+          {
+            "name": "pages build and deployment",
+            "conclusion": "success",
+            "created_at": "2026-12-06T11:17:12Z"
+          },
+          {
+            "name": "Kimiabill Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-06T11:16:49Z"
+          },
+          {
+            "name": "pages build and deployment",
+            "conclusion": "success",
+            "created_at": "2026-12-06T10:51:25Z"
+          },
+          {
+            "name": "Kimiabill Daily Auto-Video",
+            "conclusion": "success",
+            "created_at": "2026-12-06T10:40:03Z"
+          }
+        ]
+      },
+      "milestone_label": "YPP Tier 1 (Subscribers)",
+      "milestone_current": 66,
+      "milestone_target": 500,
+      "milestone_pct": 13.2,
+      "strengths": [
+        "66 subs & 30,726 total views (560 avg views 8 video baru)",
+        "Skor QA video tinggi (9.31/10, 28 ep tercatat)",
+        "Bot Telegram 2-arah + SFX transisi/animasi & notif 2x aktif"
+      ],
+      "issues": [
+        "Beberapa episode butuh 4x revisi footage (~22 menit)"
+      ],
+      "source_mode": "youtube_api_live"
+    },
+    {
+      "id": "yt_eng",
+      "name": "Bill Explains (YouTube ENG)",
+      "handle": "@bill_explains",
+      "type": "youtube",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Project_Eng",
+      "health": "SEHAT",
+      "subscribers": 0,
+      "total_views": 56,
+      "avg_recent_views": 28,
+      "video_count": 19,
+      "history_count": 19,
+      "avg_qa": 9.1,
+      "top_videos": [],
+      "runs": {
+        "total": 20,
+        "success": 19,
+        "failure": 1,
+        "success_rate_pct": 95.0,
+        "failed_workflows": [
+          "Daily Auto-Video (Bill_Explains Sci-Tech) (failure, 2026-12-05 13:46Z)"
+        ],
+        "recent_runs": [
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-06T14:20:59Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T14:13:12Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T13:29:44Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-05T16:18:40Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-05T15:33:09Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-05T14:28:51Z"
+          },
+          {
+            "name": "Audit Reminder & AI Chief Editor Fallback",
+            "conclusion": "success",
+            "created_at": "2026-12-05T14:25:21Z"
+          },
+          {
+            "name": "Daily Auto-Video (Bill_Explains Sci-Tech)",
+            "conclusion": "success",
+            "created_at": "2026-12-05T14:18:30Z"
+          }
+        ]
+      },
+      "milestone_label": "YPP Global Tier 1 (Subscribers)",
+      "milestone_current": 0,
+      "milestone_target": 500,
+      "milestone_pct": 1.0,
+      "strengths": [
+        "Channel baru rilis 2 Shorts perdana (total 56 views awal)",
+        "Skor QA video tinggi (9.1/10, 19 ep tercatat)",
+        "Auto-thumbnail, auto-comment YT & Telegram berjalan di hari ke-1"
+      ],
+      "issues": [
+        "1 run gagal hari ini (kuota 429 + 3 percobaan topik)",
+        "Secret ENG_YOUTUBE_WEBHOOK_URL belum dihubungkan untuk stats API live"
+      ],
+      "source_mode": "github_and_public_probe"
+    },
+    {
+      "id": "threads_affiliate",
+      "name": "Kantor Affiliate (Threads + Shopee)",
+      "handle": "Threads Affiliate",
+      "type": "threads_affiliate",
+      "repo": "falsyabillah-gemini-cpu/Kimiabill_Foundation",
+      "health": "PERHATIAN",
+      "pending_queue": 39,
+      "published_count": 12,
+      "draft_only_count": 2,
+      "log_count": 37,
+      "comments_count": 1,
+      "threads_api": {
+        "connected": false,
+        "reason": "THREADS_ACCESS_TOKEN / THREADS_USER_ID belum dipasang di GitHub Secrets repo ini"
+      },
+      "runs": {
+        "total": 24,
+        "success": 24,
+        "failure": 0,
+        "success_rate_pct": 100.0,
+        "failed_workflows": [],
+        "recent_runs": [
+          {
+            "name": "Kantor Agent 7 - Super Audit Asisten CEO (Mingguan)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T14:20:58Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T10:52:04Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-12-06T05:53:22Z"
+          },
+          {
+            "name": "Kantor Agent - Admin Komentar & Cek Stok (21.00 WIB)",
+            "conclusion": "success",
+            "created_at": "2026-12-05T14:48:03Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-12-05T14:03:42Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-12-05T10:53:32Z"
+          },
+          {
+            "name": "Kantor Agent - Publish Konten (3x Sehari)",
+            "conclusion": "success",
+            "created_at": "2026-12-05T05:54:10Z"
+          },
+          {
+            "name": "Kantor Agent - Admin Komentar & Cek Stok (21.00 WIB)",
+            "conclusion": "success",
+            "created_at": "2026-12-04T15:03:44Z"
+          }
+        ]
+      },
+      "milestone_label": "Target Produk Live Mingguan (3x/hari)",
+      "milestone_current": 12,
+      "milestone_target": 21,
+      "milestone_pct": 57.1,
+      "strengths": [
+        "LIVE di Threads (12 post + reply link, 39 PENDING stok ~13 hari)",
+        "Publish 3x/hari & Admin 21.00 WIB sukses beruntun"
+      ],
+      "issues": [
+        "Token API Threads Insights belum dipasang (belum baca views/klik)"
+      ],
+      "live_logs": [
+        {
+          "tanggal_wib": "2026-12-05 12:59:32 WIB",
+          "produk": "Tanya audiens soal Meja & Ergonomi",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "17915038092309561"
+        },
+        {
+          "tanggal_wib": "2026-12-05 18:03:00 WIB",
+          "produk": "BG SPORT Meja Laptop Portable Standing Desk Meja Belajar Komputer Beroda Bertingkat Multifungsi",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18141154579648615"
+        },
+        {
+          "tanggal_wib": "2026-12-05 21:13:13 WIB",
+          "produk": "Pengalaman soal masalah: Skincare & makeup sering berantakan di meja rias/kos; rak/laci organizer bikin b",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18110966333342910"
+        },
+        {
+          "tanggal_wib": "2026-12-06 12:58:59 WIB",
+          "produk": "Kesalahan umum soal Rak & Organizer",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18223653148346666"
+        },
+        {
+          "tanggal_wib": "2026-12-06 18:15:54 WIB",
+          "produk": "RAK KOSMETIK ELEGAN UNTUK MENYIMPAN MAKE UP DAN SKINCARE | RAK KOSMETIK 3 LACI",
+          "mode": "LIVE",
+          "status": "PUBLISHED",
+          "post_id": "18045950777639726"
+        }
+      ],
+      "source_mode": "live_sheet+gh_runs"
+    }
+  ],
+  "priority_fixes": [
+    {
+      "unit": "Kimiabill (YouTube ID)",
+      "severity": "PERHATIAN",
+      "title": "Beberapa episode butuh 4x revisi footage (~22 menit)",
+      "action": "Beberapa episode butuh 4x revisi footage (~22 menit)"
+    },
+    {
+      "unit": "Bill Explains (YouTube ENG",
+      "severity": "PERHATIAN",
+      "title": "1 run gagal hari ini (kuota 429 + 3 percobaan topik)",
+      "action": "1 run gagal hari ini (kuota 429 + 3 percobaan topik) / Secret ENG_YOUTUBE_WEBHOOK_URL belum dihubungkan untuk stats"
+    },
+    {
+      "unit": "Kantor Affiliate (Threads ",
+      "severity": "PERHATIAN",
+      "title": "Token API Threads Insights belum dipasang (belum baca vi",
+      "action": "Token API Threads Insights belum dipasang (belum baca views/klik)"
+    }
+  ],
+  "deltas": {
+    "subs_delta": 6,
+    "views_delta": 12818,
+    "prev_date": "2026-11-29"
+  },
+  "synergy_flows": [
+    "Kimiabill ID sumbang 30.726 views, dorong konversi trafik organik ke Kantor Affiliate Shopee.",
+    "Konten Bill Explains ENG dioptimasi ulang untuk atasi error kuota 429 dan gagal run API.",
+    "39 antrean Kantor Affiliate memanfaatkan draf riset sukses dari ekosistem video Kimiabill.",
+    "Kantor Produk Digital diaktifkan standby untuk monetisasi lonjakan 12.818 views minggu ini."
+  ],
+  "roadmap": [
+    [
+      "Optimasi Pipeline",
+      "Pangkas revisi footage YouTube ID jadi 1x untuk tekan durasi produksi jadi efisien."
+    ],
+    [
+      "Perbaikan API ENG",
+      "Hubungkan webhook ENG_YOUTUBE dan tangani error 429 agar run Bill Explains stabil 20/20."
+    ],
+    [
+      "Integrasi Threads",
+      "Pasang token API Threads Insights agar metrik views dan klik affiliate terpantau akurat."
+    ],
+    [
+      "Eksekusi Antrean",
+      "Habiskan 39 pending queue Kantor Affiliate dengan optimasi posting harian yang konsisten."
+    ]
+  ]
+}

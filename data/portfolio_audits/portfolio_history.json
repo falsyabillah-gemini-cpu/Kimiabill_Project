@@ -62,5 +62,37 @@
         "revenue_idr": null
       }
     }
+  },
+  {
+    "date": "2026-12-06",
+    "total_yt_subs": 66,
+    "total_yt_views": 30782,
+    "overall_reliability_pct": 98.4,
+    "units_summary": {
+      "yt_id": {
+        "subs": 66,
+        "views": 30726,
+        "published": null,
+        "pending": null,
+        "orders": null,
+        "revenue_idr": null
+      },
+      "yt_eng": {
+        "subs": 0,
+        "views": 56,
+        "published": null,
+        "pending": null,
+        "orders": null,
+        "revenue_idr": null
+      },
+      "threads_affiliate": {
+        "subs": null,
+        "views": null,
+        "published": 12,
+        "pending": 39,
+        "orders": null,
+        "revenue_idr": null
+      }
+    }
   }
 ]
