@@ -65,7 +65,7 @@ def _redact_url_secrets(msg: str) -> str:
 
 
 def evaluate_opsi1_slot(now_dt: datetime, target_pub: str, respect: bool) -> str:
-    """Return Opsi 1 routing decision: 'skip_for_longform', 'related_queue_or_dapur', or 'auto_produce'."""
+    """Return Opsi 1 routing decision: 'longform_queue_or_skip', 'related_queue_or_dapur', or 'auto_produce'."""
     is_eve = (
         int(target_pub.split(":", 1)[0]) >= 16
         if ":" in (target_pub or "")
@@ -73,8 +73,8 @@ def evaluate_opsi1_slot(now_dt: datetime, target_pub: str, respect: bool) -> str
     )
     wd = now_dt.weekday()  # 0=Mon .. 6=Sun
     if respect and wd in (0, 2, 4) and is_eve:
-        return "skip_for_longform"
-    if respect and wd in (1, 3, 5) and not is_eve:
+        return "longform_queue_or_skip"
+    if respect and wd in (1, 2, 3, 4, 5, 6) and not is_eve:
         return "related_queue_or_dapur"
     return "auto_produce"
 
@@ -190,14 +190,29 @@ def run_one_automated_episode() -> None:
     )
     respect_opsi1 = os.environ.get("RESPECT_OPSI1_SCHEDULE", "").lower() == "true"
     opsi1_action = evaluate_opsi1_slot(opsi1_now, opsi1_pub_env, respect_opsi1)
-    if opsi1_action == "skip_for_longform":
+    if opsi1_action == "longform_queue_or_skip":
         day_lbl = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][opsi1_now.weekday()]
+        try:
+            from src.tools.longform_queue import schedule_queued_longforms
+
+            lf_res = schedule_queued_longforms(max_per_run=3)
+            print(f"[scheduler] Opsi 1 ({day_lbl} 19:00 WIB Long-Form): {len(lf_res)} video Long-Form Drive dijadwalkan.")
+        except Exception as exc:
+            print(f"[scheduler] Peringatan cek antrean Long_Form_Ready: {exc}")
         print(
             f"[scheduler] Opsi 1 aktif ({day_lbl} 19:00 WIB): slot malam dikhususkan untuk Long-Form — "
             "Short otomatis di-skip agar tidak kanibalisasi trafik."
         )
         return
     if opsi1_action == "related_queue_or_dapur":
+        preferred_by_wd = {
+            1: "Daily Science",   # Selasa 12:00
+            2: "Daily Science",   # Rabu 12:00
+            3: "Bedah Material",  # Kamis 12:00
+            4: "Bedah Material",  # Jumat 12:00
+            5: "Sejarah Sains",   # Sabtu 12:00
+            6: "Sejarah Sains",   # Minggu 12:00
+        }
         try:
             from src.tools.related_shorts_queue import process_next_queued_related_short
             from src.tools.review_manager import compute_target_publish_iso
@@ -207,6 +222,7 @@ def run_one_automated_episode() -> None:
             q_res = process_next_queued_related_short(
                 publish_mode=pub_mode_q,
                 target_publish_iso=target_iso_q,
+                preferred_series=preferred_by_wd.get(opsi1_now.weekday()),
             )
             if q_res and q_res.get("ok"):
                 print(

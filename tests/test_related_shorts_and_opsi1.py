@@ -7,37 +7,38 @@ from unittest import mock
 from zoneinfo import ZoneInfo
 
 from src.scheduler import evaluate_opsi1_slot
+from src.tools import longform_queue as lq
 from src.tools import related_shorts_queue as rq
 
 WIB = ZoneInfo("Asia/Jakarta")
 
 
 class TestOpsi1AndRelatedQueue(unittest.TestCase):
-    def test_evaluate_opsi1_slot_weekly_routing(self) -> None:
+    def test_evaluate_opsi1_slot_weekly_routing_2_shorts_per_ep(self) -> None:
         # 2026-12-07 is Monday (weekday=0)
         mon_noon = datetime(2026, 12, 7, 10, 0, tzinfo=WIB)
         mon_eve = datetime(2026, 12, 7, 17, 0, tzinfo=WIB)
         tue_noon = datetime(2026, 12, 8, 10, 0, tzinfo=WIB)
         tue_eve = datetime(2026, 12, 8, 17, 0, tzinfo=WIB)
+        wed_noon = datetime(2026, 12, 9, 10, 0, tzinfo=WIB)
         wed_eve = datetime(2026, 12, 9, 17, 0, tzinfo=WIB)
         thu_noon = datetime(2026, 12, 10, 10, 0, tzinfo=WIB)
+        fri_noon = datetime(2026, 12, 11, 10, 0, tzinfo=WIB)
         fri_eve = datetime(2026, 12, 11, 17, 0, tzinfo=WIB)
         sat_noon = datetime(2026, 12, 12, 10, 0, tzinfo=WIB)
         sun_noon = datetime(2026, 12, 13, 10, 0, tzinfo=WIB)
         sun_eve = datetime(2026, 12, 13, 17, 0, tzinfo=WIB)
 
-        # Scheduled runs obey Opsi 1
+        # Scheduled runs obey 2-Shorts-per-LongForm + Mon/Wed/Fri Long-Form schedule
         self.assertEqual(evaluate_opsi1_slot(mon_noon, "12:00", True), "auto_produce")
-        self.assertEqual(evaluate_opsi1_slot(mon_eve, "19:00", True), "skip_for_longform")
-        self.assertEqual(evaluate_opsi1_slot(wed_eve, "19:00", True), "skip_for_longform")
-        self.assertEqual(evaluate_opsi1_slot(fri_eve, "19:00", True), "skip_for_longform")
+        self.assertEqual(evaluate_opsi1_slot(mon_eve, "19:00", True), "longform_queue_or_skip")
+        self.assertEqual(evaluate_opsi1_slot(wed_eve, "19:00", True), "longform_queue_or_skip")
+        self.assertEqual(evaluate_opsi1_slot(fri_eve, "19:00", True), "longform_queue_or_skip")
 
-        self.assertEqual(evaluate_opsi1_slot(tue_noon, "12:00", True), "related_queue_or_dapur")
-        self.assertEqual(evaluate_opsi1_slot(thu_noon, "12:00", True), "related_queue_or_dapur")
-        self.assertEqual(evaluate_opsi1_slot(sat_noon, "12:00", True), "related_queue_or_dapur")
+        for dt in (tue_noon, wed_noon, thu_noon, fri_noon, sat_noon, sun_noon):
+            self.assertEqual(evaluate_opsi1_slot(dt, "12:00", True), "related_queue_or_dapur")
 
         self.assertEqual(evaluate_opsi1_slot(tue_eve, "19:00", True), "auto_produce")
-        self.assertEqual(evaluate_opsi1_slot(sun_noon, "12:00", True), "auto_produce")
         self.assertEqual(evaluate_opsi1_slot(sun_eve, "19:00", True), "auto_produce")
 
         # Manual override (respect=False) always produces
@@ -49,13 +50,37 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(p1["series"], "Daily Science")
         self.assertIn("Minyak Panas", p1["topic_hint"])
 
-        p2 = rq.parse_related_short_filename("2026-12-10_Bedah_Material_Aerogel_Teaser.mp4")
-        self.assertEqual(p2["series"], "Bedah Material")
-        self.assertIn("Aerogel", p2["topic_hint"])
+        p2 = rq.parse_related_short_filename("SJ01_Part1_Orang_Paling_Berbahaya.mp4")
+        self.assertEqual(p2["series"], "Sejarah Sains")
+        self.assertEqual(p2["episode_code"], "SJ01")
 
-        match = rq.match_probable_longform("Minyak Panas Wajan", "Daily Science")
+        match = rq.match_probable_longform("Orang Berbahaya", "Sejarah Sains", episode_code="SJ01")
         self.assertIsNotNone(match)
-        self.assertIn("Minyak Panas", match["title"])
+        self.assertIn("Sejarah Sains #1", match["title"])
+        self.assertEqual(match["youtube_url"], "https://www.youtube.com/watch?v=ivjyxFA9a5M")
+
+    def test_longform_parsing_and_next_open_slot_assignment(self) -> None:
+        m_ds = lq.parse_longform_filename("DS07_Kenapa_Kulkas_Bau.mp4")
+        self.assertEqual(m_ds["series"], "Daily Science")
+        self.assertEqual(m_ds["episode_code"], "DS07")
+        self.assertEqual(m_ds["target_weekday"], 0)
+
+        m_bm = lq.parse_longform_filename("BM03_Grafena_Super_Kuat.mp4")
+        self.assertEqual(m_bm["series"], "Bedah Material")
+        self.assertEqual(m_bm["target_weekday"], 2)
+
+        m_sj = lq.parse_longform_filename("SJ06_Misteri_Marie_Curie.mp4")
+        self.assertEqual(m_sj["series"], "Sejarah Sains")
+        self.assertEqual(m_sj["target_weekday"], 4)
+
+        now = datetime(2026, 12, 6, 20, 0, tzinfo=WIB)  # Sunday evening
+        taken = {"2026-12-07"}  # First Monday Dec 7 already taken
+        slot_ds = lq.compute_next_open_longform_slot(0, taken, now_wib=now)
+        self.assertEqual(slot_ds.strftime("%Y-%m-%d %H:%M"), "2026-12-14 19:00")
+        slot_bm = lq.compute_next_open_longform_slot(2, taken, now_wib=now)
+        self.assertEqual(slot_bm.strftime("%Y-%m-%d %H:%M"), "2026-12-09 19:00")
+        slot_sj = lq.compute_next_open_longform_slot(4, taken, now_wib=now)
+        self.assertEqual(slot_sj.strftime("%Y-%m-%d %H:%M"), "2026-12-11 19:00")
 
     def test_list_pending_related_shorts_skips_uploaded_and_sorts(self) -> None:
         mock_clips = [

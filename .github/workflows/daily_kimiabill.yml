@@ -303,7 +303,7 @@ jobs:
         run: |
           git config user.name "Kimiabill Studio Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update pipeline state & audit queue [skip ci]"

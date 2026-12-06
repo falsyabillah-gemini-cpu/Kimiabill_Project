@@ -575,7 +575,7 @@ function doPost(e) {
         });
       }
       const videoFile = DriveApp.getFileById(payload.video_file_id);
-      const videoBlob = videoFile.getBlob();
+      const videoSize = videoFile.getSize();
       const privacy = payload.privacy === "public" ? "public" : (payload.privacy === "private" ? "private" : "unlisted");
       const statusObj = {
         privacyStatus: privacy,
@@ -594,7 +594,79 @@ function doPost(e) {
         },
         status: statusObj,
       };
-      const inserted = YouTube.Videos.insert(resource, "snippet,status", videoBlob);
+
+      let inserted = null;
+      if (videoSize <= 45 * 1024 * 1024) {
+        inserted = YouTube.Videos.insert(resource, "snippet,status", videoFile.getBlob());
+      } else {
+        // Resumable upload in 8 MB chunks for >45 MB Long-Form videos on Drive
+        const oauthToken = ScriptApp.getOAuthToken();
+        const mimeType = videoFile.getMimeType() || "video/mp4";
+        const initResp = UrlFetchApp.fetch(
+          "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+          {
+            method: "post",
+            contentType: "application/json; charset=UTF-8",
+            headers: {
+              Authorization: "Bearer " + oauthToken,
+              "X-Upload-Content-Length": String(videoSize),
+              "X-Upload-Content-Type": mimeType,
+            },
+            payload: JSON.stringify(resource),
+            muteHttpExceptions: true,
+          }
+        );
+        if (initResp.getResponseCode() >= 300) {
+          throw new Error("YouTube resumable init gagal (" + initResp.getResponseCode() + "): " + initResp.getContentText());
+        }
+        const hdrs = initResp.getHeaders();
+        const uploadUrl = hdrs.Location || hdrs.location;
+        if (!uploadUrl) {
+          throw new Error("Header Location tidak ditemukan pada respon YouTube resumable init.");
+        }
+        const chunkSize = 8 * 1024 * 1024; // 8 MB (multiple of 256 KB)
+        let offset = 0;
+        while (offset < videoSize) {
+          const endByte = Math.min(offset + chunkSize, videoSize) - 1;
+          const dlResp = UrlFetchApp.fetch(
+            "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(payload.video_file_id) + "?alt=media",
+            {
+              method: "get",
+              headers: {
+                Authorization: "Bearer " + oauthToken,
+                Range: "bytes=" + offset + "-" + endByte,
+              },
+              muteHttpExceptions: true,
+            }
+          );
+          if (dlResp.getResponseCode() >= 300) {
+            throw new Error("Drive range read gagal (" + dlResp.getResponseCode() + ") pada offset " + offset);
+          }
+          const chunkBytes = dlResp.getContent();
+          const upResp = UrlFetchApp.fetch(uploadUrl, {
+            method: "put",
+            contentType: mimeType,
+            headers: {
+              "Content-Range": "bytes " + offset + "-" + endByte + "/" + videoSize,
+            },
+            payload: chunkBytes,
+            muteHttpExceptions: true,
+          });
+          const code = upResp.getResponseCode();
+          if (code === 200 || code === 201) {
+            inserted = JSON.parse(upResp.getContentText() || "{}");
+            break;
+          }
+          if (code !== 308) {
+            throw new Error("YouTube chunk upload gagal (" + code + "): " + upResp.getContentText());
+          }
+          offset = endByte + 1;
+        }
+      }
+
+      if (!inserted || !inserted.id) {
+        throw new Error("YouTube upload tidak mengembalikan video ID.");
+      }
       const videoId = inserted.id;
 
       // Upload thumbnail kustom setelah menunggu processing YouTube sejenak + catat error jika gagal
@@ -612,7 +684,9 @@ function doPost(e) {
         }
       }
 
-      const youtubeUrl = "https://youtube.com/shorts/" + videoId;
+      const youtubeUrl = payload.is_longform
+        ? ("https://www.youtube.com/watch?v=" + videoId)
+        : ("https://youtube.com/shorts/" + videoId);
       const channelId = (inserted.snippet && inserted.snippet.channelId) || "";
       let commentPosted = false;
       let commentError = "";
@@ -1023,6 +1097,7 @@ function doPost(e) {
       const bankFolder = payload.folder_id
         ? DriveApp.getFolderById(String(payload.folder_id))
         : _getOrCreateFolder(bankName, _getOrCreateFolder(rootName, null));
+      const maxBytes = Number(payload.max_size_bytes || (36 * 1024 * 1024));
       const clips = [];
       const files = bankFolder.getFiles();
       while (files.hasNext()) {
@@ -1032,7 +1107,7 @@ function doPost(e) {
         const isVid = nameLow.endsWith(".mp4") || nameLow.endsWith(".mov") || nameLow.endsWith(".webm") || mime.indexOf("video/") === 0;
         if (!isVid) continue;
         const sz = f.getSize();
-        if (sz <= 10240 || sz > 36 * 1024 * 1024) continue;
+        if (sz <= 10240 || sz > maxBytes) continue;
         clips.push({
           file_id: f.getId(),
           filename: f.getName(),

@@ -1,0 +1,359 @@
+"""Auto-uploader & scheduler for Long-Form episodes queued in Google Drive (`Kimiabill_Studio/Long_Form_Ready`).
+
+Series schedule rules (WIB, 19:00 WIB):
+- Monday   (weekday=0): Daily Science   (`DS` / `daily_science`)
+- Wednesday(weekday=2): Bedah Material  (`BM` / `bedah_material`)
+- Friday   (weekday=4): Sejarah Sains   (`SJ` / `sejarah_sains`)
+
+For each queued MP4 in `Long_Form_Ready` not yet recorded in `data/longform_uploaded.json`,
+this module finds the next unscheduled Monday/Wednesday/Friday 19:00 WIB slot, schedules
+the upload as YouTube `private` with `publishAt` (using Drive `video_file_id` via webhook),
+and records the mapping so Related Shorts can match & link directly to the Long-Form video.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Optional
+from zoneinfo import ZoneInfo
+
+import requests
+
+from src.state import Agent7Output, PlatformCopy
+
+WIB = ZoneInfo("Asia/Jakarta")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+LONGFORM_UPLOADED_PATH = BASE_DIR / "data" / "longform_uploaded.json"
+MASTER_CSV_PATH = BASE_DIR / "data" / "KIMIABILL_MASTER_DATABASE.csv"
+
+LONGFORM_QUEUE_FOLDER_ID = "1scdfc8MLQQZn1RqUbLElc1EPoFqf27Ja"
+LONGFORM_QUEUE_FOLDER_NAME = "Long_Form_Ready"
+LONGFORM_QUEUE_FOLDER_URL = f"https://drive.google.com/drive/folders/{LONGFORM_QUEUE_FOLDER_ID}"
+
+SERIES_WEEKDAY_MAP: dict[str, int] = {
+    "Daily Science": 0,   # Senin
+    "Bedah Material": 2,  # Rabu
+    "Sejarah Sains": 4,   # Jumat
+}
+
+WEEKDAY_NAMES_ID = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+
+def load_uploaded_longform_registry() -> list[dict[str, Any]]:
+    if not LONGFORM_UPLOADED_PATH.exists():
+        return []
+    try:
+        data = json.loads(LONGFORM_UPLOADED_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_uploaded_longform_registry(items: list[dict[str, Any]]) -> None:
+    LONGFORM_UPLOADED_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LONGFORM_UPLOADED_PATH.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def parse_longform_filename(filename: str) -> dict[str, Any]:
+    """Parse Long-Form `.mp4` filename into series, episode_code, numeric order, target weekday, and clean title."""
+    stem = Path(filename).stem.strip()
+    raw_stem = stem
+    stem = re.sub(r"^20\d{2}[-_]\d{2}[-_]\d{2}[-_\s]+", "", stem).strip()
+
+    series = "Daily Science"
+    ep_code = ""
+    ep_num = 999
+
+    code_m = re.search(r"(?:^|(?<=[_\W]))(DS|BM|SJ)[_\s-]*0*(\d+)(?:(?=[_\W])|$)", stem, flags=re.IGNORECASE)
+    if code_m:
+        prefix = code_m.group(1).upper()
+        ep_num = int(code_m.group(2))
+        ep_code = f"{prefix}{ep_num:02d}"
+        series = {"DS": "Daily Science", "BM": "Bedah Material", "SJ": "Sejarah Sains"}[prefix]
+        stem = (stem[:code_m.start()] + " " + stem[code_m.end():]).strip(" _-")
+    else:
+        low = stem.lower()
+        for pat, label, pref in (
+            (r"daily[\s_-]*science[\s_-]*#?(\d*)", "Daily Science", "DS"),
+            (r"bedah[\s_-]*material[\s_-]*#?(\d*)", "Bedah Material", "BM"),
+            (r"sejarah[\s_-]*sains[\s_-]*#?(\d*)", "Sejarah Sains", "SJ"),
+        ):
+            m = re.search(pat, low)
+            if m:
+                series = label
+                if m.group(1):
+                    ep_num = int(m.group(1))
+                    ep_code = f"{pref}{ep_num:02d}"
+                stem = (stem[:m.start()] + " " + stem[m.end():]).strip(" _-")
+                break
+
+    num_lead = re.match(r"^(\d{1,3})[-_\s]+", stem)
+    if num_lead:
+        if ep_num == 999:
+            ep_num = int(num_lead.group(1))
+        stem = stem[num_lead.end():].strip()
+
+    cleaned = re.sub(r"[_\-]+", " ", stem).strip()
+    cleaned = re.sub(r"\b(longform|long|final|1080p|16x9|hd)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if not cleaned:
+        cleaned = re.sub(r"[_\-]+", " ", raw_stem).strip() or f"Misteri Sains {series}"
+
+    words = cleaned.split()
+    topic_title = " ".join(w if any(c.isupper() for c in w[1:]) else w.capitalize() for w in words[:12])
+    return {
+        "raw_stem": raw_stem,
+        "series": series,
+        "episode_code": ep_code,
+        "episode_num": ep_num,
+        "target_weekday": SERIES_WEEKDAY_MAP.get(series, 0),
+        "topic_hint": topic_title,
+    }
+
+
+def collect_taken_longform_dates() -> set[str]:
+    """Collect YYYY-MM-DD (WIB) dates already occupied by scheduled/published Long-Form episodes."""
+    taken: set[str] = set()
+    for r in load_uploaded_longform_registry():
+        d = str(r.get("scheduled_date_wib") or "").strip()
+        if re.match(r"^20\d{2}-\d{2}-\d{2}$", d):
+            taken.add(d)
+    if MASTER_CSV_PATH.exists():
+        try:
+            with MASTER_CSV_PATH.open(encoding="utf-8-sig") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("Tipe_Data") != "VIDEO":
+                        continue
+                    eid = str(row.get("Episode_ID") or "")
+                    title = str(row.get("Judul_Atau_Laporan") or "")
+                    if eid.startswith("yt_") and ("|" in title or str(row.get("Tanggal_WIB") or "") >= "2026-12-01"):
+                        ts = str(row.get("Tanggal_WIB") or "")
+                        if len(ts) >= 10:
+                            try:
+                                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                                if dt.tzinfo is None:
+                                    dt = dt.replace(tzinfo=WIB)
+                                taken.add(dt.astimezone(WIB).strftime("%Y-%m-%d"))
+                            except Exception:
+                                taken.add(ts[:10])
+        except Exception:
+            pass
+    return taken
+
+
+def compute_next_open_longform_slot(
+    target_weekday: int,
+    taken_dates: set[str],
+    now_wib: Optional[datetime] = None,
+) -> datetime:
+    """Find next available Mon/Wed/Fri 19:00 WIB slot (>=20 min ahead and not in taken_dates)."""
+    now = now_wib or datetime.now(WIB)
+    for offset in range(0, 91):
+        cand_date = (now + timedelta(days=offset)).date()
+        if cand_date.weekday() != target_weekday:
+            continue
+        date_str = cand_date.strftime("%Y-%m-%d")
+        if date_str in taken_dates:
+            continue
+        slot_dt = datetime(cand_date.year, cand_date.month, cand_date.day, 19, 0, 0, tzinfo=WIB)
+        if slot_dt >= now + timedelta(minutes=20):
+            return slot_dt
+    # Fallback 7 days ahead if somehow 90 days are packed
+    fallback = now + timedelta(days=7)
+    return datetime(fallback.year, fallback.month, fallback.day, 19, 0, 0, tzinfo=WIB)
+
+
+def list_pending_longforms(max_size_mb: int = 512) -> list[dict[str, Any]]:
+    """Fetch un-uploaded Long-Form MP4 files from `Kimiabill_Studio/Long_Form_Ready` via Apps Script webhook."""
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return []
+    try:
+        from src.tools.gdrive_sync import _normalize_webhook_url
+
+        webhook_url = _normalize_webhook_url(raw_url)
+        token = os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
+        resp = requests.post(
+            webhook_url,
+            json={
+                "action": "list_flow_clips",
+                "token": token,
+                "root_folder": "Kimiabill_Studio",
+                "folder_name": LONGFORM_QUEUE_FOLDER_NAME,
+                "folder_id": LONGFORM_QUEUE_FOLDER_ID,
+                "max_size_bytes": max_size_mb * 1024 * 1024,
+            },
+            timeout=25,
+        )
+        if resp.status_code != 200:
+            return []
+        data = resp.json()
+        if not data.get("ok"):
+            return []
+        done_ids = {str(r.get("file_id") or "") for r in load_uploaded_longform_registry()}
+        files = [
+            c for c in (data.get("clips") or [])
+            if isinstance(c, dict)
+            and c.get("file_id")
+            and c.get("filename")
+            and str(c.get("file_id")) not in done_ids
+        ]
+        files.sort(
+            key=lambda c: (
+                parse_longform_filename(str(c.get("filename") or ""))["episode_num"],
+                str(c.get("filename") or "").lower(),
+            )
+        )
+        return files
+    except Exception as exc:
+        print(f"[longform_queue] Peringatan baca antrean Drive: {exc}")
+        return []
+
+
+def _package_longform_copy(topic_hint: str, series: str) -> dict[str, Any]:
+    """Generate CTR-optimized Indonesian Long-Form title (NO '#1/#4' suffix) & description."""
+    from src.pipeline import load_configs
+    from src.providers import call_structured_agent
+    from src.tools.tts_engine import sanitize_indonesian_script
+
+    try:
+        brand, agents_cfg = load_configs()
+        a7_cfg = agents_cfg["agents"]["agent_7_publisher"]
+        pkg = call_structured_agent(
+            provider=a7_cfg["provider"],
+            model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
+            system_prompt=(
+                "You are Agent 7 (High-CTR YouTube Long-Form Packager) for @kimiabill.\n"
+                "RULES:\n"
+                "- `title`: 5 to 10 punchy curiosity-driven Indonesian words (<= 82 chars). STRICTLY FORBIDDEN to append '| Daily Science #4' or episode numbers at the end of the title (keep series in playlist/description!).\n"
+                "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning the series name naturally, and inviting viewers to comment & Subscribe.\n"
+                "- `hashtags`: 6 relevant Indonesian science tags including `Kimiabill`, `Sains`, and the series name.\n"
+                "- `pinned_comment`: Engaging viewer discussion prompt (NEVER use 'follow')."
+            ),
+            user_payload={
+                "brand": brand["brand"],
+                "topic_hint": topic_hint,
+                "series": series,
+                "platforms": ["youtube_shorts"],
+            },
+            response_model=Agent7Output,
+            handoff_path=BASE_DIR / "episodes" / "_tmp_longform_pkg.json",
+        )
+        cp = pkg.platform_copies[0]
+        return {
+            "title": sanitize_indonesian_script(cp.title)[:88],
+            "description": sanitize_indonesian_script(cp.caption),
+            "tags": [t.lstrip("#") for t in cp.hashtags[:12]],
+        }
+    except Exception:
+        return {
+            "title": topic_hint[:85],
+            "description": (
+                f"{topic_hint} — Pembahasan sains mendalam dalam seri {series} di @kimiabill.\n\n"
+                "Jangan lupa klik Subscribe dan tulis pertanyaan sains yang ingin kamu bahas di episode berikutnya!"
+            ),
+            "tags": ["Kimiabill", "Sains", series.replace(" ", ""), "Edukasi", "FaktaSains"],
+        }
+
+
+def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
+    """Auto-upload & schedule queued Long-Form videos from Drive to Mon (DS) / Wed (BM) / Fri (SJ) 19:00 WIB."""
+    from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return []
+
+    pending = list_pending_longforms()
+    if not pending:
+        print("[longform_queue] Folder Drive Long_Form_Ready kosong atau semua sudah dijadwalkan.")
+        return []
+
+    yt_url, yt_tok = _resolve_youtube_webhook(raw_url)
+    taken_dates = collect_taken_longform_dates()
+    reg = load_uploaded_longform_registry()
+    now_wib = datetime.now(WIB)
+    results: list[dict[str, Any]] = []
+
+    for item in pending[: max(1, max_per_run)]:
+        fid = str(item["file_id"])
+        fname = str(item["filename"])
+        meta = parse_longform_filename(fname)
+        slot_dt = compute_next_open_longform_slot(meta["target_weekday"], taken_dates, now_wib=now_wib)
+        slot_date = slot_dt.strftime("%Y-%m-%d")
+        slot_iso = slot_dt.isoformat(timespec="seconds")
+        day_name = WEEKDAY_NAMES_ID[slot_dt.weekday()]
+
+        copy_pkg = _package_longform_copy(meta["topic_hint"], meta["series"])
+        desc = (
+            f"{copy_pkg['description']}\n\n"
+            f"Seri: {meta['series']}"
+            + (f" ({meta['episode_code']})" if meta["episode_code"] else "")
+            + "\n#Kimiabill #Sains"
+        )
+        try:
+            yt_res = _post_webhook(
+                yt_url,
+                {
+                    "action": "upload_youtube",
+                    "video_file_id": fid,
+                    "title": copy_pkg["title"],
+                    "description": desc,
+                    "tags": copy_pkg["tags"],
+                    "privacy": "private",
+                    "publish_at": slot_iso,
+                    "is_longform": True,
+                },
+                timeout=300,
+                token_override=yt_tok,
+            )
+            vid = str(yt_res.get("video_id") or "")
+            watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else str(yt_res.get("youtube_url") or "")
+            taken_dates.add(slot_date)
+            rec = {
+                "file_id": fid,
+                "filename": fname,
+                "series": meta["series"],
+                "episode_code": meta["episode_code"],
+                "title": copy_pkg["title"],
+                "youtube_video_id": vid or None,
+                "youtube_url": watch_url,
+                "scheduled_date_wib": slot_date,
+                "scheduled_publish_iso": slot_iso,
+                "uploaded_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
+            }
+            reg.append(rec)
+            results.append(rec)
+            print(
+                f"[longform_queue] Terjadwal {meta['series']} '{copy_pkg['title']}' "
+                f"-> {day_name} {slot_date} 19:00 WIB ({watch_url})"
+            )
+            if telegram_enabled():
+                studio_url = f"https://studio.youtube.com/video/{vid}/edit" if vid else "-"
+                send_telegram_message(
+                    "\n".join(
+                        [
+                            f"🎬 [LONG-FORM TERJADWAL] `{copy_pkg['title']}`",
+                            f"• Seri: {meta['series']}" + (f" ({meta['episode_code']})" if meta["episode_code"] else ""),
+                            f"• Tayang Otomatis: {day_name}, {slot_date} pukul 19:00 WIB",
+                            f"• YouTube: {watch_url or '-'}",
+                            f"• Cek/Tambah Thumbnail di Studio: {studio_url}",
+                        ]
+                    )
+                )
+        except Exception as exc:
+            print(f"[longform_queue] Gagal upload/jadwalkan '{fname}': {exc}")
+            if telegram_enabled():
+                send_telegram_message(
+                    f"⚠️ [LONG-FORM GAGAL UPLOAD] File `{fname}` gagal di-upload otomatis: {str(exc)[:180]}\n"
+                    "(Catatan: untuk file >36-45 MB, pastikan sudah re-deploy `deploy/gdrive_apps_script.gs` versi Resumable Upload terbaru.)"
+                )
+
+    if results:
+        save_uploaded_longform_registry(reg[-200:])
+    return results

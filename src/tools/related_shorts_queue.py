@@ -59,77 +59,139 @@ def save_uploaded_related_registry(items: list[dict[str, Any]]) -> None:
 
 
 def parse_related_short_filename(filename: str) -> dict[str, str]:
-    """Parse structured or plain `.mp4` filename into series, clean topic hint, and slug."""
+    """Parse structured or plain `.mp4` filename into series, episode_code, clean topic hint, and slug."""
     stem = Path(filename).stem.strip()
     raw_stem = stem
     # Strip leading sequence numbers / dates like "01_", "01__", "2026-12-08_"
     stem = re.sub(r"^(?:20\d{2}[-_]\d{2}[-_]\d{2}|\d{1,3})[-_\s]+", "", stem).strip()
 
     series = ""
-    low = stem.lower()
-    for pat, label in (
-        (r"daily[\s_-]*science[\s_-]*#?\d*", "Daily Science"),
-        (r"bedah[\s_-]*material[\s_-]*#?\d*", "Bedah Material"),
-        (r"sejarah[\s_-]*sains[\s_-]*#?\d*", "Sejarah Sains"),
-    ):
-        m = re.search(pat, low)
-        if m:
-            series = label
-            stem = (stem[:m.start()] + " " + stem[m.end():]).strip(" _-")
-            break
+    ep_code = ""
+    code_m = re.search(r"(?:^|(?<=[_\W]))(DS|BM|SJ)[_\s-]*0*(\d+)(?:(?=[_\W])|$)", stem, flags=re.IGNORECASE)
+    if code_m:
+        pref = code_m.group(1).upper()
+        num = int(code_m.group(2))
+        ep_code = f"{pref}{num:02d}"
+        series = {"DS": "Daily Science", "BM": "Bedah Material", "SJ": "Sejarah Sains"}[pref]
+        stem = (stem[:code_m.start()] + " " + stem[code_m.end():]).strip(" _-")
+    else:
+        low = stem.lower()
+        for pat, label, pref in (
+            (r"daily[\s_-]*science[\s_-]*#?(\d*)", "Daily Science", "DS"),
+            (r"bedah[\s_-]*material[\s_-]*#?(\d*)", "Bedah Material", "BM"),
+            (r"sejarah[\s_-]*sains[\s_-]*#?(\d*)", "Sejarah Sains", "SJ"),
+        ):
+            m = re.search(pat, low)
+            if m:
+                series = label
+                if m.group(1):
+                    ep_code = f"{pref}{int(m.group(1)):02d}"
+                stem = (stem[:m.start()] + " " + stem[m.end():]).strip(" _-")
+                break
 
-    # Strip boilerplate teaser words at edges
+    # Strip boilerplate teaser words / part markers for clean public title
     cleaned = re.sub(r"[_\-]+", " ", stem).strip()
-    cleaned = re.sub(r"\b(teaser|promo|short|shorts|related|final|1080p|9x16)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"\b(teaser|promo|short|shorts|part\s*\d*|clip\s*\d*|related|final|1080p|9x16)\b",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     if not cleaned:
-        cleaned = re.sub(r"[_\-]+", " ", raw_stem).strip() or "Fakta Sains Menarik"
+        cleaned = f"{series} {ep_code}".strip() if series else (re.sub(r"[_\-]+", " ", raw_stem).strip() or "Fakta Sains Menarik")
 
-    # Title-case neatly unless words already mixed case
     words = cleaned.split()
     topic_title = " ".join(w if any(c.isupper() for c in w[1:]) else w.capitalize() for w in words[:9])
-    slug = re.sub(r"[^a-z0-9]+", "-", topic_title.lower()).strip("-")[:48] or "teaser-longform"
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{ep_code}-{topic_title}".lower()).strip("-")[:48] or "teaser-longform"
     return {
         "raw_stem": raw_stem,
         "series": series or "Long-Form Teaser",
+        "episode_code": ep_code,
         "topic_hint": topic_title,
         "slug": slug,
     }
 
 
-def match_probable_longform(topic_text: str, series_hint: str = "") -> Optional[dict[str, str]]:
-    """Find best matching Long-Form video (`yt_*`) in KIMIABILL_MASTER_DATABASE.csv for Telegram studio cue."""
-    if not MASTER_CSV_PATH.exists():
+def _to_watch_url(raw_url: str) -> str:
+    m = re.search(r"(?:shorts/|v=)([A-Za-z0-9_-]{11})", raw_url or "")
+    return f"https://www.youtube.com/watch?v={m.group(1)}" if m else raw_url
+
+
+def match_probable_longform(
+    topic_text: str,
+    series_hint: str = "",
+    episode_code: str = "",
+) -> Optional[dict[str, str]]:
+    """Find best matching Long-Form video (`yt_*` or queued Long-Form) for link & Studio cue."""
+    candidates: list[dict[str, str]] = []
+    try:
+        from src.tools.longform_queue import load_uploaded_longform_registry
+
+        for r in load_uploaded_longform_registry():
+            if r.get("youtube_url"):
+                candidates.append(
+                    {
+                        "episode_id": str(r.get("episode_code") or r.get("file_id") or ""),
+                        "episode_code": str(r.get("episode_code") or "").upper(),
+                        "series": str(r.get("series") or ""),
+                        "title": str(r.get("title") or ""),
+                        "youtube_url": _to_watch_url(str(r.get("youtube_url") or "")),
+                    }
+                )
+    except Exception:
+        pass
+
+    if MASTER_CSV_PATH.exists():
+        try:
+            with MASTER_CSV_PATH.open(encoding="utf-8-sig") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("Tipe_Data") != "VIDEO":
+                        continue
+                    eid = str(row.get("Episode_ID") or "")
+                    title = str(row.get("Judul_Atau_Laporan") or "")
+                    if not (eid.startswith("yt_") and ("|" in title or str(row.get("Tanggal_WIB") or "") >= "2026-12-01")):
+                        continue
+                    row_code = ""
+                    for pref, ser_pat in (("DS", "daily science"), ("BM", "bedah material"), ("SJ", "sejarah sains")):
+                        mm = re.search(rf"{ser_pat}\s*#\s*0*(\d+)", title, flags=re.IGNORECASE)
+                        if mm:
+                            row_code = f"{pref}{int(mm.group(1)):02d}"
+                            break
+                    candidates.append(
+                        {
+                            "episode_id": eid,
+                            "episode_code": row_code,
+                            "series": "",
+                            "title": title,
+                            "youtube_url": _to_watch_url(str(row.get("Link_YouTube") or "")),
+                        }
+                    )
+        except Exception:
+            pass
+
+    if not candidates:
         return None
+
+    norm_code = (episode_code or "").upper().strip()
+    if norm_code:
+        for c in candidates:
+            if c.get("episode_code") == norm_code:
+                return {"episode_id": c["episode_id"], "title": c["title"], "youtube_url": c["youtube_url"]}
+
     stop = {"yang", "dari", "untuk", "dengan", "pada", "dalam", "teaser", "short", "shorts", "bikin", "kenapa", "mengapa", "ini", "itu", "the", "and"}
     q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", f"{topic_text} {series_hint}".lower()) if t not in stop}
     if not q_tokens:
         return None
+
     best: Optional[tuple[int, dict[str, str]]] = None
-    try:
-        with MASTER_CSV_PATH.open(encoding="utf-8-sig") as fh:
-            for row in csv.DictReader(fh):
-                if row.get("Tipe_Data") != "VIDEO":
-                    continue
-                eid = str(row.get("Episode_ID") or "")
-                title = str(row.get("Judul_Atau_Laporan") or "")
-                if not (eid.startswith("yt_") and ("|" in title or str(row.get("Tanggal_WIB") or "") >= "2026-12-01")):
-                    continue
-                t_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", title.lower()) if t not in stop}
-                overlap = len(q_tokens & t_tokens)
-                if series_hint and series_hint.lower() in title.lower():
-                    overlap += 2
-                if overlap > 0 and (best is None or overlap > best[0]):
-                    best = (
-                        overlap,
-                        {
-                            "episode_id": eid,
-                            "title": title,
-                            "youtube_url": str(row.get("Link_YouTube") or ""),
-                        },
-                    )
-    except Exception:
-        return None
+    for c in candidates:
+        t_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", f"{c['title']} {c['series']}".lower()) if t not in stop}
+        overlap = len(q_tokens & t_tokens)
+        if series_hint and series_hint.lower() in f"{c['title']} {c['series']}".lower():
+            overlap += 2
+        if overlap > 0 and (best is None or overlap > best[0]):
+            best = (overlap, {"episode_id": c["episode_id"], "title": c["title"], "youtube_url": c["youtube_url"]})
     return best[1] if best else None
 
 
@@ -305,6 +367,7 @@ def process_next_queued_related_short(
     *,
     publish_mode: str = "draft",
     target_publish_iso: Optional[str] = None,
+    preferred_series: Optional[str] = None,
 ) -> Optional[dict[str, Any]]:
     """Process 1 queued Long-Form Teaser Short from Google Drive if available; return None if queue empty."""
     from src.pipeline import BASE_DIR as PIPELINE_BASE_DIR, episode_paths, load_configs, run_upload, save_state
@@ -317,6 +380,16 @@ def process_next_queued_related_short(
     if not pending:
         print("[related_queue] Folder antrean Drive Related_Shorts_Queue kosong.")
         return None
+
+    if preferred_series:
+        pref_low = preferred_series.lower().strip()
+        pending = sorted(
+            pending,
+            key=lambda c: (
+                0 if parse_related_short_filename(str(c.get("filename") or ""))["series"].lower() == pref_low else 1,
+                str(c.get("filename") or "").lower(),
+            ),
+        )
 
     selected = None
     final_mp4: Optional[Path] = None
@@ -374,7 +447,11 @@ def process_next_queued_related_short(
         meta = cand_meta
         slug = cand_slug
         final_mp4 = cand_mp4
-        lf_match = match_probable_longform(meta["topic_hint"], meta["series"])
+        lf_match = match_probable_longform(
+            meta["topic_hint"],
+            meta["series"],
+            episode_code=meta.get("episode_code", ""),
+        )
         break
 
     if not selected or not final_mp4:
@@ -402,10 +479,17 @@ def process_next_queued_related_short(
         agents_cfg=agents_cfg,
         handoff_path=paths["handoffs"] / "agent7_package.json",
     )
+    yt_copy = next((c for c in a7.platform_copies if c.platform == "youtube_shorts"), a7.platform_copies[0])
+    if lf_match and lf_match.get("youtube_url"):
+        lf_url = lf_match["youtube_url"]
+        if lf_url not in (yt_copy.caption or ""):
+            yt_copy.caption = f"{yt_copy.caption}\n\nTonton versi lengkapnya: {lf_url}".strip()
+        if yt_copy.pinned_comment and lf_url not in yt_copy.pinned_comment:
+            yt_copy.pinned_comment = f"{yt_copy.pinned_comment}\nVersi lengkap: {lf_url}".strip()
+        elif not yt_copy.pinned_comment:
+            yt_copy.pinned_comment = f"Tonton versi lengkapnya di sini 👉 {lf_url}"
     a7.thumbnail_path = str(thumb_path) if thumb_path.exists() else None
     (paths["handoffs"] / "agent7_package.json").write_text(a7.model_dump_json(indent=2), encoding="utf-8")
-
-    yt_copy = next((c for c in a7.platform_copies if c.platform == "youtube_shorts"), a7.platform_copies[0])
     a3 = Agent3Output(
         episode_slug=slug,
         title=yt_copy.title,
