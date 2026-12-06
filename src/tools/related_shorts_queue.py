@@ -174,26 +174,33 @@ def list_pending_related_shorts() -> list[dict[str, Any]]:
         return []
 
 
-def _probe_video_duration(video_path: Path) -> float:
+def _probe_video_meta(video_path: Path) -> tuple[float, int, int]:
     try:
         proc = subprocess.run(
             [
                 "ffprobe",
                 "-v",
                 "error",
+                "-select_streams",
+                "v:0",
                 "-show_entries",
-                "format=duration",
+                "stream=width,height:format=duration",
                 "-of",
-                "default=noprint_wrappers=1:nokey=1",
+                "json",
                 str(video_path),
             ],
             capture_output=True,
             text=True,
             check=False,
         )
-        return round(float((proc.stdout or "0").strip() or 0.0), 2)
+        data = json.loads(proc.stdout or "{}")
+        streams = data.get("streams") or []
+        w = int(streams[0].get("width") or 0) if streams else 0
+        h = int(streams[0].get("height") or 0) if streams else 0
+        dur = round(float((data.get("format") or {}).get("duration") or 0.0), 2)
+        return dur, w, h
     except Exception:
-        return 0.0
+        return 0.0, 0, 0
 
 
 def _extract_cover_thumbnail(video_path: Path, out_jpg: Path, dur_sec: float) -> Optional[Path]:
@@ -311,25 +318,71 @@ def process_next_queued_related_short(
         print("[related_queue] Folder antrean Drive Related_Shorts_Queue kosong.")
         return None
 
-    item = pending[0]
-    fid = str(item["file_id"])
-    fname = str(item["filename"])
-    meta = parse_related_short_filename(fname)
-    lf_match = match_probable_longform(meta["topic_hint"], meta["series"])
+    selected = None
+    final_mp4: Optional[Path] = None
+    paths: dict[str, Path] = {}
+    meta: dict[str, str] = {}
+    lf_match: Optional[dict[str, str]] = None
+    episode_id = ""
+    slug = ""
+    dur_sec = 0.0
 
-    now = datetime.now(WIB)
-    episode_id = f"ep_{now.strftime('%Y%m%d_%H%M')}_rel"
-    paths = episode_paths(episode_id)
-    slug = meta["slug"]
-    final_mp4 = paths["ep_dir"] / f"FINAL_{slug}_1080p.mp4"
+    for item in pending:
+        fid = str(item["file_id"])
+        fname = str(item["filename"])
+        cand_meta = parse_related_short_filename(fname)
+        now = datetime.now(WIB)
+        cand_ep_id = f"ep_{now.strftime('%Y%m%d_%H%M')}_rel"
+        cand_paths = episode_paths(cand_ep_id)
+        cand_slug = cand_meta["slug"]
+        cand_mp4 = cand_paths["ep_dir"] / f"FINAL_{cand_slug}_1080p.mp4"
 
-    print(f"[related_queue] Memproses Short Related Video dari Drive: '{fname}' (file_id={fid}) -> {episode_id}")
-    dl = download_drive_file_by_id(fid, final_mp4)
-    if not dl or not final_mp4.exists():
-        print(f"[related_queue] Gagal mengunduh '{fname}' dari Drive; fallback ke produksi otomatis.")
+        print(f"[related_queue] Memproses Short Related Video dari Drive: '{fname}' (file_id={fid}) -> {cand_ep_id}")
+        dl = download_drive_file_by_id(fid, cand_mp4)
+        if not dl or not cand_mp4.exists():
+            print(f"[related_queue] Gagal mengunduh '{fname}' dari Drive; lanjut ke file berikutnya.")
+            continue
+
+        dur_sec, vw, vh = _probe_video_meta(cand_mp4)
+        if (vw > vh > 0) or dur_sec > 90.0:
+            print(
+                f"[related_queue] Melewati '{fname}' ({vw}x{vh}, {dur_sec}s): bukan Shorts vertikal <=90 detik — "
+                "pindahkan ke folder Long_Form_Ready!"
+            )
+            reg_skip = load_uploaded_related_registry()
+            reg_skip.append(
+                {
+                    "file_id": fid,
+                    "filename": fname,
+                    "status": "skipped_non_short",
+                    "resolution": f"{vw}x{vh}",
+                    "duration_sec": dur_sec,
+                    "uploaded_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
+                }
+            )
+            save_uploaded_related_registry(reg_skip[-200:])
+            if telegram_enabled():
+                send_telegram_message(
+                    f"⚠️ [ANTREAN SHORTS] File `{fname}` ({vw}x{vh}, {dur_sec:.0f}d) dilewati karena formatnya Long-Form/horizontal. "
+                    "Pindahkan file Long-Form ke folder `Kimiabill_Studio/Long_Form_Ready` ya!"
+                )
+            continue
+
+        selected = item
+        episode_id = cand_ep_id
+        paths = cand_paths
+        meta = cand_meta
+        slug = cand_slug
+        final_mp4 = cand_mp4
+        lf_match = match_probable_longform(meta["topic_hint"], meta["series"])
+        break
+
+    if not selected or not final_mp4:
+        print("[related_queue] Tidak ada video Shorts valid di Related_Shorts_Queue; fallback ke KIMIA DAPUR.")
         return None
 
-    dur_sec = _probe_video_duration(final_mp4)
+    fid = str(selected["file_id"])
+    fname = str(selected["filename"])
     if final_mp4.stat().st_size > 34 * 1024 * 1024:
         compressed = _ensure_apps_script_mp4_size(final_mp4, max_bytes=34 * 1024 * 1024)
         if compressed != final_mp4 and compressed.exists():
