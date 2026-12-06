@@ -64,6 +64,21 @@ def _redact_url_secrets(msg: str) -> str:
     return re.sub(r"([?&](?:key|token)=)[^&\s'\"]+", r"\1***", msg)
 
 
+def evaluate_opsi1_slot(now_dt: datetime, target_pub: str, respect: bool) -> str:
+    """Return Opsi 1 routing decision: 'skip_for_longform', 'related_queue_or_dapur', or 'auto_produce'."""
+    is_eve = (
+        int(target_pub.split(":", 1)[0]) >= 16
+        if ":" in (target_pub or "")
+        else now_dt.hour >= 16
+    )
+    wd = now_dt.weekday()  # 0=Mon .. 6=Sun
+    if respect and wd in (0, 2, 4) and is_eve:
+        return "skip_for_longform"
+    if respect and wd in (1, 3, 5) and not is_eve:
+        return "related_queue_or_dapur"
+    return "auto_produce"
+
+
 def run_one_automated_episode() -> None:
     load_dotenv()
     try:
@@ -167,6 +182,40 @@ def run_one_automated_episode() -> None:
                             pass
     except Exception:
         pass
+
+    opsi1_now = datetime.now(WIB)
+    opsi1_pub_env = (
+        os.environ.get("TARGET_PUBLISH_TIME_WIB", "").strip()
+        or os.environ.get("PUBLISH_TIME_WIB", "").strip()
+    )
+    respect_opsi1 = os.environ.get("RESPECT_OPSI1_SCHEDULE", "").lower() == "true"
+    opsi1_action = evaluate_opsi1_slot(opsi1_now, opsi1_pub_env, respect_opsi1)
+    if opsi1_action == "skip_for_longform":
+        day_lbl = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][opsi1_now.weekday()]
+        print(
+            f"[scheduler] Opsi 1 aktif ({day_lbl} 19:00 WIB): slot malam dikhususkan untuk Long-Form — "
+            "Short otomatis di-skip agar tidak kanibalisasi trafik."
+        )
+        return
+    if opsi1_action == "related_queue_or_dapur":
+        try:
+            from src.tools.related_shorts_queue import process_next_queued_related_short
+            from src.tools.review_manager import compute_target_publish_iso
+
+            pub_mode_q = os.environ.get("PUBLISH_MODE", "draft").strip().lower()
+            target_iso_q = compute_target_publish_iso(opsi1_pub_env or "12:00", now_wib=opsi1_now)
+            q_res = process_next_queued_related_short(
+                publish_mode=pub_mode_q,
+                target_publish_iso=target_iso_q,
+            )
+            if q_res and q_res.get("ok"):
+                print(
+                    f"[scheduler] Opsi 1 selesai memproses Short Related Video dari Drive: "
+                    f"{q_res.get('filename')} -> {q_res.get('youtube_url')}"
+                )
+                return
+        except Exception as exc:
+            print(f"[scheduler] Antrean Related_Shorts_Queue gagal/kosong ({exc}), fallback ke KIMIA DAPUR...")
 
     # Check if Agent 8 queued a viewer comment request to fulfill on weekday evening (REGULER) slots
     pending_req: dict | None = None

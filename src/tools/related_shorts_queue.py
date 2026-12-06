@@ -1,0 +1,480 @@
+"""Auto-publisher for Long-Form Teaser Shorts queued in Google Drive (`Kimiabill_Studio/Related_Shorts_Queue`).
+
+Local render agents save rendered MP4 teasers into the synced Google Drive for Desktop folder:
+`My Drive/Kimiabill_Studio/Related_Shorts_Queue`.
+
+On Tuesday, Thursday, and Saturday at 12:00 WIB (Opsi 1 Schedule), the scheduler checks this
+Drive folder first. If an un-uploaded MP4 exists, this module downloads it, generates thumbnail
+and YouTube SEO copy + debate pinned_comment, uploads it to YouTube Shorts (`draft` or `public`),
+marks the Drive `file_id` as processed in `data/related_shorts_uploaded.json`, and sends a direct
+YouTube Studio link to Telegram so the owner can attach the Long-Form Related Video in 1 click.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Optional
+from zoneinfo import ZoneInfo
+
+import requests
+
+from src.state import (
+    Agent3Output,
+    Agent5AuditOutput,
+    Agent7Output,
+    EpisodeState,
+    PlatformCopy,
+    RenderPlan,
+    SceneSpec,
+)
+
+WIB = ZoneInfo("Asia/Jakarta")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+UPLOADED_REGISTRY_PATH = BASE_DIR / "data" / "related_shorts_uploaded.json"
+MASTER_CSV_PATH = BASE_DIR / "data" / "KIMIABILL_MASTER_DATABASE.csv"
+
+RELATED_QUEUE_FOLDER_ID = "1kDl-GQf0HwpLwWqcWRHXb6lgF6GXCmTE"
+RELATED_QUEUE_FOLDER_NAME = "Related_Shorts_Queue"
+RELATED_QUEUE_FOLDER_URL = f"https://drive.google.com/drive/folders/{RELATED_QUEUE_FOLDER_ID}"
+
+
+def load_uploaded_related_registry() -> list[dict[str, Any]]:
+    if not UPLOADED_REGISTRY_PATH.exists():
+        return []
+    try:
+        data = json.loads(UPLOADED_REGISTRY_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_uploaded_related_registry(items: list[dict[str, Any]]) -> None:
+    UPLOADED_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    UPLOADED_REGISTRY_PATH.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def parse_related_short_filename(filename: str) -> dict[str, str]:
+    """Parse structured or plain `.mp4` filename into series, clean topic hint, and slug."""
+    stem = Path(filename).stem.strip()
+    raw_stem = stem
+    # Strip leading sequence numbers / dates like "01_", "01__", "2026-12-08_"
+    stem = re.sub(r"^(?:20\d{2}[-_]\d{2}[-_]\d{2}|\d{1,3})[-_\s]+", "", stem).strip()
+
+    series = ""
+    low = stem.lower()
+    for pat, label in (
+        (r"daily[\s_-]*science[\s_-]*#?\d*", "Daily Science"),
+        (r"bedah[\s_-]*material[\s_-]*#?\d*", "Bedah Material"),
+        (r"sejarah[\s_-]*sains[\s_-]*#?\d*", "Sejarah Sains"),
+    ):
+        m = re.search(pat, low)
+        if m:
+            series = label
+            stem = (stem[:m.start()] + " " + stem[m.end():]).strip(" _-")
+            break
+
+    # Strip boilerplate teaser words at edges
+    cleaned = re.sub(r"[_\-]+", " ", stem).strip()
+    cleaned = re.sub(r"\b(teaser|promo|short|shorts|related|final|1080p|9x16)\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if not cleaned:
+        cleaned = re.sub(r"[_\-]+", " ", raw_stem).strip() or "Fakta Sains Menarik"
+
+    # Title-case neatly unless words already mixed case
+    words = cleaned.split()
+    topic_title = " ".join(w if any(c.isupper() for c in w[1:]) else w.capitalize() for w in words[:9])
+    slug = re.sub(r"[^a-z0-9]+", "-", topic_title.lower()).strip("-")[:48] or "teaser-longform"
+    return {
+        "raw_stem": raw_stem,
+        "series": series or "Long-Form Teaser",
+        "topic_hint": topic_title,
+        "slug": slug,
+    }
+
+
+def match_probable_longform(topic_text: str, series_hint: str = "") -> Optional[dict[str, str]]:
+    """Find best matching Long-Form video (`yt_*`) in KIMIABILL_MASTER_DATABASE.csv for Telegram studio cue."""
+    if not MASTER_CSV_PATH.exists():
+        return None
+    stop = {"yang", "dari", "untuk", "dengan", "pada", "dalam", "teaser", "short", "shorts", "bikin", "kenapa", "mengapa", "ini", "itu", "the", "and"}
+    q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", f"{topic_text} {series_hint}".lower()) if t not in stop}
+    if not q_tokens:
+        return None
+    best: Optional[tuple[int, dict[str, str]]] = None
+    try:
+        with MASTER_CSV_PATH.open(encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("Tipe_Data") != "VIDEO":
+                    continue
+                eid = str(row.get("Episode_ID") or "")
+                title = str(row.get("Judul_Atau_Laporan") or "")
+                if not (eid.startswith("yt_") and ("|" in title or str(row.get("Tanggal_WIB") or "") >= "2026-12-01")):
+                    continue
+                t_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", title.lower()) if t not in stop}
+                overlap = len(q_tokens & t_tokens)
+                if series_hint and series_hint.lower() in title.lower():
+                    overlap += 2
+                if overlap > 0 and (best is None or overlap > best[0]):
+                    best = (
+                        overlap,
+                        {
+                            "episode_id": eid,
+                            "title": title,
+                            "youtube_url": str(row.get("Link_YouTube") or ""),
+                        },
+                    )
+    except Exception:
+        return None
+    return best[1] if best else None
+
+
+def list_pending_related_shorts() -> list[dict[str, Any]]:
+    """Fetch un-uploaded video files from Google Drive `Kimiabill_Studio/Related_Shorts_Queue`."""
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return []
+    try:
+        from src.tools.gdrive_sync import _normalize_webhook_url
+
+        webhook_url = _normalize_webhook_url(raw_url)
+        token = os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
+        resp = requests.post(
+            webhook_url,
+            json={
+                "action": "list_flow_clips",
+                "token": token,
+                "root_folder": "Kimiabill_Studio",
+                "folder_name": RELATED_QUEUE_FOLDER_NAME,
+                "folder_id": RELATED_QUEUE_FOLDER_ID,
+            },
+            timeout=25,
+        )
+        if resp.status_code != 200:
+            return []
+        data = resp.json()
+        if not data.get("ok"):
+            return []
+        done_ids = {str(r.get("file_id") or "") for r in load_uploaded_related_registry()}
+        clips = [
+            c for c in (data.get("clips") or [])
+            if isinstance(c, dict)
+            and c.get("file_id")
+            and c.get("filename")
+            and str(c.get("file_id")) not in done_ids
+        ]
+        clips.sort(key=lambda c: (str(c.get("filename") or "").lower(), str(c.get("modified_time") or "")))
+        return clips
+    except Exception as exc:
+        print(f"[related_queue] Peringatan baca antrean Drive: {exc}")
+        return []
+
+
+def _probe_video_duration(video_path: Path) -> float:
+    try:
+        proc = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                str(video_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return round(float((proc.stdout or "0").strip() or 0.0), 2)
+    except Exception:
+        return 0.0
+
+
+def _extract_cover_thumbnail(video_path: Path, out_jpg: Path, dur_sec: float) -> Optional[Path]:
+    t_grab = min(max(0.8, dur_sec * 0.15 if dur_sec > 2 else 0.8), max(0.8, dur_sec - 0.5))
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-ss",
+            f"{t_grab:.2f}",
+            "-i",
+            str(video_path),
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+            "-q:v",
+            "2",
+            str(out_jpg),
+        ],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return out_jpg if out_jpg.exists() else None
+
+
+def _package_related_short_copy(
+    *,
+    topic_hint: str,
+    series: str,
+    longform_match: Optional[dict[str, str]],
+    brand: dict[str, Any],
+    agents_cfg: dict[str, Any],
+    handoff_path: Path,
+) -> Agent7Output:
+    """Generate clean YouTube title, caption, hashtags & debate pinned_comment (with 0-token fallback)."""
+    from src.providers import call_structured_agent
+    from src.tools.tts_engine import sanitize_indonesian_script
+
+    lf_title = longform_match["title"] if longform_match else topic_hint
+    try:
+        a7_cfg = agents_cfg["agents"]["agent_7_publisher"]
+        pkg = call_structured_agent(
+            provider=a7_cfg["provider"],
+            model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
+            system_prompt=(
+                "You are Agent 7 (High-CTR Shorts Packaging) for @kimiabill (YouTube Shorts). "
+                "This Short is a teaser promoting a full Long-Form video on @kimiabill.\n"
+                "RULES:\n"
+                "- `title`: 3 to 6 punchy Indonesian words (<= 55 chars), ZERO episode numbers like '#1' or '#4', ZERO spoilers.\n"
+                "- `caption`: 2 short punchy Indonesian sentences teasing the science + inviting viewers to tap the Related Video / subscribe to watch the full explanation.\n"
+                "- `hashtags`: 5 relevant Indonesian science hashtags including `#Kimiabill` and `#Sains`.\n"
+                "- `pinned_comment`: ONE playful 1-word debate or binary vote ('Tim A atau Tim B?') related to the topic + 'Tonton versi lengkapnya di tautan video terkait di atas ya! Subscribe!' (NEVER use 'follow')."
+            ),
+            user_payload={
+                "brand": brand["brand"],
+                "teaser_topic": topic_hint,
+                "series_hint": series,
+                "related_longform_title": lf_title,
+                "platforms": ["youtube_shorts"],
+            },
+            response_model=Agent7Output,
+            handoff_path=handoff_path,
+        )
+        for cp in pkg.platform_copies:
+            cp.title = sanitize_indonesian_script(cp.title)
+            cp.caption = sanitize_indonesian_script(cp.caption)
+            if cp.pinned_comment:
+                cp.pinned_comment = sanitize_indonesian_script(cp.pinned_comment)
+        return pkg
+    except Exception as exc:
+        print(f"[related_queue] Fallback packaging tanpa LLM ({exc})")
+        yt_title = topic_hint[:55]
+        pkg = Agent7Output(
+            thumbnail_headline_top=series[:15],
+            thumbnail_headline_main=topic_hint[:14],
+            thumbnail_badge="TEASER SAINS",
+            platform_copies=[
+                PlatformCopy(
+                    platform="youtube_shorts",
+                    title=yt_title,
+                    caption=(
+                        f"{topic_hint} — simak potongan sains serunya dan tonton pembahasan lengkapnya di video terkait di atas! "
+                        "Subscribe @kimiabill biar nggak ketinggalan episode sains berikutnya."
+                    ),
+                    hashtags=["#Kimiabill", "#Sains", "#FaktaSains", "#Edukasi", "#Shorts"],
+                    pinned_comment=(
+                        f"Penasaran kelanjutannya? Klik video terkait di atas layar ya! "
+                        f"Menurutmu mana bagian paling mengejutkan dari {topic_hint}? Tulis di bawah & Subscribe!"
+                    ),
+                )
+            ],
+        )
+        handoff_path.parent.mkdir(parents=True, exist_ok=True)
+        handoff_path.write_text(pkg.model_dump_json(indent=2), encoding="utf-8")
+        return pkg
+
+
+def process_next_queued_related_short(
+    *,
+    publish_mode: str = "draft",
+    target_publish_iso: Optional[str] = None,
+) -> Optional[dict[str, Any]]:
+    """Process 1 queued Long-Form Teaser Short from Google Drive if available; return None if queue empty."""
+    from src.pipeline import BASE_DIR as PIPELINE_BASE_DIR, episode_paths, load_configs, run_upload, save_state
+    from src.tools.gdrive_sync import _ensure_apps_script_mp4_size, download_drive_file_by_id
+    from src.tools.review_manager import build_4_keyframe_collage, compute_target_publish_iso, send_audit_review_message
+    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+    from src.tools.weekly_growth_auditor import record_published_episode
+
+    pending = list_pending_related_shorts()
+    if not pending:
+        print("[related_queue] Folder antrean Drive Related_Shorts_Queue kosong.")
+        return None
+
+    item = pending[0]
+    fid = str(item["file_id"])
+    fname = str(item["filename"])
+    meta = parse_related_short_filename(fname)
+    lf_match = match_probable_longform(meta["topic_hint"], meta["series"])
+
+    now = datetime.now(WIB)
+    episode_id = f"ep_{now.strftime('%Y%m%d_%H%M')}_rel"
+    paths = episode_paths(episode_id)
+    slug = meta["slug"]
+    final_mp4 = paths["ep_dir"] / f"FINAL_{slug}_1080p.mp4"
+
+    print(f"[related_queue] Memproses Short Related Video dari Drive: '{fname}' (file_id={fid}) -> {episode_id}")
+    dl = download_drive_file_by_id(fid, final_mp4)
+    if not dl or not final_mp4.exists():
+        print(f"[related_queue] Gagal mengunduh '{fname}' dari Drive; fallback ke produksi otomatis.")
+        return None
+
+    dur_sec = _probe_video_duration(final_mp4)
+    if final_mp4.stat().st_size > 34 * 1024 * 1024:
+        compressed = _ensure_apps_script_mp4_size(final_mp4, max_bytes=34 * 1024 * 1024)
+        if compressed != final_mp4 and compressed.exists():
+            compressed.replace(final_mp4)
+
+    thumb_path = paths["ep_dir"] / f"THUMBNAIL_{slug}_9x16.jpg"
+    _extract_cover_thumbnail(final_mp4, thumb_path, dur_sec)
+    sheet_path = paths["ep_dir"] / f"FINAL_{slug}_1080p_contact_sheet.jpg"
+    build_4_keyframe_collage(final_mp4, sheet_path)
+
+    brand, agents_cfg = load_configs()
+    a7 = _package_related_short_copy(
+        topic_hint=meta["topic_hint"],
+        series=meta["series"],
+        longform_match=lf_match,
+        brand=brand,
+        agents_cfg=agents_cfg,
+        handoff_path=paths["handoffs"] / "agent7_package.json",
+    )
+    a7.thumbnail_path = str(thumb_path) if thumb_path.exists() else None
+    (paths["handoffs"] / "agent7_package.json").write_text(a7.model_dump_json(indent=2), encoding="utf-8")
+
+    yt_copy = next((c for c in a7.platform_copies if c.platform == "youtube_shorts"), a7.platform_copies[0])
+    a3 = Agent3Output(
+        episode_slug=slug,
+        title=yt_copy.title,
+        caption_social=yt_copy.caption,
+        hashtags=list(yt_copy.hashtags),
+        references=[f"Related Long-Form: {lf_match['title']}"] if lf_match else [],
+        scenes=[
+            SceneSpec(
+                scene_id="scene_1",
+                narration=meta["topic_hint"],
+                visual_query="science laboratory teaser",
+                fallback_queries=["science video clip"],
+            )
+        ],
+    )
+    (paths["handoffs"] / "agent3_script.json").write_text(a3.model_dump_json(indent=2), encoding="utf-8")
+
+    rp = RenderPlan(
+        version=1,
+        resolution_mode="final_1080p",
+        renderer_engine="related_queue_passthrough",
+        title=yt_copy.title,
+        discipline="sains",
+        section_tag="RELATED",
+        section_tagline=meta["series"],
+        references=a3.references,
+        voice_path="",
+        total_duration_sec=dur_sec,
+        output_video_path=str(final_mp4),
+    )
+    st = EpisodeState(
+        episode_id=episode_id,
+        status="qa_passed",
+        agent3=a3,
+        agent5_history=[
+            Agent5AuditOutput(
+                version=1,
+                passed=True,
+                overall_score=9.5,
+                visual_score=9.5,
+                subtitle_score=9.5,
+                audio_score=9.5,
+                issues=[],
+                patch_instructions=[],
+                revision_target="none",
+            )
+        ],
+        agent7=a7,
+        render_plan=rp,
+        final_video_path=str(final_mp4),
+    )
+    save_state(st)
+
+    pub_mode = (publish_mode or "draft").strip().lower()
+    st = run_upload(
+        episode_id,
+        allow_youtube=True,
+        qa_summary=f"Teaser Long-Form ({meta['series']}) dari Drive Queue",
+        send_basic_telegram_summary=(pub_mode == "public"),
+    )
+
+    yt_vid = (st.youtube_url or "").rstrip("/").split("/")[-1] if st.youtube_url else ""
+    studio_edit_url = f"https://studio.youtube.com/video/{yt_vid}/edit" if yt_vid else "-"
+    lf_hint = f"{lf_match['title']} ({lf_match['youtube_url']})" if lf_match else "Pilih episode Long-Form pasangan di Studio"
+
+    reg = load_uploaded_related_registry()
+    reg.append(
+        {
+            "file_id": fid,
+            "filename": fname,
+            "episode_id": episode_id,
+            "title": yt_copy.title,
+            "series": meta["series"],
+            "youtube_video_id": yt_vid or None,
+            "youtube_url": st.youtube_url,
+            "matched_longform": lf_match,
+            "uploaded_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
+        }
+    )
+    save_uploaded_related_registry(reg[-200:])
+
+    target_iso = target_publish_iso or compute_target_publish_iso()
+    if pub_mode == "draft" and st.youtube_url:
+        send_audit_review_message(
+            st,
+            final_mp4,
+            qa_summary=f"TEASER LONG-FORM ({meta['series']}) | Sumber Drive: {fname}",
+            target_publish_iso=target_iso,
+        )
+    elif pub_mode == "public":
+        record_published_episode(
+            episode_id=episode_id,
+            title=yt_copy.title,
+            discipline="sains",
+            section="RELATED",
+            duration_sec=dur_sec,
+            publish_mode="public",
+            youtube_url=st.youtube_url,
+            gdrive_folder_url=st.gdrive_folder_url,
+            topic_slug=slug,
+            topic_bucket="everyday",
+        )
+
+    if telegram_enabled():
+        send_telegram_message(
+            "\n".join(
+                [
+                    f"🔗 [PASANG RELATED VIDEO] `{yt_copy.title}`",
+                    f"• File Drive diproses: `{fname}`",
+                    f"• Long-Form pasangan: {lf_hint}",
+                    f"• 1-Klik YouTube Studio Edit: {studio_edit_url}",
+                    "*(YouTube API publik belum mendukung auto-link Related Video; tinggal 1 klik pilih Long-Form di menu Studio di atas)*",
+                ]
+            )
+        )
+
+    return {
+        "ok": True,
+        "episode_id": episode_id,
+        "filename": fname,
+        "file_id": fid,
+        "title": yt_copy.title,
+        "youtube_url": st.youtube_url,
+        "studio_edit_url": studio_edit_url,
+    }

@@ -272,6 +272,7 @@ jobs:
           AUDIT_LEAD_MINUTES: "90"
           ENABLE_AI_FALLBACK_AUDIT: "true"
           SKIP_IF_SLOT_PUBLISHED: ${{ (github.event_name == 'schedule' || github.event.action == 'scheduled_produce') && 'true' || 'false' }}
+          RESPECT_OPSI1_SCHEDULE: ${{ (github.event_name == 'schedule' || github.event.action == 'scheduled_produce') && 'true' || 'false' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -302,7 +303,7 @@ jobs:
         run: |
           git config user.name "Kimiabill Studio Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update pipeline state & audit queue [skip ci]"
