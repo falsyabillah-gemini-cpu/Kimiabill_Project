@@ -1061,5 +1061,41 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261207_1120",
+    "published_at": "2026-12-07T11:31:58+07:00",
+    "published_at_wib": "2026-12-07T11:31:58+07:00",
+    "title": "Nasi Kemarin Lebih Sehat untuk Gula Darah?",
+    "topic_slug": "nasi-kemarin-pati-resisten",
+    "source_url": null,
+    "keywords": [
+      "nasi",
+      "kemarin",
+      "sehat",
+      "gula",
+      "darah",
+      "pendinginan",
+      "matang",
+      "pati",
+      "biasa",
+      "resisten",
+      "melalui",
+      "retrogradasi"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "medisinal",
+    "section": "DAPUR",
+    "youtube_url": "https://youtube.com/shorts/zwXAXhAVi5c",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1eg39KtWkcPObXhRbgCIgcEo5k3Uu1rpr",
+    "qa_score": null,
+    "duration_sec": 46.9,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "scheduled",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
