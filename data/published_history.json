@@ -1097,5 +1097,42 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261207_1857",
+    "published_at": "2026-12-07T19:12:41+07:00",
+    "published_at_wib": "2026-12-07T19:12:41+07:00",
+    "title": "Misteri Lumpuhnya Parasit Usus",
+    "topic_slug": "misteri-lumpuhnya-parasit-usus",
+    "source_url": null,
+    "keywords": [
+      "lumpuhnya",
+      "parasit",
+      "usus",
+      "inhibisi",
+      "polimerisasi",
+      "mikrotubulus",
+      "oleh",
+      "obat",
+      "antihelmintik",
+      "memblokir",
+      "penyerapan",
+      "glukosa",
+      "cacing"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "medisinal",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/sYkqIUmCO4s",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1GU28f8Tk7EV_nqgIJzt4dfZ3vYM3VvIk",
+    "qa_score": null,
+    "duration_sec": 42.9,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
