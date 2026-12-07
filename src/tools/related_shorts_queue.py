@@ -137,6 +137,7 @@ def match_probable_longform(
                         "series": str(r.get("series") or ""),
                         "title": str(r.get("title") or ""),
                         "youtube_url": _to_watch_url(str(r.get("youtube_url") or "")),
+                        "is_public": bool(r.get("is_public", False)),
                     }
                 )
     except Exception:
@@ -152,6 +153,9 @@ def match_probable_longform(
                     title = str(row.get("Judul_Atau_Laporan") or "")
                     if not (eid.startswith("yt_") and ("|" in title or str(row.get("Tanggal_WIB") or "") >= "2026-12-01")):
                         continue
+                    watch_u = _to_watch_url(str(row.get("Link_YouTube") or ""))
+                    if any(c.get("youtube_url") == watch_u for c in candidates):
+                        continue
                     row_code = ""
                     for pref, ser_pat in (("DS", "daily science"), ("BM", "bedah material"), ("SJ", "sejarah sains")):
                         mm = re.search(rf"{ser_pat}\s*#\s*0*(\d+)", title, flags=re.IGNORECASE)
@@ -164,7 +168,8 @@ def match_probable_longform(
                             "episode_code": row_code,
                             "series": "",
                             "title": title,
-                            "youtube_url": _to_watch_url(str(row.get("Link_YouTube") or "")),
+                            "youtube_url": watch_u,
+                            "is_public": (float(row.get("Views") or 0) > 0),
                         }
                     )
         except Exception:
@@ -177,21 +182,41 @@ def match_probable_longform(
     if norm_code:
         for c in candidates:
             if c.get("episode_code") == norm_code:
-                return {"episode_id": c["episode_id"], "title": c["title"], "youtube_url": c["youtube_url"]}
+                return {
+                    "episode_id": c["episode_id"],
+                    "title": c["title"],
+                    "youtube_url": c["youtube_url"],
+                    "is_public": c.get("is_public", False),
+                }
 
     stop = {"yang", "dari", "untuk", "dengan", "pada", "dalam", "teaser", "short", "shorts", "bikin", "kenapa", "mengapa", "ini", "itu", "the", "and"}
-    q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", f"{topic_text} {series_hint}".lower()) if t not in stop}
+    token_source = topic_text if norm_code else f"{topic_text} {series_hint}"
+    q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", token_source.lower()) if t not in stop}
     if not q_tokens:
         return None
 
-    best: Optional[tuple[int, dict[str, str]]] = None
+    best: Optional[tuple[int, dict[str, Any]]] = None
     for c in candidates:
+        c_code = str(c.get("episode_code") or "").upper().strip()
+        if norm_code and c_code and c_code != norm_code:
+            continue
         t_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", f"{c['title']} {c['series']}".lower()) if t not in stop}
-        overlap = len(q_tokens & t_tokens)
+        topic_overlap = len(q_tokens & t_tokens)
+        if topic_overlap == 0:
+            continue
+        overlap = topic_overlap
         if series_hint and series_hint.lower() in f"{c['title']} {c['series']}".lower():
             overlap += 2
         if overlap > 0 and (best is None or overlap > best[0]):
-            best = (overlap, {"episode_id": c["episode_id"], "title": c["title"], "youtube_url": c["youtube_url"]})
+            best = (
+                overlap,
+                {
+                    "episode_id": c["episode_id"],
+                    "title": c["title"],
+                    "youtube_url": c["youtube_url"],
+                    "is_public": c.get("is_public", False),
+                },
+            )
     return best[1] if best else None
 
 
@@ -363,6 +388,33 @@ def _package_related_short_copy(
         return pkg
 
 
+def rank_pending_related_shorts(
+    pending: list[dict[str, Any]],
+    preferred_series: Optional[str] = None,
+) -> list[dict[str, Any]]:
+    """Prioritize Shorts whose Long-Form pair is already Public, then existing Private/Scheduled ones, then preferred_series."""
+    pref_low = (preferred_series or "").lower().strip()
+
+    def _sort_key(c: dict[str, Any]) -> tuple[int, int, str]:
+        fname = str(c.get("filename") or "")
+        meta = parse_related_short_filename(fname)
+        lf = match_probable_longform(
+            meta["topic_hint"],
+            meta["series"],
+            episode_code=meta.get("episode_code", ""),
+        )
+        if lf and lf.get("is_public"):
+            lf_tier = 0
+        elif lf and lf.get("youtube_url"):
+            lf_tier = 1
+        else:
+            lf_tier = 2
+        series_tier = 0 if (pref_low and meta["series"].lower() == pref_low) else 1
+        return (lf_tier, series_tier, fname.lower())
+
+    return sorted(pending, key=_sort_key)
+
+
 def process_next_queued_related_short(
     *,
     publish_mode: str = "draft",
@@ -381,15 +433,7 @@ def process_next_queued_related_short(
         print("[related_queue] Folder antrean Drive Related_Shorts_Queue kosong.")
         return None
 
-    if preferred_series:
-        pref_low = preferred_series.lower().strip()
-        pending = sorted(
-            pending,
-            key=lambda c: (
-                0 if parse_related_short_filename(str(c.get("filename") or ""))["series"].lower() == pref_low else 1,
-                str(c.get("filename") or "").lower(),
-            ),
-        )
+    pending = rank_pending_related_shorts(pending, preferred_series=preferred_series)
 
     selected = None
     final_mp4: Optional[Path] = None
@@ -594,17 +638,18 @@ def process_next_queued_related_short(
         )
 
     if telegram_enabled():
-        send_telegram_message(
-            "\n".join(
-                [
-                    f"🔗 [PASANG RELATED VIDEO] `{yt_copy.title}`",
-                    f"• File Drive diproses: `{fname}`",
-                    f"• Long-Form pasangan: {lf_hint}",
-                    f"• 1-Klik YouTube Studio Edit: {studio_edit_url}",
-                    "*(YouTube API publik belum mendukung auto-link Related Video; tinggal 1 klik pilih Long-Form di menu Studio di atas)*",
-                ]
+        tg_lines = [
+            f"🔗 [PASANG RELATED VIDEO] `{yt_copy.title}`",
+            f"• File Drive diproses: `{fname}`",
+            f"• Long-Form pasangan: {lf_hint}",
+            f"• 1-Klik YouTube Studio Edit: {studio_edit_url}",
+            "*(YouTube API publik belum mendukung auto-link Related Video; tinggal 1 klik pilih Long-Form di menu Studio di atas)*",
+        ]
+        if lf_match and not lf_match.get("is_public"):
+            tg_lines.append(
+                "⚠️ Catatan: Long-Form pasangan masih berstatus Private/Terjadwal — pastikan sudah Public/dijadwalkan sebelum menautkan Related Video."
             )
-        )
+        send_telegram_message("\n".join(tg_lines))
 
     return {
         "ok": True,

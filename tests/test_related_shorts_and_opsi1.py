@@ -101,6 +101,34 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                 pending = rq.list_pending_related_shorts()
         self.assertEqual([c["file_id"] for c in pending], ["f1", "f2"])
 
+    def test_match_longform_seeded_registry_and_rank_pending_related_shorts(self) -> None:
+        m_bm01 = rq.match_probable_longform("Pori Nano Aerogel", "Bedah Material", episode_code="BM01")
+        self.assertIsNotNone(m_bm01)
+        self.assertEqual(m_bm01["youtube_url"], "https://www.youtube.com/watch?v=WyVXFe7p85Q")
+        self.assertTrue(m_bm01["is_public"])
+
+        m_bm02 = rq.match_probable_longform("Kaca Pangeran Rupert", "Bedah Material", episode_code="BM02")
+        self.assertIsNotNone(m_bm02)
+        self.assertEqual(m_bm02["youtube_url"], "https://www.youtube.com/watch?v=dmyQFPxDGAQ")
+        self.assertFalse(m_bm02["is_public"])
+
+        m_bm03 = rq.match_probable_longform("Nitinol", "Bedah Material", episode_code="BM03")
+        self.assertIsNone(m_bm03)
+
+        items = [
+            {"file_id": "bm03", "filename": "BM03__Part1__Nitinol.mp4"},
+            {"file_id": "bm02", "filename": "BM02__Part1__Kaca_Rupert.mp4"},
+            {"file_id": "sj01", "filename": "SJ01__Part1__Timbal.mp4"},
+            {"file_id": "bm01", "filename": "BM01__Part1__Aerogel.mp4"},
+        ]
+        # preferred_series=Sejarah Sains puts SJ01 (public) before BM01 (public), then BM02 (private), then BM03 (no LF)
+        ranked = rq.rank_pending_related_shorts(items, preferred_series="Sejarah Sains")
+        self.assertEqual([c["file_id"] for c in ranked], ["sj01", "bm01", "bm02", "bm03"])
+
+        # preferred_series=Daily Science (none in queue) keeps public tier before private before un-uploaded
+        ranked_ds = rq.rank_pending_related_shorts(items, preferred_series="Daily Science")
+        self.assertEqual([c["file_id"] for c in ranked_ds], ["bm01", "sj01", "bm02", "bm03"])
+
 
 if __name__ == "__main__":
     unittest.main()
