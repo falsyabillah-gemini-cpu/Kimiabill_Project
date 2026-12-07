@@ -214,11 +214,27 @@ def list_pending_longforms(max_size_mb: int = 512) -> list[dict[str, Any]]:
         return []
 
 
-def _package_longform_copy(topic_hint: str, series: str) -> dict[str, Any]:
-    """Generate CTR-optimized Indonesian Long-Form title (NO '#1/#4' suffix) & description."""
+def _package_longform_copy(
+    topic_hint: str,
+    series: str,
+    episode_code: str = "",
+) -> dict[str, Any]:
+    """Generate CTR-optimized Indonesian Long-Form title (NO '#1/#4' suffix), high-RPM tags & CTA description."""
     from src.pipeline import load_configs
     from src.providers import call_structured_agent
     from src.tools.tts_engine import sanitize_indonesian_script
+    from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags
+
+    base_title = topic_hint[:85]
+    core_desc = (
+        f"{topic_hint} — Pembahasan sains mendalam dalam seri {series} di @kimiabill. "
+        "Dari mekanisme molekul hingga dampaknya di teknologi & kehidupan nyata."
+    )
+    raw_tags: list[str] = []
+    pinned_cmt = (
+        f"Menurutmu bagian mana paling mengejutkan dari pembahasan {topic_hint} ini? "
+        "Atau topik sains apa lagi yang wajib kita bedah minggu depan? Tulis di komentar & Subscribe!"
+    )
 
     try:
         brand, agents_cfg = load_configs()
@@ -227,12 +243,12 @@ def _package_longform_copy(topic_hint: str, series: str) -> dict[str, Any]:
             provider=a7_cfg["provider"],
             model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
             system_prompt=(
-                "You are Agent 7 (High-CTR YouTube Long-Form Packager) for @kimiabill.\n"
+                "You are Agent 7 (High-CTR & High-RPM YouTube Long-Form Packager) for @kimiabill.\n"
                 "RULES:\n"
-                "- `title`: 5 to 10 punchy curiosity-driven Indonesian words (<= 82 chars). STRICTLY FORBIDDEN to append '| Daily Science #4' or episode numbers at the end of the title (keep series in playlist/description!).\n"
-                "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning the series name naturally, and inviting viewers to comment & Subscribe.\n"
-                "- `hashtags`: 6 relevant Indonesian science tags including `Kimiabill`, `Sains`, and the series name.\n"
-                "- `pinned_comment`: Engaging viewer discussion prompt (NEVER use 'follow')."
+                "- `title`: 5 to 10 punchy curiosity-driven Indonesian words (<= 82 chars). STRICTLY FORBIDDEN to append '| Daily Science #4' or episode numbers at the end of the title.\n"
+                "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning high-value real-world tech/health/industry applications.\n"
+                "- `hashtags`: 8 relevant Indonesian & bilingual science/tech tags.\n"
+                "- `pinned_comment`: Engaging viewer discussion prompt / binary vote to boost comment rate + 'Jangan lupa Subscribe!' (NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],
@@ -244,26 +260,84 @@ def _package_longform_copy(topic_hint: str, series: str) -> dict[str, Any]:
             handoff_path=BASE_DIR / "episodes" / "_tmp_longform_pkg.json",
         )
         cp = pkg.platform_copies[0]
-        return {
-            "title": sanitize_indonesian_script(cp.title)[:88],
-            "description": sanitize_indonesian_script(cp.caption),
-            "tags": [t.lstrip("#") for t in cp.hashtags[:12]],
-        }
+        base_title = sanitize_indonesian_script(cp.title)[:88]
+        core_desc = sanitize_indonesian_script(cp.caption)
+        raw_tags = list(cp.hashtags or [])
+        if cp.pinned_comment:
+            pinned_cmt = sanitize_indonesian_script(cp.pinned_comment)
     except Exception:
-        return {
-            "title": topic_hint[:85],
-            "description": (
-                f"{topic_hint} — Pembahasan sains mendalam dalam seri {series} di @kimiabill.\n\n"
-                "Jangan lupa klik Subscribe dan tulis pertanyaan sains yang ingin kamu bahas di episode berikutnya!"
-            ),
-            "tags": ["Kimiabill", "Sains", series.replace(" ", ""), "Edukasi", "FaktaSains"],
+        pass
+
+    seo_tags = build_seo_tags(
+        topic_hint=topic_hint,
+        series=series,
+        episode_code=episode_code,
+        base_tags=raw_tags,
+        longform_title=base_title,
+        is_short=False,
+    )
+    full_desc = build_high_conversion_description(
+        core_description=core_desc,
+        topic_hint=topic_hint,
+        series=series,
+        episode_code=episode_code,
+        is_short=False,
+        hashtags=raw_tags,
+    )
+    return {
+        "title": base_title,
+        "description": full_desc,
+        "tags": seo_tags,
+        "pinned_comment": pinned_cmt,
+    }
+
+
+def enrich_scheduled_longforms_metadata() -> list[dict[str, Any]]:
+    """Enrich previously scheduled new Long-Forms (e.g. BM03/BM04) with full SEO tags, CTA description, and playlist."""
+    from src.tools.youtube_seo import enrich_existing_youtube_video
+
+    reg = load_uploaded_longform_registry()
+    updated_items: list[dict[str, Any]] = []
+    dirty = False
+    for row in reg:
+        if not isinstance(row, dict):
+            continue
+        if row.get("status") == "existing_on_youtube" or row.get("seo_enriched"):
+            continue
+        vid = str(row.get("youtube_video_id") or "").strip()
+        if not vid:
+            continue
+        fname = str(row.get("filename") or "")
+        meta = parse_longform_filename(fname) if fname else {
+            "topic_hint": str(row.get("title") or ""),
+            "series": str(row.get("series") or "Bedah Material"),
+            "episode_code": str(row.get("episode_code") or ""),
         }
+        pkg = _package_longform_copy(meta["topic_hint"], meta["series"], episode_code=meta["episode_code"])
+        res = enrich_existing_youtube_video(
+            vid,
+            description=pkg["description"],
+            tags=pkg["tags"],
+            series=meta["series"],
+        )
+        if res.get("ok"):
+            row["tags"] = pkg["tags"]
+            row["pinned_comment"] = pkg["pinned_comment"]
+            row.setdefault("comment_posted", False)
+            row["seo_enriched"] = True
+            row["playlist_sync"] = res.get("playlist")
+            dirty = True
+            updated_items.append({"video_id": vid, "episode_code": meta["episode_code"], "tags_count": res.get("tags_count")})
+    if dirty:
+        save_uploaded_longform_registry(reg[-200:])
+    return updated_items
 
 
 def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
     """Auto-upload & schedule queued Long-Form videos from Drive to Mon (DS) / Wed (BM) / Fri (SJ) 19:00 WIB."""
     from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
     from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+    from src.tools.youtube_seo import ensure_series_playlist_and_add
 
     raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
     if not raw_url:
@@ -289,13 +363,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
         slot_iso = slot_dt.isoformat(timespec="seconds")
         day_name = WEEKDAY_NAMES_ID[slot_dt.weekday()]
 
-        copy_pkg = _package_longform_copy(meta["topic_hint"], meta["series"])
-        desc = (
-            f"{copy_pkg['description']}\n\n"
-            f"Seri: {meta['series']}"
-            + (f" ({meta['episode_code']})" if meta["episode_code"] else "")
-            + "\n#Kimiabill #Sains"
-        )
+        copy_pkg = _package_longform_copy(meta["topic_hint"], meta["series"], episode_code=meta["episode_code"])
         try:
             yt_res = _post_webhook(
                 yt_url,
@@ -303,7 +371,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                     "action": "upload_youtube",
                     "video_file_id": fid,
                     "title": copy_pkg["title"],
-                    "description": desc,
+                    "description": copy_pkg["description"],
                     "tags": copy_pkg["tags"],
                     "privacy": "private",
                     "publish_at": slot_iso,
@@ -314,6 +382,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
             )
             vid = str(yt_res.get("video_id") or "")
             watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else str(yt_res.get("youtube_url") or "")
+            pl_res = ensure_series_playlist_and_add(vid, meta["series"]) if vid else {"ok": False}
             taken_dates.add(slot_date)
             rec = {
                 "file_id": fid,
@@ -323,11 +392,17 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 "title": copy_pkg["title"],
                 "youtube_video_id": vid or None,
                 "youtube_url": watch_url,
+                "tags": copy_pkg["tags"],
+                "pinned_comment": copy_pkg["pinned_comment"],
+                "comment_posted": False,
+                "seo_enriched": True,
+                "playlist_sync": pl_res,
                 "scheduled_date_wib": slot_date,
                 "scheduled_publish_iso": slot_iso,
                 "uploaded_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
             }
             reg.append(rec)
+            save_uploaded_longform_registry(reg[-200:])
             results.append(rec)
             print(
                 f"[longform_queue] Terjadwal {meta['series']} '{copy_pkg['title']}' "
@@ -341,19 +416,21 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                             f"🎬 [LONG-FORM TERJADWAL] `{copy_pkg['title']}`",
                             f"• Seri: {meta['series']}" + (f" ({meta['episode_code']})" if meta["episode_code"] else ""),
                             f"• Tayang Otomatis: {day_name}, {slot_date} pukul 19:00 WIB",
+                            f"• SEO Tags: {len(copy_pkg['tags'])} tag (high-RPM & bilingual)",
                             f"• YouTube: {watch_url or '-'}",
                             f"• Cek/Tambah Thumbnail di Studio: {studio_url}",
                         ]
                     )
                 )
         except Exception as exc:
-            print(f"[longform_queue] Gagal upload/jadwalkan '{fname}': {exc}")
+            err_msg = str(exc)
+            print(f"[longform_queue] Gagal upload/jadwalkan '{fname}': {err_msg}")
             if telegram_enabled():
                 send_telegram_message(
-                    f"⚠️ [LONG-FORM GAGAL UPLOAD] File `{fname}` gagal di-upload otomatis: {str(exc)[:180]}\n"
-                    "(Catatan: untuk file >36-45 MB, pastikan sudah re-deploy `deploy/gdrive_apps_script.gs` versi Resumable Upload terbaru.)"
+                    f"⚠️ [LONG-FORM GAGAL UPLOAD] File `{fname}` gagal di-upload otomatis: {err_msg[:180]}\n"
+                    "(Jika terkena limit kuota upload harian YouTube, file sisanya akan otomatis dilanjutkan di jadwal berikutnya.)"
                 )
+            if "quota" in err_msg.lower() or "uploadLimit" in err_msg or "403" in err_msg:
+                break
 
-    if results:
-        save_uploaded_longform_registry(reg[-200:])
     return results

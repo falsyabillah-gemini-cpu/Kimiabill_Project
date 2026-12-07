@@ -189,13 +189,24 @@ def run_one_automated_episode() -> None:
         or os.environ.get("PUBLISH_TIME_WIB", "").strip()
     )
     respect_opsi1 = os.environ.get("RESPECT_OPSI1_SCHEDULE", "").lower() == "true"
+
+    try:
+        from src.tools.youtube_seo import post_scheduled_first_comments_if_live
+
+        posted_cmts = post_scheduled_first_comments_if_live()
+        if posted_cmts:
+            print(f"[scheduler] Auto-post {len(posted_cmts)} first_comment pada video yang baru tayang Public.")
+    except Exception as exc:
+        print(f"[scheduler] Peringatan auto-post first_comment: {exc}")
+
     opsi1_action = evaluate_opsi1_slot(opsi1_now, opsi1_pub_env, respect_opsi1)
     if opsi1_action == "longform_queue_or_skip":
         day_lbl = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"][opsi1_now.weekday()]
         try:
-            from src.tools.longform_queue import schedule_queued_longforms
+            from src.tools.longform_queue import enrich_scheduled_longforms_metadata, schedule_queued_longforms
 
-            lf_res = schedule_queued_longforms(max_per_run=3)
+            enrich_scheduled_longforms_metadata()
+            lf_res = schedule_queued_longforms(max_per_run=5)
             print(f"[scheduler] Opsi 1 ({day_lbl} 19:00 WIB Long-Form): {len(lf_res)} video Long-Form Drive dijadwalkan.")
         except Exception as exc:
             print(f"[scheduler] Peringatan cek antrean Long_Form_Ready: {exc}")
@@ -205,29 +216,22 @@ def run_one_automated_episode() -> None:
         )
         return
     if opsi1_action == "related_queue_or_dapur":
-        preferred_by_wd = {
-            1: "Daily Science",   # Selasa 12:00
-            2: "Daily Science",   # Rabu 12:00
-            3: "Bedah Material",  # Kamis 12:00
-            4: "Bedah Material",  # Jumat 12:00
-            5: "Sejarah Sains",   # Sabtu 12:00
-            6: "Sejarah Sains",   # Minggu 12:00
-        }
         try:
-            from src.tools.related_shorts_queue import process_next_queued_related_short
-            from src.tools.review_manager import compute_target_publish_iso
-
-            pub_mode_q = os.environ.get("PUBLISH_MODE", "draft").strip().lower()
-            target_iso_q = compute_target_publish_iso(opsi1_pub_env or "12:00", now_wib=opsi1_now)
-            q_res = process_next_queued_related_short(
-                publish_mode=pub_mode_q,
-                target_publish_iso=target_iso_q,
-                preferred_series=preferred_by_wd.get(opsi1_now.weekday()),
+            from src.tools.related_shorts_queue import (
+                has_scheduled_related_short_for_date,
+                schedule_queued_related_shorts,
             )
-            if q_res and q_res.get("ok"):
+
+            sched_res = schedule_queued_related_shorts(max_per_run=5)
+            if sched_res.get("scheduled"):
                 print(
-                    f"[scheduler] Opsi 1 selesai memproses Short Related Video dari Drive: "
-                    f"{q_res.get('filename')} -> {q_res.get('youtube_url')}"
+                    f"[scheduler] Opsi 1 menjadwalkan {len(sched_res['scheduled'])} Short Series dari Drive ke YouTube "
+                    f"(sisa antrean: {sched_res.get('remaining', 0)})."
+                )
+            if has_scheduled_related_short_for_date(opsi1_now.strftime("%Y-%m-%d")):
+                print(
+                    f"[scheduler] Opsi 1 ({opsi1_now.strftime('%Y-%m-%d')} 12:00 WIB) sudah terisi Short Series terjadwal "
+                    "— melewati KIMIA DAPUR agar tidak double-post."
                 )
                 return
         except Exception as exc:
@@ -594,6 +598,35 @@ def main() -> None:
             except Exception:
                 traceback.print_exc()
         time.sleep(20)
+
+
+def sync_all_queues_and_seo() -> dict[str, Any]:
+    """Enrich existing scheduled Long-Forms, schedule pending Long-Forms & Shorts Series to YouTube, and post due first comments."""
+    load_dotenv()
+    from src.tools.longform_queue import enrich_scheduled_longforms_metadata, schedule_queued_longforms
+    from src.tools.related_shorts_queue import schedule_queued_related_shorts
+    from src.tools.youtube_seo import post_scheduled_first_comments_if_live
+
+    enriched = enrich_scheduled_longforms_metadata()
+    lf_sched = schedule_queued_longforms(max_per_run=10)
+    shorts_res = schedule_queued_related_shorts(max_per_run=25)
+    posted_cmts = post_scheduled_first_comments_if_live()
+    summary = {
+        "enriched_longforms": enriched,
+        "scheduled_longforms": [
+            {"episode_code": r.get("episode_code"), "title": r.get("title"), "scheduled_date_wib": r.get("scheduled_date_wib"), "youtube_url": r.get("youtube_url")}
+            for r in lf_sched
+        ],
+        "scheduled_shorts": [
+            {"episode_code": r.get("episode_code"), "title": r.get("title"), "scheduled_date_wib": r.get("scheduled_date_wib"), "youtube_url": r.get("youtube_url")}
+            for r in shorts_res.get("scheduled", [])
+        ],
+        "shorts_remaining": shorts_res.get("remaining", 0),
+        "shorts_quota_hit": shorts_res.get("quota_hit", False),
+        "posted_first_comments": posted_cmts,
+    }
+    print(f"[sync_all_queues_and_seo] {json.dumps(summary, ensure_ascii=False)}")
+    return summary
 
 
 if __name__ == "__main__":

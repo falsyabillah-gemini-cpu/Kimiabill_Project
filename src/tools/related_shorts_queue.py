@@ -130,6 +130,9 @@ def match_probable_longform(
 
         for r in load_uploaded_longform_registry():
             if r.get("youtube_url"):
+                sched_iso = r.get("scheduled_publish_iso") or (
+                    f"{r['scheduled_date_wib']}T19:00:00+07:00" if r.get("scheduled_date_wib") else None
+                )
                 candidates.append(
                     {
                         "episode_id": str(r.get("episode_code") or r.get("file_id") or ""),
@@ -138,6 +141,7 @@ def match_probable_longform(
                         "title": str(r.get("title") or ""),
                         "youtube_url": _to_watch_url(str(r.get("youtube_url") or "")),
                         "is_public": bool(r.get("is_public", False)),
+                        "scheduled_publish_iso": sched_iso,
                     }
                 )
     except Exception:
@@ -170,6 +174,7 @@ def match_probable_longform(
                             "title": title,
                             "youtube_url": watch_u,
                             "is_public": (float(row.get("Views") or 0) > 0),
+                            "scheduled_publish_iso": None,
                         }
                     )
         except Exception:
@@ -187,6 +192,7 @@ def match_probable_longform(
                     "title": c["title"],
                     "youtube_url": c["youtube_url"],
                     "is_public": c.get("is_public", False),
+                    "scheduled_publish_iso": c.get("scheduled_publish_iso"),
                 }
 
     stop = {"yang", "dari", "untuk", "dengan", "pada", "dalam", "teaser", "short", "shorts", "bikin", "kenapa", "mengapa", "ini", "itu", "the", "and"}
@@ -215,6 +221,7 @@ def match_probable_longform(
                     "title": c["title"],
                     "youtube_url": c["youtube_url"],
                     "is_public": c.get("is_public", False),
+                    "scheduled_publish_iso": c.get("scheduled_publish_iso"),
                 },
             )
     return best[1] if best else None
@@ -320,29 +327,32 @@ def _package_related_short_copy(
     *,
     topic_hint: str,
     series: str,
-    longform_match: Optional[dict[str, str]],
+    episode_code: str = "",
+    longform_match: Optional[dict[str, Any]],
     brand: dict[str, Any],
     agents_cfg: dict[str, Any],
     handoff_path: Path,
 ) -> Agent7Output:
-    """Generate clean YouTube title, caption, hashtags & debate pinned_comment (with 0-token fallback)."""
+    """Generate clean YouTube title, high-RPM SEO tags, CTA linked-video caption & debate pinned_comment."""
     from src.providers import call_structured_agent
     from src.tools.tts_engine import sanitize_indonesian_script
+    from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags
 
     lf_title = longform_match["title"] if longform_match else topic_hint
+    pkg: Optional[Agent7Output] = None
     try:
         a7_cfg = agents_cfg["agents"]["agent_7_publisher"]
         pkg = call_structured_agent(
             provider=a7_cfg["provider"],
             model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
             system_prompt=(
-                "You are Agent 7 (High-CTR Shorts Packaging) for @kimiabill (YouTube Shorts). "
+                "You are Agent 7 (High-CTR & High-RPM Shorts Packaging) for @kimiabill (YouTube Shorts). "
                 "This Short is a teaser promoting a full Long-Form video on @kimiabill.\n"
                 "RULES:\n"
                 "- `title`: 3 to 6 punchy Indonesian words (<= 55 chars), ZERO episode numbers like '#1' or '#4', ZERO spoilers.\n"
-                "- `caption`: 2 short punchy Indonesian sentences teasing the science + inviting viewers to tap the Related Video / subscribe to watch the full explanation.\n"
-                "- `hashtags`: 5 relevant Indonesian science hashtags including `#Kimiabill` and `#Sains`.\n"
-                "- `pinned_comment`: ONE playful 1-word debate or binary vote ('Tim A atau Tim B?') related to the topic + 'Tonton versi lengkapnya di tautan video terkait di atas ya! Subscribe!' (NEVER use 'follow')."
+                "- `caption`: 2 short punchy Indonesian sentences teasing the science & real-world tech impact + inviting viewers to tap 'Video Terkait' / Subscribe.\n"
+                "- `hashtags`: 8 relevant Indonesian & bilingual science/tech hashtags.\n"
+                "- `pinned_comment`: ONE playful binary vote or sharp question ('Tim A atau Tim B?') related to the topic + 'Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!' (NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],
@@ -354,12 +364,6 @@ def _package_related_short_copy(
             response_model=Agent7Output,
             handoff_path=handoff_path,
         )
-        for cp in pkg.platform_copies:
-            cp.title = sanitize_indonesian_script(cp.title)
-            cp.caption = sanitize_indonesian_script(cp.caption)
-            if cp.pinned_comment:
-                cp.pinned_comment = sanitize_indonesian_script(cp.pinned_comment)
-        return pkg
     except Exception as exc:
         print(f"[related_queue] Fallback packaging tanpa LLM ({exc})")
         yt_title = topic_hint[:55]
@@ -372,20 +376,48 @@ def _package_related_short_copy(
                     platform="youtube_shorts",
                     title=yt_title,
                     caption=(
-                        f"{topic_hint} — simak potongan sains serunya dan tonton pembahasan lengkapnya di video terkait di atas! "
-                        "Subscribe @kimiabill biar nggak ketinggalan episode sains berikutnya."
+                        f"{topic_hint} — simak potongan sains serunya dan tonton pembahasan lengkapnya di Video Terkait di atas!"
                     ),
                     hashtags=["#Kimiabill", "#Sains", "#FaktaSains", "#Edukasi", "#Shorts"],
                     pinned_comment=(
-                        f"Penasaran kelanjutannya? Klik video terkait di atas layar ya! "
+                        f"Penasaran kelanjutannya? Klik Video Terkait di atas layar ya! "
                         f"Menurutmu mana bagian paling mengejutkan dari {topic_hint}? Tulis di bawah & Subscribe!"
                     ),
                 )
             ],
         )
-        handoff_path.parent.mkdir(parents=True, exist_ok=True)
-        handoff_path.write_text(pkg.model_dump_json(indent=2), encoding="utf-8")
-        return pkg
+
+    for cp in pkg.platform_copies:
+        cp.title = sanitize_indonesian_script(cp.title)[:58]
+        core_cap = sanitize_indonesian_script(cp.caption)
+        seo_tags = build_seo_tags(
+            topic_hint=topic_hint,
+            series=series,
+            episode_code=episode_code,
+            base_tags=list(cp.hashtags or []),
+            longform_title=lf_title,
+            is_short=True,
+        )
+        cp.hashtags = [f"#{t}" if not t.startswith("#") else t for t in seo_tags]
+        cp.caption = build_high_conversion_description(
+            core_description=core_cap,
+            topic_hint=topic_hint,
+            series=series,
+            episode_code=episode_code,
+            is_short=True,
+            longform_match=longform_match,
+            hashtags=cp.hashtags,
+        )
+        if cp.pinned_comment:
+            cp.pinned_comment = sanitize_indonesian_script(cp.pinned_comment)
+            if longform_match and longform_match.get("youtube_url"):
+                lf_u = longform_match["youtube_url"]
+                if lf_u not in cp.pinned_comment:
+                    cp.pinned_comment = f"{cp.pinned_comment}\n🎬 Versi lengkap: {lf_u}".strip()
+
+    handoff_path.parent.mkdir(parents=True, exist_ok=True)
+    handoff_path.write_text(pkg.model_dump_json(indent=2), encoding="utf-8")
+    return pkg
 
 
 def rank_pending_related_shorts(
@@ -518,6 +550,7 @@ def process_next_queued_related_short(
     a7 = _package_related_short_copy(
         topic_hint=meta["topic_hint"],
         series=meta["series"],
+        episode_code=meta.get("episode_code", ""),
         longform_match=lf_match,
         brand=brand,
         agents_cfg=agents_cfg,
@@ -660,3 +693,210 @@ def process_next_queued_related_short(
         "youtube_url": st.youtube_url,
         "studio_edit_url": studio_edit_url,
     }
+
+
+def collect_taken_short_dates() -> set[str]:
+    """Return all YYYY-MM-DD dates (WIB) already claimed in related_shorts_uploaded.json."""
+    taken: set[str] = set()
+    for row in load_uploaded_related_registry():
+        if not isinstance(row, dict):
+            continue
+        sd = str(row.get("scheduled_date_wib") or "").strip()
+        if len(sd) >= 10:
+            taken.add(sd[:10])
+    return taken
+
+
+def has_scheduled_related_short_for_date(date_wib: str) -> bool:
+    """Return True if `date_wib` (YYYY-MM-DD) already has a scheduled Related Short in registry."""
+    return (date_wib or "")[:10] in collect_taken_short_dates()
+
+
+def compute_next_open_short_slot(
+    taken_dates: set[str],
+    *,
+    min_publish_dt: Optional[datetime] = None,
+    now_wib: Optional[datetime] = None,
+) -> datetime:
+    """Find next available Tue-Sun 12:00 WIB slot (>=20 min ahead, not on Monday, and after min_publish_dt)."""
+    from datetime import timedelta
+
+    now = now_wib or datetime.now(WIB)
+    for offset in range(0, 180):
+        cand_date = (now + timedelta(days=offset)).date()
+        if cand_date.weekday() == 0:
+            # Monday 12:00 WIB reserved for KIMIA DAPUR
+            continue
+        date_str = cand_date.strftime("%Y-%m-%d")
+        if date_str in taken_dates:
+            continue
+        slot_dt = datetime(cand_date.year, cand_date.month, cand_date.day, 12, 0, 0, tzinfo=WIB)
+        if slot_dt < now + timedelta(minutes=20):
+            continue
+        if min_publish_dt is not None and slot_dt <= min_publish_dt:
+            continue
+        return slot_dt
+    fallback = now + timedelta(days=7)
+    return datetime(fallback.year, fallback.month, fallback.day, 12, 0, 0, tzinfo=WIB)
+
+
+def _rank_for_youtube_schedule(pending: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Order Public Long-Form Shorts first, then scheduled future Long-Forms chronologically, then remaining existing ones."""
+
+    def _key(c: dict[str, Any]) -> tuple[int, str, str]:
+        fname = str(c.get("filename") or "")
+        meta = parse_related_short_filename(fname)
+        lf = match_probable_longform(
+            meta["topic_hint"],
+            meta["series"],
+            episode_code=meta.get("episode_code", ""),
+        )
+        if lf and lf.get("is_public"):
+            return (0, "0000-00-00", fname.lower())
+        if lf and lf.get("scheduled_publish_iso"):
+            return (1, str(lf.get("scheduled_publish_iso")), fname.lower())
+        if lf and lf.get("youtube_url"):
+            return (2, "9999-00-00", fname.lower())
+        return (3, "9999-99-99", fname.lower())
+
+    return sorted(pending, key=_key)
+
+
+def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
+    """Batch-upload & schedule pending Drive Related Shorts directly onto YouTube (Tue-Sun 12:00 WIB) with full SEO/CTA."""
+    from src.pipeline import episode_paths, load_configs
+    from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+    from src.tools.youtube_seo import ensure_series_playlist_and_add
+
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return {"scheduled": [], "remaining": 0, "quota_hit": False}
+
+    pending = list_pending_related_shorts()
+    if not pending:
+        return {"scheduled": [], "remaining": 0, "quota_hit": False}
+
+    pending = _rank_for_youtube_schedule(pending)
+    yt_url, yt_tok = _resolve_youtube_webhook(raw_url)
+    brand, agents_cfg = load_configs()
+    taken_dates = collect_taken_short_dates()
+    reg = load_uploaded_related_registry()
+    now_wib = datetime.now(WIB)
+    scheduled: list[dict[str, Any]] = []
+    quota_hit = False
+    day_names = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+
+    for idx, item in enumerate(pending[: max(1, max_per_run)], start=1):
+        fid = str(item["file_id"])
+        fname = str(item["filename"])
+        meta = parse_related_short_filename(fname)
+        lf_match = match_probable_longform(
+            meta["topic_hint"],
+            meta["series"],
+            episode_code=meta.get("episode_code", ""),
+        )
+        min_pub_dt: Optional[datetime] = None
+        if lf_match and lf_match.get("scheduled_publish_iso") and not lf_match.get("is_public"):
+            try:
+                min_pub_dt = datetime.fromisoformat(str(lf_match["scheduled_publish_iso"]))
+                if min_pub_dt.tzinfo is None:
+                    min_pub_dt = min_pub_dt.replace(tzinfo=WIB)
+            except Exception:
+                min_pub_dt = None
+
+        slot_dt = compute_next_open_short_slot(taken_dates, min_publish_dt=min_pub_dt, now_wib=now_wib)
+        slot_date = slot_dt.strftime("%Y-%m-%d")
+        slot_iso = slot_dt.isoformat(timespec="seconds")
+        ep_id = f"ep_{now_wib.strftime('%Y%m%d_%H%M')}_rel{idx}"
+        paths = episode_paths(ep_id)
+
+        a7 = _package_related_short_copy(
+            topic_hint=meta["topic_hint"],
+            series=meta["series"],
+            episode_code=meta.get("episode_code", ""),
+            longform_match=lf_match,
+            brand=brand,
+            agents_cfg=agents_cfg,
+            handoff_path=paths["handoffs"] / "agent7_package.json",
+        )
+        yt_copy = next((c for c in a7.platform_copies if c.platform == "youtube_shorts"), a7.platform_copies[0])
+        tags = [t.lstrip("#") for t in yt_copy.hashtags[:15]]
+
+        try:
+            yt_res = _post_webhook(
+                yt_url,
+                {
+                    "action": "upload_youtube",
+                    "video_file_id": fid,
+                    "title": yt_copy.title,
+                    "description": yt_copy.caption,
+                    "tags": tags,
+                    "privacy": "private",
+                    "publish_at": slot_iso,
+                    "is_longform": False,
+                },
+                timeout=240,
+                token_override=yt_tok,
+            )
+            yt_vid = str(yt_res.get("video_id") or "").strip()
+            watch_url = f"https://youtube.com/shorts/{yt_vid}" if yt_vid else str(yt_res.get("youtube_url") or "")
+            studio_url = f"https://studio.youtube.com/video/{yt_vid}/edit" if yt_vid else "-"
+            pl_res = ensure_series_playlist_and_add(yt_vid, meta["series"]) if yt_vid else {"ok": False}
+
+            taken_dates.add(slot_date)
+            rec = {
+                "file_id": fid,
+                "filename": fname,
+                "episode_id": ep_id,
+                "episode_code": meta.get("episode_code", ""),
+                "title": yt_copy.title,
+                "series": meta["series"],
+                "youtube_video_id": yt_vid or None,
+                "youtube_url": watch_url,
+                "studio_edit_url": studio_url,
+                "matched_longform": lf_match,
+                "tags": tags,
+                "pinned_comment": yt_copy.pinned_comment,
+                "comment_posted": False,
+                "playlist_sync": pl_res,
+                "scheduled_date_wib": slot_date,
+                "scheduled_publish_iso": slot_iso,
+                "day_label": day_names[slot_dt.weekday()],
+                "uploaded_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
+            }
+            reg.append(rec)
+            save_uploaded_related_registry(reg[-200:])
+            scheduled.append(rec)
+            print(
+                f"[related_queue] Terjadwal Short {meta['series']} '{yt_copy.title}' "
+                f"-> {day_names[slot_dt.weekday()]} {slot_date} 12:00 WIB ({watch_url})"
+            )
+        except Exception as exc:
+            err_s = str(exc)
+            print(f"[related_queue] Gagal jadwalkan Short '{fname}': {err_s}")
+            if "quota" in err_s.lower() or "uploadLimit" in err_s or "403" in err_s:
+                quota_hit = True
+                break
+
+    remaining = max(0, len(pending) - len(scheduled))
+    if telegram_enabled() and (scheduled or quota_hit):
+        lines = [f"📅 *[SHORTS SERIES TERJADWAL OTOMATIS]* ({len(scheduled)} baru terjadwal | sisa antrean: {remaining})"]
+        for r in scheduled:
+            lf = r.get("matched_longform") or {}
+            lf_lbl = lf.get("title") or "Pilih Long-Form pasangan"
+            lines.append(
+                f"• *{r['day_label']} {r['scheduled_date_wib']} 12:00*: `{r['title']}`\n"
+                f"  Pasangan Video Terkait: _{lf_lbl}_\n"
+                f"  1-Klik Studio Edit (pasang Related Video): {r['studio_edit_url']}"
+            )
+        if quota_hit:
+            lines.append(
+                "\n⏳ *Batas kuota upload harian YouTube API (~6 video/hari) tercapai.* "
+                f"Sisa *{remaining}* Short akan otomatis lanjut dijadwalkan pada run cron berikutnya setelah kuota reset."
+            )
+        lines.append("\n*(Semua sudah dilengkapi 15 tag high-RPM, deskripsi CTA Video Terkait, playlist seri, & auto-komentar pertama saat tayang!)*")
+        send_telegram_message("\n".join(lines))
+
+    return {"scheduled": scheduled, "remaining": remaining, "quota_hit": quota_hit}
+

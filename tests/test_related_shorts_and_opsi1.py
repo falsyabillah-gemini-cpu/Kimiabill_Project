@@ -113,21 +113,66 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertFalse(m_bm02["is_public"])
 
         m_bm03 = rq.match_probable_longform("Nitinol", "Bedah Material", episode_code="BM03")
-        self.assertIsNone(m_bm03)
+        self.assertIsNotNone(m_bm03)
+        self.assertEqual(m_bm03["youtube_url"], "https://www.youtube.com/watch?v=VQn7OiNbgjs")
+        self.assertEqual(m_bm03["scheduled_publish_iso"], "2026-12-09T19:00:00+07:00")
+
+        m_bm05 = rq.match_probable_longform("Vantablack", "Bedah Material", episode_code="BM05")
+        self.assertIsNone(m_bm05)
 
         items = [
-            {"file_id": "bm03", "filename": "BM03__Part1__Nitinol.mp4"},
+            {"file_id": "bm05", "filename": "BM05__Part1__Vantablack.mp4"},
             {"file_id": "bm02", "filename": "BM02__Part1__Kaca_Rupert.mp4"},
             {"file_id": "sj01", "filename": "SJ01__Part1__Timbal.mp4"},
             {"file_id": "bm01", "filename": "BM01__Part1__Aerogel.mp4"},
         ]
-        # preferred_series=Sejarah Sains puts SJ01 (public) before BM01 (public), then BM02 (private), then BM03 (no LF)
+        # preferred_series=Sejarah Sains puts SJ01 (public) before BM01 (public), then BM02 (private), then BM05 (no LF)
         ranked = rq.rank_pending_related_shorts(items, preferred_series="Sejarah Sains")
-        self.assertEqual([c["file_id"] for c in ranked], ["sj01", "bm01", "bm02", "bm03"])
+        self.assertEqual([c["file_id"] for c in ranked], ["sj01", "bm01", "bm02", "bm05"])
 
         # preferred_series=Daily Science (none in queue) keeps public tier before private before un-uploaded
         ranked_ds = rq.rank_pending_related_shorts(items, preferred_series="Daily Science")
-        self.assertEqual([c["file_id"] for c in ranked_ds], ["bm01", "sj01", "bm02", "bm03"])
+        self.assertEqual([c["file_id"] for c in ranked_ds], ["bm01", "sj01", "bm02", "bm05"])
+
+    def test_short_slot_scheduling_and_seo_builder(self) -> None:
+        from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags
+
+        now = datetime(2026, 12, 7, 23, 30, tzinfo=WIB)  # Monday night
+        taken = {"2026-12-08"}  # Tuesday Dec 8 taken
+        slot = rq.compute_next_open_short_slot(taken, now_wib=now)
+        self.assertEqual(slot.strftime("%Y-%m-%d %H:%M"), "2026-12-09 12:00")
+
+        # min_publish_dt of BM04 (Wed Dec 16 19:00) forces Short to Thu Dec 17 12:00+
+        bm04_pub = datetime(2026, 12, 16, 19, 0, tzinfo=WIB)
+        slot_bm04 = rq.compute_next_open_short_slot(set(), min_publish_dt=bm04_pub, now_wib=now)
+        self.assertEqual(slot_bm04.strftime("%Y-%m-%d %H:%M"), "2026-12-17 12:00")
+
+        # Monday Dec 14 must always be skipped for Related Shorts (reserved for KIMIA DAPUR)
+        taken_week = {"2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"}
+        slot_tue = rq.compute_next_open_short_slot(taken_week, now_wib=now)
+        self.assertEqual(slot_tue.strftime("%Y-%m-%d %H:%M"), "2026-12-15 12:00")
+
+        tags = build_seo_tags(
+            topic_hint="Perubahan Kristal Martensit ke Austenit Nitinol",
+            series="Bedah Material",
+            episode_code="BM03",
+            is_short=True,
+        )
+        self.assertGreaterEqual(len(tags), 8)
+        self.assertLessEqual(len(tags), 15)
+        self.assertIn("nitinol", [t.lower() for t in tags])
+        self.assertLessEqual(len(",".join(tags)), 460)
+
+        desc = build_high_conversion_description(
+            core_description="Logam ini bisa ingat bentuk aslinya!",
+            topic_hint="Nitinol",
+            series="Bedah Material",
+            episode_code="BM03",
+            is_short=True,
+            longform_match={"title": "Rahasia Logam Nitinol", "youtube_url": "https://www.youtube.com/watch?v=VQn7OiNbgjs"},
+        )
+        self.assertIn("https://www.youtube.com/watch?v=VQn7OiNbgjs", desc)
+        self.assertIn("Video Terkait", desc)
 
 
 if __name__ == "__main__":

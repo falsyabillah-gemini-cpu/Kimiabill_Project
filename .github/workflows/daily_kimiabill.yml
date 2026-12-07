@@ -39,6 +39,11 @@ on:
         required: false
         default: false
         type: boolean
+      sync_schedule_queue:
+        description: "Batch-jadwalkan antrean Long-Form & Shorts Series Drive ke YouTube + upgrade tag/RPM/CTA/playlist"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -116,7 +121,7 @@ jobs:
           pip install -q -r requirements.txt
 
       - name: Setup Node.js 22 for Remotion (Cached)
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -124,7 +129,7 @@ jobs:
           cache-dependency-path: "remotion/package-lock.json"
 
       - name: Install Remotion Dependencies & Verify Chrome
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         run: |
           npm --prefix remotion ci --no-audit --no-fund
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
@@ -253,8 +258,25 @@ jobs:
           print(f"[telegram_dispatch] {act}: {json.dumps(res, ensure_ascii=False)}")
           PY
 
+      - name: Sync & Schedule Long-Form + Shorts Queues & SEO
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.sync_schedule_queue == true }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GDRIVE_WEBHOOK_URL: ${{ secrets.GDRIVE_WEBHOOK_URL }}
+          GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python -c "from src.scheduler import sync_all_queues_and_seo; sync_all_queues_and_seo()"
+
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
