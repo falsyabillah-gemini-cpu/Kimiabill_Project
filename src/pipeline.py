@@ -496,8 +496,7 @@ def run_agent_1_to_3(
         raise RuntimeError(
             "Semua kandidat Agent 1 terdeteksi duplikat/off-slot dengan published_history/rejected_topics; mencoba topik baru."
         )
-    if fresh_candidates:
-        state.agent1.candidates = fresh_candidates
+    scoring_candidates = fresh_candidates if fresh_candidates else list(state.agent1.candidates)
 
     # Agent 2: Editorial Auditor
     a2_cfg = agents_cfg["agents"]["agent_2_editorial_auditor"]
@@ -522,7 +521,7 @@ def run_agent_1_to_3(
             f"{req_a2_note}"
         ),
         user_payload={
-            "candidates": [c.model_dump() for c in state.agent1.candidates],
+            "candidates": [c.model_dump() for c in scoring_candidates],
             "topic_ratio_guidance": ratio_g,
             "underrepresented_disciplines": underrep_discs,
             "requested_by": requested_by,
@@ -538,8 +537,8 @@ def run_agent_1_to_3(
     # Agent 3: Script & Shot-List Reviser (optimal 35-47s, interactive debate CTA + Subscribe/Loop, mechanism_bank precision)
     a3_cfg = agents_cfg["agents"]["agent_3_script_reviser"]
     winner = next(
-        (c for c in state.agent1.candidates if c.id == state.agent2.winner_id),
-        state.agent1.candidates[0],
+        (c for c in scoring_candidates if c.id == state.agent2.winner_id),
+        scoring_candidates[0],
     )
     if winner.source_mode == "idea_bank":
         memory.mark_idea_used(winner.id, episode_id)

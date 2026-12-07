@@ -19,6 +19,9 @@ STOPWORDS: frozenset[str] = frozenset({
     "ternyata", "pada", "dalam", "untuk", "dengan", "atau", "saat", "ketika", "karena",
     "jadi", "akan", "tidak", "bukan", "ada", "hal", "fakta", "sains", "rahasia", "misteri",
     "unik", "aneh", "bikin", "kalau", "lebih", "paling", "justru", "padahal", "lagi", "terus",
+    "membuat", "menjadi", "memicu", "menyebabkan", "mengubah", "berubah", "terjadi",
+    "mengandung", "membentuk", "memiliki", "mengalami", "seketika", "perlahan", "proses",
+    "cara", "struktur", "sifat", "efek", "dampak", "sebenarnya", "melainkan", "mudah",
     "the", "and", "for", "with", "that", "this", "why", "how", "what", "when", "from", "into",
     "are", "was", "new", "study", "scientists", "researchers", "research", "shows", "finds",
     "kimiabill", "video", "shorts", "episode", "everyday", "science",
@@ -222,7 +225,7 @@ def check_topic_duplication(
         union = cand_kws | row_kws
         jaccard = len(shared) / max(1, len(union))
         overlap_ratio = len(shared) / max(1, min(len(cand_kws), len(row_kws)))
-        if len(shared) >= 3 or (len(shared) >= 2 and (jaccard >= 0.35 or overlap_ratio >= 0.50)):
+        if (len(shared) >= 3 and (jaccard >= 0.14 or overlap_ratio >= 0.25)) or len(shared) >= 5 or (len(shared) >= 2 and (jaccard >= 0.35 or overlap_ratio >= 0.50)):
             return True, (
                 f"High concept similarity with '{row_title}' in {src_name} "
                 f"(shared={sorted(shared)}, jaccard={jaccard:.2f})"
