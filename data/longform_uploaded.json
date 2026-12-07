@@ -154,5 +154,29 @@
     "is_public": false,
     "scheduled_date_wib": "2026-12-03",
     "status": "existing_on_youtube"
+  },
+  {
+    "file_id": "1DtYm4MVP4uQLDhr7TRTMdciXt8z1X01Y",
+    "filename": "BM03__Logam_Nitinol_Punya_Memori_Ditekuk_Kusut_Kena_Panas_Mulus.mp4",
+    "series": "Bedah Material",
+    "episode_code": "BM03",
+    "title": "Rahasia Logam Nitinol Kembali Sempurna Saat Dipanaskan",
+    "youtube_video_id": "VQn7OiNbgjs",
+    "youtube_url": "https://www.youtube.com/watch?v=VQn7OiNbgjs",
+    "scheduled_date_wib": "2026-12-09",
+    "scheduled_publish_iso": "2026-12-09T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-07T17:59:51+07:00"
+  },
+  {
+    "file_id": "11XyLMg1mrJ2wlkmZHKr559uBfTGSueyP",
+    "filename": "BM04__Material_200x_Lebih_Kuat_Dari_Baja_Di_Ujung_Pensil.mp4",
+    "series": "Bedah Material",
+    "episode_code": "BM04",
+    "title": "Rahasia Pensil Yang 200 Kali Lebih Kuat",
+    "youtube_video_id": "RyOeIdtRYVU",
+    "youtube_url": "https://www.youtube.com/watch?v=RyOeIdtRYVU",
+    "scheduled_date_wib": "2026-12-16",
+    "scheduled_publish_iso": "2026-12-16T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-07T18:04:03+07:00"
   }
 ]
