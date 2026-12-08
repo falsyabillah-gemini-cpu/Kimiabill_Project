@@ -1,35 +1,37 @@
 {
   "current": {
-    "episode_id": "ep_20261208_1743",
-    "topic_title": "Misteri Lumpuhnya Parasit Usus",
-    "topic_slug": "misteri-lumpuhnya-parasit-usus",
+    "episode_id": "ep_20261208_1758",
+    "topic_title": "Bagaimana Obat Cacing Melumpuhkan Musuh?",
+    "topic_slug": "mekanisme-obat-cacing",
     "source_url": null,
     "keywords": [
-      "lumpuhnya",
-      "parasit",
-      "usus"
+      "bagaimana",
+      "obat",
+      "cacing",
+      "melumpuhkan",
+      "musuh"
     ],
     "topic_bucket": "everyday",
     "discipline": "kimia",
     "section": "REGULER",
-    "duration_sec": 46.1,
+    "duration_sec": 43.3,
     "references": [
-      "World Health Organization - Helminthic Infections and Anthelmintics Mechanism, 2022",
-      "Journal of Antimicrobial Chemotherapy - Benzimidazole Pharmacology, 2021"
+      "World Health Organization: Soil-transmitted helminth infections Guidelines (2023)",
+      "Pharmacology & Therapeutics: Anthelmintic Drug Mechanisms (2021)"
     ],
-    "pinned_comment": "Tim Rutin Obat Cacing atau Tunggu Gejala? Subscribe & tag/bagikan ke teman yang perlu tahu!",
-    "youtube_video_id": "3T7orZPb9ZA",
-    "youtube_url": "https://youtube.com/shorts/3T7orZPb9ZA",
-    "drive_url": "https://drive.google.com/drive/folders/1KXou2O6a0iG6ZxcoiczGGtS_l0iqDl3F",
-    "artifact_path_or_url": "1-BUXfDt3vXTGL9htWYaTBAPp_ziEBndF",
+    "pinned_comment": "Menurutmu, obat cacing menyerang bakteri baik di usus kita nggak? Jawab 'Iya' atau 'Tidak' di bawah ya! Oh iya, @ABLAYL-f2x, mau bahas fenomena sains apa lagi nih di episode selanjutnya?",
+    "youtube_video_id": "rfzAkQuqS1o",
+    "youtube_url": "https://youtube.com/shorts/rfzAkQuqS1o",
+    "drive_url": "https://drive.google.com/drive/folders/1Ow4HnWyluf_EIpunuowccAnXeNBQ35Td",
+    "artifact_path_or_url": "1OeM3GY6QY253b3AggnwG4_Q3J5_iFNVe",
     "revision_count": 0,
-    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 0x",
+    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 0x",
     "target_publish_iso": "2026-12-08T19:00:00+07:00",
-    "telegram_message_id": 273,
+    "telegram_message_id": 277,
     "status": "awaiting_review",
     "reminder_sent": false,
-    "created_at": "2026-12-08T17:56:24+07:00",
-    "updated_at": "2026-12-08T17:56:30+07:00",
+    "created_at": "2026-12-08T18:09:40+07:00",
+    "updated_at": "2026-12-08T18:09:45+07:00",
     "decision_note": ""
   },
   "history": [
@@ -954,10 +956,45 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 0x",
       "target_publish_iso": "2026-12-08T19:00:00+07:00",
       "telegram_message_id": 273,
-      "status": "awaiting_review",
+      "status": "rejected",
       "reminder_sent": false,
       "created_at": "2026-12-08T17:56:24+07:00",
-      "updated_at": "2026-12-08T17:56:30+07:00",
+      "updated_at": "2026-12-08T17:58:07+07:00",
+      "decision_note": "Ditolak user -> diganti topik baru"
+    },
+    {
+      "episode_id": "ep_20261208_1758",
+      "topic_title": "Bagaimana Obat Cacing Melumpuhkan Musuh?",
+      "topic_slug": "mekanisme-obat-cacing",
+      "source_url": null,
+      "keywords": [
+        "bagaimana",
+        "obat",
+        "cacing",
+        "melumpuhkan",
+        "musuh"
+      ],
+      "topic_bucket": "everyday",
+      "discipline": "kimia",
+      "section": "REGULER",
+      "duration_sec": 43.3,
+      "references": [
+        "World Health Organization: Soil-transmitted helminth infections Guidelines (2023)",
+        "Pharmacology & Therapeutics: Anthelmintic Drug Mechanisms (2021)"
+      ],
+      "pinned_comment": "Menurutmu, obat cacing menyerang bakteri baik di usus kita nggak? Jawab 'Iya' atau 'Tidak' di bawah ya! Oh iya, @ABLAYL-f2x, mau bahas fenomena sains apa lagi nih di episode selanjutnya?",
+      "youtube_video_id": "rfzAkQuqS1o",
+      "youtube_url": "https://youtube.com/shorts/rfzAkQuqS1o",
+      "drive_url": "https://drive.google.com/drive/folders/1Ow4HnWyluf_EIpunuowccAnXeNBQ35Td",
+      "artifact_path_or_url": "1OeM3GY6QY253b3AggnwG4_Q3J5_iFNVe",
+      "revision_count": 0,
+      "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 0x",
+      "target_publish_iso": "2026-12-08T19:00:00+07:00",
+      "telegram_message_id": 277,
+      "status": "awaiting_review",
+      "reminder_sent": false,
+      "created_at": "2026-12-08T18:09:40+07:00",
+      "updated_at": "2026-12-08T18:09:45+07:00",
       "decision_note": ""
     }
   ]
