@@ -1,46 +1,36 @@
 {
   "current": {
-    "episode_id": "ep_20261207_1857",
+    "episode_id": "ep_20261208_1743",
     "topic_title": "Misteri Lumpuhnya Parasit Usus",
     "topic_slug": "misteri-lumpuhnya-parasit-usus",
     "source_url": null,
     "keywords": [
       "lumpuhnya",
       "parasit",
-      "usus",
-      "inhibisi",
-      "polimerisasi",
-      "mikrotubulus",
-      "oleh",
-      "obat",
-      "antihelmintik",
-      "memblokir",
-      "penyerapan",
-      "glukosa",
-      "cacing"
+      "usus"
     ],
     "topic_bucket": "everyday",
-    "discipline": "medisinal",
+    "discipline": "kimia",
     "section": "REGULER",
-    "duration_sec": 42.9,
+    "duration_sec": 46.1,
     "references": [
-      "World Health Organization - Helminth Control Guidelines",
-      "Journal of Antimicrobial Chemotherapy - Albendazole Mechanisms"
+      "World Health Organization - Helminthic Infections and Anthelmintics Mechanism, 2022",
+      "Journal of Antimicrobial Chemotherapy - Benzimidazole Pharmacology, 2021"
     ],
-    "pinned_comment": "Setiap 6 bulan atau jarang? Subscribe & tag/bagikan ke teman yang perlu tahu!",
-    "youtube_video_id": "sYkqIUmCO4s",
-    "youtube_url": "https://youtube.com/shorts/sYkqIUmCO4s",
-    "drive_url": "https://drive.google.com/drive/folders/1GU28f8Tk7EV_nqgIJzt4dfZ3vYM3VvIk",
-    "artifact_path_or_url": "1w8m0xfSI1tqTnTpbW49g3Wd8-ktil40Z",
+    "pinned_comment": "Tim Rutin Obat Cacing atau Tunggu Gejala? Subscribe & tag/bagikan ke teman yang perlu tahu!",
+    "youtube_video_id": "3T7orZPb9ZA",
+    "youtube_url": "https://youtube.com/shorts/3T7orZPb9ZA",
+    "drive_url": "https://drive.google.com/drive/folders/1KXou2O6a0iG6ZxcoiczGGtS_l0iqDl3F",
+    "artifact_path_or_url": "1-BUXfDt3vXTGL9htWYaTBAPp_ziEBndF",
     "revision_count": 0,
-    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.8 | Audio: 9.5 | Revisi: 0x",
-    "target_publish_iso": "2026-12-07T19:00:00+07:00",
-    "telegram_message_id": 263,
-    "status": "approved",
+    "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 0x",
+    "target_publish_iso": "2026-12-08T19:00:00+07:00",
+    "telegram_message_id": 273,
+    "status": "awaiting_review",
     "reminder_sent": false,
-    "created_at": "2026-12-07T19:09:24+07:00",
-    "updated_at": "2026-12-07T19:12:41+07:00",
-    "decision_note": "Published Public Sekarang"
+    "created_at": "2026-12-08T17:56:24+07:00",
+    "updated_at": "2026-12-08T17:56:30+07:00",
+    "decision_note": ""
   },
   "history": [
     {
@@ -936,6 +926,39 @@
       "created_at": "2026-12-07T19:09:24+07:00",
       "updated_at": "2026-12-07T19:12:41+07:00",
       "decision_note": "Published Public Sekarang"
+    },
+    {
+      "episode_id": "ep_20261208_1743",
+      "topic_title": "Misteri Lumpuhnya Parasit Usus",
+      "topic_slug": "misteri-lumpuhnya-parasit-usus",
+      "source_url": null,
+      "keywords": [
+        "lumpuhnya",
+        "parasit",
+        "usus"
+      ],
+      "topic_bucket": "everyday",
+      "discipline": "kimia",
+      "section": "REGULER",
+      "duration_sec": 46.1,
+      "references": [
+        "World Health Organization - Helminthic Infections and Anthelmintics Mechanism, 2022",
+        "Journal of Antimicrobial Chemotherapy - Benzimidazole Pharmacology, 2021"
+      ],
+      "pinned_comment": "Tim Rutin Obat Cacing atau Tunggu Gejala? Subscribe & tag/bagikan ke teman yang perlu tahu!",
+      "youtube_video_id": "3T7orZPb9ZA",
+      "youtube_url": "https://youtube.com/shorts/3T7orZPb9ZA",
+      "drive_url": "https://drive.google.com/drive/folders/1KXou2O6a0iG6ZxcoiczGGtS_l0iqDl3F",
+      "artifact_path_or_url": "1-BUXfDt3vXTGL9htWYaTBAPp_ziEBndF",
+      "revision_count": 0,
+      "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 0x",
+      "target_publish_iso": "2026-12-08T19:00:00+07:00",
+      "telegram_message_id": 273,
+      "status": "awaiting_review",
+      "reminder_sent": false,
+      "created_at": "2026-12-08T17:56:24+07:00",
+      "updated_at": "2026-12-08T17:56:30+07:00",
+      "decision_note": ""
     }
   ]
 }
