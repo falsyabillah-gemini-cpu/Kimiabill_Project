@@ -12,24 +12,34 @@
       "mode": "next_video",
       "target_episode_id": "",
       "text": "Ganti topik"
+    },
+    {
+      "created_at_wib": "2026-12-08 19:39 WIB",
+      "mode": "rerender",
+      "target_episode_id": "ep_20261208_1758",
+      "text": "Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill."
     }
   ],
   "agent_directives": {
     "agent_1": [
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_2": [
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_3": [
       "WAJIB isi `sfx_cue` non-'none' (pilih whoosh/riser/pop/spark/ding/chime bebas copyright) di SETIAP scene, terutama setiap pergantian footage & kemunculan animasi.",
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_5": [
       "Pastikan seluruh pergantian footage & scene animasi memakai SFX bebas copyright yang pas dan seimbang.",
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
@@ -37,10 +47,12 @@
       "[ARAHAN OWNER]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_7": [
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_8": [
+      "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ]
