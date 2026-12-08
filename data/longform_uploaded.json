@@ -178,5 +178,19 @@
     "scheduled_date_wib": "2026-12-16",
     "scheduled_publish_iso": "2026-12-16T19:00:00+07:00",
     "uploaded_at_wib": "2026-12-07T18:04:03+07:00"
+  },
+  {
+    "file_id": "1ltEpKb6QU-zmRFp4DrLAB9xH6LvaC3tO",
+    "filename": "BM05__Material_Paling_Hitam_Di_Bumi_Vantablack.mp4",
+    "series": "Bedah Material",
+    "episode_code": "BM05",
+    "title": "Kenapa Material Ini Bisa Menelan Semua Cahaya Bumi",
+    "youtube_video_id": "TdOBcNYyrAU",
+    "youtube_url": "https://www.youtube.com/watch?v=TdOBcNYyrAU",
+    "scheduled_date_wib": "2026-12-23",
+    "scheduled_publish_iso": "2026-12-23T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-07T23:59:25+07:00",
+    "comment_posted": false,
+    "seo_enriched": true
   }
 ]

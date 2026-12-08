@@ -118,21 +118,25 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(m_bm03["scheduled_publish_iso"], "2026-12-09T19:00:00+07:00")
 
         m_bm05 = rq.match_probable_longform("Vantablack", "Bedah Material", episode_code="BM05")
-        self.assertIsNone(m_bm05)
+        self.assertIsNotNone(m_bm05)
+        self.assertEqual(m_bm05["youtube_url"], "https://www.youtube.com/watch?v=TdOBcNYyrAU")
+
+        m_bm99 = rq.match_probable_longform("Material Fiktif Baru", "Bedah Material", episode_code="BM99")
+        self.assertIsNone(m_bm99)
 
         items = [
-            {"file_id": "bm05", "filename": "BM05__Part1__Vantablack.mp4"},
+            {"file_id": "bm99", "filename": "BM99__Part1__Material_Fiktif.mp4"},
             {"file_id": "bm02", "filename": "BM02__Part1__Kaca_Rupert.mp4"},
             {"file_id": "sj01", "filename": "SJ01__Part1__Timbal.mp4"},
             {"file_id": "bm01", "filename": "BM01__Part1__Aerogel.mp4"},
         ]
-        # preferred_series=Sejarah Sains puts SJ01 (public) before BM01 (public), then BM02 (private), then BM05 (no LF)
+        # preferred_series=Sejarah Sains puts SJ01 (public) before BM01 (public), then BM02 (private), then BM99 (no LF)
         ranked = rq.rank_pending_related_shorts(items, preferred_series="Sejarah Sains")
-        self.assertEqual([c["file_id"] for c in ranked], ["sj01", "bm01", "bm02", "bm05"])
+        self.assertEqual([c["file_id"] for c in ranked], ["sj01", "bm01", "bm02", "bm99"])
 
         # preferred_series=Daily Science (none in queue) keeps public tier before private before un-uploaded
         ranked_ds = rq.rank_pending_related_shorts(items, preferred_series="Daily Science")
-        self.assertEqual([c["file_id"] for c in ranked_ds], ["bm01", "sj01", "bm02", "bm05"])
+        self.assertEqual([c["file_id"] for c in ranked_ds], ["bm01", "sj01", "bm02", "bm99"])
 
     def test_short_slot_scheduling_and_seo_builder(self) -> None:
         from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags

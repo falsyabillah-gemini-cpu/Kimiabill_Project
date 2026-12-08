@@ -696,7 +696,7 @@ def process_next_queued_related_short(
 
 
 def collect_taken_short_dates() -> set[str]:
-    """Return all YYYY-MM-DD dates (WIB) already claimed in related_shorts_uploaded.json."""
+    """Return all YYYY-MM-DD dates (WIB) already claimed in related_shorts_uploaded, pending_review, or published_history (noon)."""
     taken: set[str] = set()
     for row in load_uploaded_related_registry():
         if not isinstance(row, dict):
@@ -704,6 +704,43 @@ def collect_taken_short_dates() -> set[str]:
         sd = str(row.get("scheduled_date_wib") or "").strip()
         if len(sd) >= 10:
             taken.add(sd[:10])
+
+    pr_path = BASE_DIR / "data" / "pending_review.json"
+    if pr_path.exists():
+        try:
+            pr = json.loads(pr_path.read_text(encoding="utf-8"))
+            items = [pr.get("current")] + list(pr.get("history") or [])
+            for it in items:
+                if not isinstance(it, dict) or it.get("status") not in ("approved", "approved_by_ai"):
+                    continue
+                t_iso = str(it.get("target_publish_iso") or "").strip()
+                if len(t_iso) >= 10:
+                    try:
+                        dt = datetime.fromisoformat(t_iso)
+                        if dt.hour < 16:
+                            taken.add(dt.strftime("%Y-%m-%d"))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    hist_path = BASE_DIR / "data" / "published_history.json"
+    if hist_path.exists():
+        try:
+            hist = json.loads(hist_path.read_text(encoding="utf-8"))
+            for row in hist if isinstance(hist, list) else []:
+                if not isinstance(row, dict) or row.get("publish_mode", "public") != "public":
+                    continue
+                pub_at = str(row.get("published_at_wib") or "").strip()
+                if len(pub_at) >= 10:
+                    try:
+                        dt = datetime.fromisoformat(pub_at)
+                        if dt.hour < 16:
+                            taken.add(dt.strftime("%Y-%m-%d"))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
     return taken
 
 
@@ -899,4 +936,92 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
         send_telegram_message("\n".join(lines))
 
     return {"scheduled": scheduled, "remaining": remaining, "quota_hit": quota_hit}
+
+
+def cleanup_duplicate_youtube_shorts() -> dict[str, Any]:
+    """Delete accidental duplicate Shorts on Dec 8-12 while keeping the better-performing Dec 8 Short."""
+    from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if not raw_url:
+        return {"ok": False, "reason": "no_webhook"}
+
+    yt_url, yt_tok = _resolve_youtube_webhook(raw_url)
+    # Two collisions on Dec 8 (2026-12-08): OLqGfD5D2Zs (run 47870976985) vs 770idMu_yjQ (run 47980731199)
+    dec8_pair = ("OLqGfD5D2Zs", "770idMu_yjQ")
+    views_map: dict[str, int] = {}
+    try:
+        stats = _post_webhook(yt_url, {"action": "get_youtube_stats", "max_videos": 20}, timeout=45, token_override=yt_tok)
+        for v in stats.get("videos") or []:
+            vid = str(v.get("video_id") or "")
+            if vid:
+                views_map[vid] = int(v.get("views") or 0)
+    except Exception:
+        pass
+
+    v_a, v_b = views_map.get(dec8_pair[0], -1), views_map.get(dec8_pair[1], -1)
+    # Keep higher views; if tied/unknown, keep 770idMu_yjQ (its Studio edit link was sent to Telegram)
+    if v_a > v_b:
+        keep_dec8, drop_dec8 = dec8_pair[0], dec8_pair[1]
+    else:
+        keep_dec8, drop_dec8 = dec8_pair[1], dec8_pair[0]
+
+    to_delete = [
+        drop_dec8,
+        "IXsvlfsSPbA",  # Dec 9 dup (original: sfP8kGn3TIw)
+        "PPE5dvlmb-E",  # Dec 10 dup (original: WheOqvrNd_c)
+        "5D9bRcmUeS4",  # Dec 11 dup (original: xucUUWj3jrw)
+        "fzdlB6jm-iA",  # Dec 12 dup (original: A2e3AHu_ipk)
+    ]
+    deleted: list[str] = []
+    errors: list[str] = []
+    for vid in to_delete:
+        try:
+            _post_webhook(yt_url, {"action": "delete_youtube_video", "video_id": vid}, timeout=30, token_override=yt_tok)
+            deleted.append(vid)
+        except Exception as exc:
+            errors.append(f"{vid}: {exc}")
+
+    # Reconcile Dec 8 entry in related_shorts_uploaded.json to match keep_dec8
+    reg = load_uploaded_related_registry()
+    changed = False
+    for row in reg:
+        if isinstance(row, dict) and row.get("scheduled_date_wib") == "2026-12-08":
+            if row.get("youtube_video_id") != keep_dec8:
+                row["youtube_video_id"] = keep_dec8
+                row["youtube_url"] = f"https://youtube.com/shorts/{keep_dec8}"
+                row["studio_edit_url"] = f"https://studio.youtube.com/video/{keep_dec8}/edit"
+                changed = True
+            if not row.get("comment_posted") and row.get("pinned_comment"):
+                try:
+                    cres = _post_webhook(
+                        yt_url,
+                        {"action": "post_comment", "video_id": keep_dec8, "comment_text": str(row["pinned_comment"])[:800]},
+                        timeout=30,
+                        token_override=yt_tok,
+                    )
+                    if cres.get("ok"):
+                        row["comment_posted"] = True
+                        changed = True
+                except Exception:
+                    pass
+    if changed:
+        save_uploaded_related_registry(reg[-200:])
+
+    if telegram_enabled():
+        send_telegram_message(
+            "\n".join(
+                [
+                    "🧹 *[PEMBERSIHAN DUPLIKAT SHORTS SELESAI]*",
+                    f"• Short siang ini (`08 Des`) yang dipertahankan: https://youtube.com/shorts/{keep_dec8} (views={views_map.get(keep_dec8, '?')})",
+                    f"• Video duplikat dihapus dari YouTube (`08–12 Des`): `{', '.join(deleted) or 'tidak ada'}`",
+                    "• Mulai besok (`09–30 Des`), seluruh jadwal tinggal **tepat 1 Short/hari jam 12:00 WIB** + **Long-Form 19:00 WIB** tanpa bentrok.",
+                    *( [f"⚠️ Catatan: {'; '.join(errors)}"] if errors else [] ),
+                ]
+            )
+        )
+
+    return {"ok": True, "keep_dec8": keep_dec8, "views_map": views_map, "deleted": deleted, "errors": errors}
+
 
