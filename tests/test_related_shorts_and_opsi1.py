@@ -178,6 +178,79 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("https://www.youtube.com/watch?v=VQn7OiNbgjs", desc)
         self.assertIn("Video Terkait", desc)
 
+    def test_phase2_5_gate_qc_anti_cannibalization_and_phonetics(self) -> None:
+        from src.tools.qa_gate import evaluate_5_gate_qc
+        from src.tools.tts_engine import load_pronunciation_dict, to_tts_phonetic
+
+        load_pronunciation_dict.cache_clear()
+        phon = to_tts_phonetic("Material terringan ini mengalahkan styrofoam lewat efek Knudsen 0,015 W/m·K dan 1.000°C!")
+        self.assertIn("teringan", phon.lower())
+        self.assertIn("stirofom", phon.lower())
+        self.assertIn("knud-sen", phon.lower())
+        self.assertIn("watt per meter kelvin", phon.lower())
+        self.assertIn("derajat celsius", phon.lower())
+
+        # Anti-cannibalization: same episode scheduled Dec 8 -> next open slot skips Dec 9, lands >= Dec 10
+        now = datetime(2026, 12, 7, 23, 30, tzinfo=WIB)
+        slot_gap = rq.compute_next_open_short_slot(
+            {"2026-12-08"},
+            now_wib=now,
+            same_episode_dates={"2026-12-08"},
+            min_same_topic_gap_days=2,
+        )
+        self.assertEqual(slot_gap.strftime("%Y-%m-%d"), "2026-12-10")
+
+        # Valid 5-Gate PASS on Shorts 1 from audit_recovery_plan.md
+        s1_tts = (
+            "Jangan pernah menyiram air ke wajan minyak yang terbakar, karena apinya langsung meledak raksasa! "
+            "Penyebabnya bukan reaksi kimia aneh, melainkan massa jenis air lebih berat dari minyak goreng. "
+            "Saat air masuk, tetesannya langsung tenggelam ke dasar wajan yang suhunya seratus delapan puluh derajat Celsius. "
+            "Padahal titik didih air cuma seratus derajat Celsius. Akibatnya terjadi flesh bo-iling, air menguap mendadak "
+            "dan mengembang seribu tujuh ratus kali lipat! Bayangkan satu kelereng tiba-tiba mengembang memenuhi satu kamar tidur. "
+            "Ledakan uap itu melempar ribuan butiran minyak menjadi kabut halus yang menyambar oksigen dan menciptakan bola api raksasa! "
+            "Jadi selalu matikan api dengan tutup logam rapat. Cara aman padamkan wajan ada di Video Terkait."
+        )
+        qc_ok = evaluate_5_gate_qc(
+            content_type="shorts",
+            title="Siram Air ke Minyak? Meledak 1.700x!",
+            description="Seri Daily Science (DS01). Tonton versi lengkap: https://www.youtube.com/watch?v=v6z-nXiOVpM",
+            narration_text=s1_tts,
+            tts_script=s1_tts,
+            estimated_duration_sec=41.0,
+            visual_cues=["pan fire oil explosion", "water density oil layer", "steam boiling droplets"],
+            episode_code="DS01",
+            scheduled_date_wib="2026-12-10",
+            recent_schedule_records=[{"episode_code": "DS01", "scheduled_date_wib": "2026-12-07"}],
+        )
+        self.assertEqual(qc_ok["status"], "PASS", msg=qc_ok)
+
+        # Reject bad draft hitting all 5 gates
+        qc_bad = evaluate_5_gate_qc(
+            content_type="shorts",
+            title="Material Terringan Banget | Bedah Material #99",
+            description="Kode BM02 beda dengan judul",
+            narration_text="Heksagon adalah satu-satunya bangun beraturan tanpa celah hehe! Tunggu part 2 jawabannya!",
+            tts_script="Styrofoam styrofoam punya konduktivitas W/m·K.",
+            estimated_duration_sec=56.0,
+            visual_cues=["3d animation slide"],
+            episode_code="BM01",
+            scheduled_date_wib="2026-12-09",
+            recent_schedule_records=[{"episode_code": "BM01", "scheduled_date_wib": "2026-12-08"}],
+            anti_clutter_use_mascot=True,
+        )
+        self.assertEqual(qc_bad["status"], "REJECT")
+        for gk in qc_bad["gates"]:
+            self.assertEqual(qc_bad["gates"][gk]["status"], "REJECT", msg=f"Expected {gk} to REJECT: {qc_bad}")
+
+        # Long-Form requires spoken engagement question in last 10s
+        qc_lf_bad = evaluate_5_gate_qc(
+            content_type="longform",
+            title="99% Udara Kebal Api 1.000°C, Kok Tak Jadi Jaket?",
+            narration_text="Aerogel sangat ringan karena tersusun atas pori nano silika yang menjebak udara.",
+        )
+        self.assertEqual(qc_lf_bad["status"], "REJECT")
+        self.assertEqual(qc_lf_bad["gates"]["gate4_retention_duration"]["status"], "REJECT")
+
 
 if __name__ == "__main__":
     unittest.main()

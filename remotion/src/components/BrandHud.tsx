@@ -10,112 +10,30 @@ interface TopHudProps {
   requestedBy?: string | null;
 }
 
-export const TopHud: React.FC<TopHudProps> = ({
-  sectionTag,
-  discipline,
-  sceneIdx,
-  totalScenes,
-  requestedBy,
-}) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 160 } });
-
-  const isFirst = sceneIdx === 0;
-  const isLast = sceneIdx === totalScenes - 1;
-  const isKarat = sectionTag === "KARAT";
-  const isDapur = sectionTag === "DAPUR";
-
-  let pillText = `TAHAP ${sceneIdx} • PROSES SAINS`;
-  let pillBg = "#3884FF";
-  if (isFirst) {
-    if (isKarat) {
-      pillText = "KARAT • KABAR RISET TERKINI";
-      pillBg = "#FF842A";
-    } else if (isDapur) {
-      pillText = "KIMIA DAPUR • SAINS RUMAH!";
-      pillBg = "#24C47C";
-    } else if (requestedBy) {
-      pillText = `REQUEST PENONTON!`;
-      pillBg = "#06B6D4";
-    } else {
-      pillText = "KOK BISA?!";
-      pillBg = "#EE425C";
-    }
-  } else if (isLast) {
-    pillText = "TERJAWAB!";
-    pillBg = "#24C47C";
-  }
-
+export const TopHud: React.FC<TopHudProps> = () => {
   return (
     <div
       style={{
         position: "absolute",
-        top: 74,
-        left: 52,
-        right: 52,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 14,
+        top: 68,
+        left: 48,
         pointerEvents: "none",
       }}
     >
-      {/* Top row: @kimiabill + discipline badge */}
+      {/* Minimal subtle channel handle only — anti-clutter layout (no stacked discipline/stage pills) */}
       <div
         style={{
-          width: "100%",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <div
-          style={{
-            background: "rgba(12, 20, 36, 0.85)",
-            border: "2.5px solid #FFFFFF",
-            color: "#FFFFFF",
-            fontSize: 23,
-            fontWeight: 900,
-            padding: "8px 20px",
-            borderRadius: 999,
-            boxShadow: "0 8px 18px rgba(0,0,0,0.45)",
-          }}
-        >
-          🧪 @kimiabill
-        </div>
-        <div
-          style={{
-            background: "rgba(12, 20, 36, 0.78)",
-            border: "2px solid #38D9FF",
-            color: "#38D9FF",
-            fontSize: 19,
-            fontWeight: 800,
-            padding: "6px 16px",
-            borderRadius: 999,
-            textTransform: "uppercase",
-          }}
-        >
-          {discipline}
-        </div>
-      </div>
-
-      {/* Stage / Hook Pill */}
-      <div
-        style={{
-          transform: `scale(${interpolate(pop, [0, 1], [0.85, 1])})`,
-          background: pillBg,
-          border: "3px solid #0B1221",
-          color: "#FFFFFF",
-          fontSize: 28,
-          fontWeight: 900,
-          padding: "10px 30px",
+          background: "rgba(12, 20, 36, 0.58)",
+          border: "1.5px solid rgba(255, 255, 255, 0.45)",
+          color: "rgba(255, 255, 255, 0.92)",
+          fontSize: 19,
+          fontWeight: 800,
+          padding: "5px 14px",
           borderRadius: 999,
-          boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
-          letterSpacing: 0.4,
+          letterSpacing: 0.3,
         }}
       >
-        {pillText}
+        @kimiabill
       </div>
     </div>
   );
@@ -126,60 +44,37 @@ export const HookTitleBanner: React.FC<{
   sectionTag: string;
   discipline: string;
   requestedBy?: string | null;
-}> = ({ title, sectionTag, discipline, requestedBy }) => {
+}> = ({ title }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Kinetic hook title sits cleanly in lower-middle zone ONLY on scene 1 (leaving upper B-roll clear), fading smoothly by 4.2s
+  // Clean 0-3s hook card only (no stacked eyebrow badge), fading smoothly by 3.2s
   const enter = spring({ frame, fps, config: { damping: 14, stiffness: 150 } });
-  const fadeOut = t > 3.6 ? interpolate(t, [3.6, 4.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
+  const fadeOut = t > 2.7 ? interpolate(t, [2.7, 3.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
   if (fadeOut <= 0.02 || !title) return null;
-
-  const eyebrow =
-    sectionTag === "KARAT"
-      ? "EDISI WEEKEND • KARAT"
-      : sectionTag === "DAPUR"
-        ? "EDISI SIANG • KIMIA DAPUR"
-        : requestedBy
-          ? `REQUEST • ${requestedBy.slice(0, 22)}`
-          : `SAINS • ${discipline.toUpperCase()}`;
 
   return (
     <div
       style={{
         position: "absolute",
-        left: 76,
-        right: 76,
-        top: 990,
+        left: 84,
+        right: 84,
+        top: 1020,
         opacity: enter * fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [24, 0])}px)`,
-        background: "rgba(255, 255, 255, 0.96)",
-        border: "5px solid #0B1221",
-        borderRadius: 28,
-        padding: "18px 26px",
-        boxShadow: "8px 10px 0 rgba(11, 18, 33, 0.72)",
+        transform: `translateY(${interpolate(enter, [0, 1], [20, 0])}px)`,
+        background: "rgba(11, 18, 33, 0.84)",
+        border: "3px solid rgba(255, 255, 255, 0.85)",
+        borderRadius: 22,
+        padding: "16px 24px",
+        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.55)",
         textAlign: "center",
         pointerEvents: "none",
       }}
     >
       <div
         style={{
-          display: "inline-block",
-          background: sectionTag === "DAPUR" ? "#24C47C" : "#3884FF",
           color: "#FFFFFF",
-          fontSize: 19,
-          fontWeight: 900,
-          padding: "5px 16px",
-          borderRadius: 999,
-          marginBottom: 10,
-        }}
-      >
-        {eyebrow}
-      </div>
-      <div
-        style={{
-          color: "#0B1221",
-          fontSize: 38,
+          fontSize: 36,
           fontWeight: 900,
           lineHeight: 1.2,
         }}

@@ -79,6 +79,12 @@ def to_tts_phonetic(text: str) -> str:
     s = sanitize_indonesian_script(text)
     if not s:
         return ""
+    # Normalize scientific unit symbols before word-boundary phonetic lookup
+    s = re.sub(r"(\d)\s*°\s*C\b", r"\1 derajat Celsius", s, flags=re.IGNORECASE)
+    s = re.sub(r"(\d)\s*°\s*F\b", r"\1 derajat Fahrenheit", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bW\s*/\s*m\s*[·.]?\s*K\b", "watt per meter kelvin", s, flags=re.IGNORECASE)
+    s = re.sub(r"(\d)\s*[x×]\b", r"\1 kali", s, flags=re.IGNORECASE)
+
     pdict = load_pronunciation_dict()
     pmap: dict[str, str] = pdict.get("phonetic_map") or {}
     # Sort longest tokens first to match multi-char scientific terms accurately
@@ -86,7 +92,10 @@ def to_tts_phonetic(text: str) -> str:
         phonetic = str(pmap[term]).strip()
         if not term or not phonetic:
             continue
-        pattern = re.compile(rf"\b{re.escape(term)}\b", flags=re.IGNORECASE)
+        if re.match(r"^[a-z0-9]", term, flags=re.IGNORECASE) and re.search(r"[a-z0-9]$", term, flags=re.IGNORECASE):
+            pattern = re.compile(rf"\b{re.escape(term)}\b", flags=re.IGNORECASE)
+        else:
+            pattern = re.compile(re.escape(term), flags=re.IGNORECASE)
         s = pattern.sub(phonetic, s)
     return re.sub(r"\s{2,}", " ", s).strip()
 
@@ -456,7 +465,10 @@ def generate_episode_voiceover(
     voice_parts_dir.mkdir(parents=True, exist_ok=True)
 
     baku_texts = [sanitize_indonesian_script(sc.narration) for sc in scenes]
-    tts_texts = [to_tts_phonetic(baku) for baku in baku_texts]
+    tts_texts = [
+        to_tts_phonetic(getattr(sc, "tts_script", None) or baku)
+        for sc, baku in zip(scenes, baku_texts)
+    ]
     raw_mp3s = [voice_parts_dir / f"{sc.scene_id}.mp3" for sc in scenes]
     full_voice = out_dir / "voiceover_full.wav"
 

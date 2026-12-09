@@ -347,10 +347,10 @@ def _package_related_short_copy(
             model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
             system_prompt=(
                 "You are Agent 7 (High-CTR & High-RPM Shorts Packaging) for @kimiabill (YouTube Shorts). "
-                "This Short is a teaser promoting a full Long-Form video on @kimiabill.\n"
+                "This Short presents 1 complete science mechanism/fact that softly connects to a full Long-Form video on @kimiabill.\n"
                 "RULES:\n"
-                "- `title`: 3 to 6 punchy Indonesian words (<= 55 chars), ZERO episode numbers like '#1' or '#4', ZERO spoilers.\n"
-                "- `caption`: 2 short punchy Indonesian sentences teasing the science & real-world tech impact + inviting viewers to tap 'Video Terkait' / Subscribe.\n"
+                "- `title`: **<= 45 chars** (3 to 6 concrete visual contrast / natural Indonesian search words, e.g. '99% Udara Kebal Api 1.000°C!'), ZERO series suffix (`| Bedah Material #X` / `| Daily Science #X`), ZERO episode numbers (`#1`), ZERO typo, ZERO spoilers.\n"
+                "- `caption`: 2 short punchy Indonesian sentences + clear soft bridge to tap 'Video Terkait' / Subscribe.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech hashtags.\n"
                 "- `pinned_comment`: ONE playful binary vote or sharp question ('Tim A atau Tim B?') related to the topic + 'Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!' (NEVER use 'follow')."
             ),
@@ -366,17 +366,17 @@ def _package_related_short_copy(
         )
     except Exception as exc:
         print(f"[related_queue] Fallback packaging tanpa LLM ({exc})")
-        yt_title = topic_hint[:55]
+        yt_title = sanitize_indonesian_script(topic_hint)[:45]
         pkg = Agent7Output(
             thumbnail_headline_top=series[:15],
             thumbnail_headline_main=topic_hint[:14],
-            thumbnail_badge="TEASER SAINS",
+            thumbnail_badge="SAINS KILAT",
             platform_copies=[
                 PlatformCopy(
                     platform="youtube_shorts",
                     title=yt_title,
                     caption=(
-                        f"{topic_hint} — simak potongan sains serunya dan tonton pembahasan lengkapnya di Video Terkait di atas!"
+                        f"{topic_hint} — simak 1 fakta sains tuntasnya dan tonton versi lengkapnya di Video Terkait di atas!"
                     ),
                     hashtags=["#Kimiabill", "#Sains", "#FaktaSains", "#Edukasi", "#Shorts"],
                     pinned_comment=(
@@ -388,7 +388,16 @@ def _package_related_short_copy(
         )
 
     for cp in pkg.platform_copies:
-        cp.title = sanitize_indonesian_script(cp.title)[:58]
+        t_clean = sanitize_indonesian_script(cp.title)
+        t_clean = re.sub(
+            r"\s*\|\s*(bedah\s+material|daily\s+science|sejarah\s+sains)\s*#?\d*.*$",
+            "",
+            t_clean,
+            flags=re.IGNORECASE,
+        ).strip()
+        if len(t_clean) > 45:
+            t_clean = t_clean[:45].rsplit(" ", 1)[0].rstrip(" ,;:-") or t_clean[:45]
+        cp.title = t_clean
         core_cap = sanitize_indonesian_script(cp.caption)
         seo_tags = build_seo_tags(
             topic_hint=topic_hint,
@@ -754,11 +763,26 @@ def compute_next_open_short_slot(
     *,
     min_publish_dt: Optional[datetime] = None,
     now_wib: Optional[datetime] = None,
+    same_episode_dates: Optional[set[str]] = None,
+    min_same_topic_gap_days: int = 2,
+    series_by_date: Optional[dict[str, str]] = None,
+    series: str = "",
+    prefer_alternate_series: bool = True,
 ) -> datetime:
-    """Find next available Tue-Sun 12:00 WIB slot (>=20 min ahead, not on Monday, and after min_publish_dt)."""
-    from datetime import timedelta
+    """Find next Tue-Sun 12:00 WIB slot respecting >=2 day gap for same topic/long-form & alternating series."""
+    from datetime import date as _date, timedelta
 
     now = now_wib or datetime.now(WIB)
+    ep_dates: list[_date] = []
+    for ds in same_episode_dates or set():
+        try:
+            ep_dates.append(_date.fromisoformat(ds[:10]))
+        except Exception:
+            pass
+
+    first_valid_non_alt: Optional[datetime] = None
+    first_valid_day_offset: Optional[int] = None
+
     for offset in range(0, 180):
         cand_date = (now + timedelta(days=offset)).date()
         if cand_date.weekday() == 0:
@@ -772,15 +796,35 @@ def compute_next_open_short_slot(
             continue
         if min_publish_dt is not None and slot_dt <= min_publish_dt:
             continue
+        if any(abs((cand_date - ed).days) < min_same_topic_gap_days for ed in ep_dates):
+            continue
+
+        if first_valid_non_alt is None:
+            first_valid_non_alt = slot_dt
+            first_valid_day_offset = offset
+
+        if prefer_alternate_series and series and series_by_date:
+            prev_day = (cand_date - timedelta(days=1)).strftime("%Y-%m-%d")
+            next_day = (cand_date + timedelta(days=1)).strftime("%Y-%m-%d")
+            adj_same = (
+                series_by_date.get(prev_day, "").lower() == series.lower()
+                or series_by_date.get(next_day, "").lower() == series.lower()
+            )
+            if adj_same and (first_valid_day_offset is not None and (offset - first_valid_day_offset) <= 14):
+                continue
+
         return slot_dt
+
+    if first_valid_non_alt is not None:
+        return first_valid_non_alt
     fallback = now + timedelta(days=7)
     return datetime(fallback.year, fallback.month, fallback.day, 12, 0, 0, tzinfo=WIB)
 
 
 def _rank_for_youtube_schedule(pending: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Order Public Long-Form Shorts first, then scheduled future Long-Forms chronologically, then remaining existing ones."""
+    """Order Part1 before Part2 and alternate series to prevent same-topic consecutive-day cannibalization."""
 
-    def _key(c: dict[str, Any]) -> tuple[int, str, str]:
+    def _key(c: dict[str, Any]) -> tuple[int, int, str, str]:
         fname = str(c.get("filename") or "")
         meta = parse_related_short_filename(fname)
         lf = match_probable_longform(
@@ -788,13 +832,15 @@ def _rank_for_youtube_schedule(pending: list[dict[str, Any]]) -> list[dict[str, 
             meta["series"],
             episode_code=meta.get("episode_code", ""),
         )
+        m_part = re.search(r"part\s*0*(\d+)", fname, flags=re.IGNORECASE)
+        part_num = int(m_part.group(1)) if m_part else 1
         if lf and lf.get("is_public"):
-            return (0, "0000-00-00", fname.lower())
+            return (0, part_num, "0000-00-00", fname.lower())
         if lf and lf.get("scheduled_publish_iso"):
-            return (1, str(lf.get("scheduled_publish_iso")), fname.lower())
+            return (1, part_num, str(lf.get("scheduled_publish_iso")), fname.lower())
         if lf and lf.get("youtube_url"):
-            return (2, "9999-00-00", fname.lower())
-        return (3, "9999-99-99", fname.lower())
+            return (2, part_num, "9999-00-00", fname.lower())
+        return (3, part_num, "9999-99-99", fname.lower())
 
     return sorted(pending, key=_key)
 
@@ -803,6 +849,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
     """Batch-upload & schedule pending Drive Related Shorts directly onto YouTube (Tue-Sun 12:00 WIB) with full SEO/CTA."""
     from src.pipeline import episode_paths, load_configs
     from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+    from src.tools.qa_gate import evaluate_5_gate_qc
     from src.tools.telegram_notify import send_telegram_message, telegram_enabled
     from src.tools.youtube_seo import ensure_series_playlist_and_add
 
@@ -819,6 +866,21 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
     brand, agents_cfg = load_configs()
     taken_dates = collect_taken_short_dates()
     reg = load_uploaded_related_registry()
+
+    same_ep_dates: dict[str, set[str]] = {}
+    series_by_date: dict[str, str] = {}
+    for row in reg:
+        if not isinstance(row, dict):
+            continue
+        rd = str(row.get("scheduled_date_wib") or "").strip()[:10]
+        rc = str(row.get("episode_code") or "").strip().upper()
+        rs = str(row.get("series") or "").strip()
+        if rd:
+            if rc:
+                same_ep_dates.setdefault(rc, set()).add(rd)
+            if rs:
+                series_by_date[rd] = rs
+
     now_wib = datetime.now(WIB)
     scheduled: list[dict[str, Any]] = []
     quota_hit = False
@@ -828,10 +890,11 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
         fid = str(item["file_id"])
         fname = str(item["filename"])
         meta = parse_related_short_filename(fname)
+        ep_code = str(meta.get("episode_code") or "").strip().upper()
         lf_match = match_probable_longform(
             meta["topic_hint"],
             meta["series"],
-            episode_code=meta.get("episode_code", ""),
+            episode_code=ep_code,
         )
         min_pub_dt: Optional[datetime] = None
         if lf_match and lf_match.get("scheduled_publish_iso") and not lf_match.get("is_public"):
@@ -842,7 +905,16 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
             except Exception:
                 min_pub_dt = None
 
-        slot_dt = compute_next_open_short_slot(taken_dates, min_publish_dt=min_pub_dt, now_wib=now_wib)
+        slot_dt = compute_next_open_short_slot(
+            taken_dates,
+            min_publish_dt=min_pub_dt,
+            now_wib=now_wib,
+            same_episode_dates=same_ep_dates.get(ep_code, set()) if ep_code else None,
+            min_same_topic_gap_days=2,
+            series_by_date=series_by_date,
+            series=meta["series"],
+            prefer_alternate_series=True,
+        )
         slot_date = slot_dt.strftime("%Y-%m-%d")
         slot_iso = slot_dt.isoformat(timespec="seconds")
         ep_id = f"ep_{now_wib.strftime('%Y%m%d_%H%M')}_rel{idx}"
@@ -851,7 +923,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
         a7 = _package_related_short_copy(
             topic_hint=meta["topic_hint"],
             series=meta["series"],
-            episode_code=meta.get("episode_code", ""),
+            episode_code=ep_code,
             longform_match=lf_match,
             brand=brand,
             agents_cfg=agents_cfg,
@@ -859,6 +931,17 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
         )
         yt_copy = next((c for c in a7.platform_copies if c.platform == "youtube_shorts"), a7.platform_copies[0])
         tags = [t.lstrip("#") for t in yt_copy.hashtags[:15]]
+        qc5 = evaluate_5_gate_qc(
+            content_type="shorts",
+            title=yt_copy.title,
+            description=yt_copy.caption,
+            narration_text=meta["topic_hint"],
+            episode_code=ep_code,
+            scheduled_date_wib=slot_date,
+            recent_schedule_records=reg,
+        )
+        if not qc5["passed"]:
+            print(f"[related_queue] Peringatan QC Gate untuk '{fname}': {qc5['revisions']}")
 
         try:
             yt_res = _post_webhook(
@@ -882,6 +965,10 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
             pl_res = ensure_series_playlist_and_add(yt_vid, meta["series"]) if yt_vid else {"ok": False}
 
             taken_dates.add(slot_date)
+            if ep_code:
+                same_ep_dates.setdefault(ep_code, set()).add(slot_date)
+            if meta.get("series"):
+                series_by_date[slot_date] = meta["series"]
             rec = {
                 "file_id": fid,
                 "filename": fname,

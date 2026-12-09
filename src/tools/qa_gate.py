@@ -116,7 +116,7 @@ def run_gate0_checks(
     expected_width: int,
     expected_height: int,
     min_duration_sec: float = 25.0,
-    max_duration_sec: float = 58.0,
+    max_duration_sec: float = 50.0,
     max_silent_gap_sec: float = 0.60,
 ) -> Gate0CheckResult:
     p = Path(video_path)
@@ -237,3 +237,179 @@ def run_gate0_checks(
         black_frame_ratio=black_ratio,
         issues=issues,
     )
+
+
+SERIES_SUFFIX_RE = re.compile(
+    r"\|\s*(bedah\s+material|daily\s+science|sejarah\s+sains)\s*#?\d*",
+    flags=re.IGNORECASE,
+)
+TYPO_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bterringan\b", flags=re.IGNORECASE), "Typo 'terringan' -> harusnya 'teringan'."),
+    (re.compile(r"\bterbesar+\b|\bterkuat+\b", flags=re.IGNORECASE), "Typo huruf ganda pada awalan superlatif."),
+    (re.compile(r"\bhehe+\b|\bwkwk+\b", flags=re.IGNORECASE), "Ada tawa teks ('hehe'/'wkwk') yang dilarang."),
+    (re.compile(r"\banggapan?\s+enggak\b|\benggagement\b", flags=re.IGNORECASE), "Typo diksi ('enggagement')."),
+)
+OVERCLAIM_HEXAGON_RE = re.compile(
+    r"(heksagon|segi\s*enam).{0,60}(satu-satunya|cuma\s+satu).{0,40}(tanpa\s+celah|celah)",
+    flags=re.IGNORECASE,
+)
+RAW_TTS_UNIT_RE = re.compile(
+    r"\b(styrofoam|knudsen|decaf|w/m[·.]?k)\b|\d+\s*°\s*[cf]\b",
+    flags=re.IGNORECASE,
+)
+CLIFFHANGER_RE = re.compile(
+    r"(tunggu\s+part\s*2|lanjut\s+di\s+part\s*2|penasaran\s+jawabannya\??\s*tonton|belum\s+selesai|simak\s+jawabannya\s+di\s+video\s+panjang)",
+    flags=re.IGNORECASE,
+)
+LONG_CTA_RE = re.compile(
+    r"(jangan\s+lupa\s+(like|komen|subscribe).{10,}|tulis\s+di\s+komentar\s+lalu\s+klik\s+subscribe)",
+    flags=re.IGNORECASE,
+)
+
+
+def evaluate_5_gate_qc(
+    *,
+    content_type: str = "shorts",  # "shorts" | "longform"
+    title: str = "",
+    description: str = "",
+    narration_text: str = "",
+    tts_script: str = "",
+    estimated_duration_sec: float | None = None,
+    visual_cues: list[str] | None = None,
+    episode_code: str = "",
+    scheduled_date_wib: str = "",
+    recent_schedule_records: list[dict[str, object]] | None = None,
+    state: EpisodeState | None = None,
+    anti_clutter_use_mascot: bool = False,
+) -> dict[str, object]:
+    """Run all 5 mandatory Kimiabill QC gates and return PASS/REJECT + actionable auto-revisions."""
+    is_short = (content_type or "shorts").strip().lower() != "longform"
+    revisions: list[str] = []
+
+    if state is not None and state.agent3 is not None:
+        title = title or state.agent3.title
+        description = description or state.agent3.caption_social
+        scenes = state.agent3.scenes
+        narration_text = narration_text or " ".join((s.narration or "").strip() for s in scenes)
+        tts_script = tts_script or " ".join((getattr(s, "tts_script", None) or s.narration or "").strip() for s in scenes)
+        if visual_cues is None:
+            visual_cues = [str(getattr(s, "visual_cue", None) or s.visual_query or "") for s in scenes]
+    else:
+        scenes = []
+
+    nar_clean = " ".join((narration_text or "").split())
+    tts_clean = " ".join((tts_script or nar_clean).split())
+    words = nar_clean.split()
+    word_cnt = len(words)
+    est_dur = estimated_duration_sec if estimated_duration_sec is not None else round(word_cnt / 2.45, 1)
+
+    # GATE 1 — Akurasi Sains
+    g1_issues: list[str] = []
+    if OVERCLAIM_HEXAGON_RE.search(nar_clean):
+        g1_issues.append("GATE 1: Klaim keliru menyebut heksagon 'satu-satunya' bangun beraturan tanpa celah (segitiga & persegi juga bisa).")
+    bad_ph = contains_forbidden_placeholder(f"{title} {nar_clean}")
+    if bad_ph:
+        g1_issues.append(f"GATE 1: Ditemukan placeholder terlarang '{bad_ph}'.")
+    if state is not None:
+        ok_pre, pre_issues = run_pre_render_gate0_checks(state)
+        for iss in pre_issues:
+            if "mechanism" in iss or "placeholder" in iss:
+                g1_issues.append(f"GATE 1: {iss}")
+
+    # GATE 2 — Sinkronisasi Visual & Layout
+    g2_issues: list[str] = []
+    if is_short and anti_clutter_use_mascot:
+        g2_issues.append("GATE 2: Layout Shorts terlalu padat — matikan maskot ganda (anti-clutter max 1 visual utama).")
+    for vc in visual_cues or []:
+        if re.search(r"\b(animation|cartoon|slide|lecture|3d\s+render)\b", vc, flags=re.IGNORECASE):
+            g2_issues.append(f"GATE 2: Visual cue tidak valid/generik ('{vc}'); wajib footage konkret sinkron 3-4 detik.")
+    if scenes and sum(1 for s in scenes if getattr(s, "allow_remotion_visual", False)) > 1:
+        g2_issues.append("GATE 2: Terlalu banyak scene simulasi penuh (>1); gunakan real footage 9:16 agar bebas visual clutter.")
+
+    # GATE 3 — Kelancaran TTS
+    g3_issues: list[str] = []
+    m_raw = RAW_TTS_UNIT_RE.search(tts_clean)
+    if m_raw:
+        g3_issues.append(
+            f"GATE 3: Istilah asing/satuan mentah '{m_raw.group(0)}' belum diadaptasi ke TTS_SCRIPT fonetik."
+        )
+    if re.search(r"\b(\w+)\s+\1\b", tts_clean, flags=re.IGNORECASE):
+        g3_issues.append("GATE 3: Ada kata berulang yang berisiko membuat TTS gagap.")
+    if re.search(r"\b(hehe+|wkwk+)\b", f"{nar_clean} {tts_clean}", flags=re.IGNORECASE):
+        g3_issues.append("GATE 3: Hapus tawa teks ('hehe'/'wkwk') dari naskah.")
+
+    # GATE 4 — Retensi & Durasi
+    g4_issues: list[str] = []
+    if is_short:
+        if est_dur > 50.0:
+            g4_issues.append(f"GATE 4: Durasi Shorts {est_dur:.1f}d melebihi batas keras 50d (ringkas ke 90-115 kata / 35-48d).")
+        if word_cnt > 125:
+            g4_issues.append(f"GATE 4: Naskah Shorts terlalu panjang ({word_cnt} kata > 125 kata maksimal; target 90-115 kata).")
+        if CLIFFHANGER_RE.search(nar_clean):
+            g4_issues.append("GATE 4: Ditemukan penutup cliffhanger/menggantung — Shorts wajib tuntaskan 1 fakta.")
+        tail_chunk = " ".join(words[-18:])
+        if LONG_CTA_RE.search(tail_chunk):
+            g4_issues.append("GATE 4: CTA penutup terlalu panjang — ganti ke payoff tuntas atau soft bridge <= 8 kata (<= 2d).")
+    else:
+        # Long-form must include spoken engagement question in final 10s (~final 32 words)
+        tail_lf = " ".join(words[-35:])
+        if "?" not in tail_lf and not re.search(r"\b(menurutmu|komentar|tim\s+mana|vote|pilih|topik\s+apa)\b", tail_lf, flags=re.IGNORECASE):
+            g4_issues.append("GATE 4: Long-form wajib mengucapkan pertanyaan pemantik komentar di 10 detik terakhir naskah lisan.")
+
+    # GATE 5 — Packaging, Typo & Jadwal
+    g5_issues: list[str] = []
+    max_t = 45 if is_short else 60
+    t_len = len((title or "").strip())
+    if t_len > max_t:
+        g5_issues.append(f"GATE 5: Judul '{title}' terlalu panjang ({t_len} > {max_t} karakter).")
+    if SERIES_SUFFIX_RE.search(title or ""):
+        g5_issues.append("GATE 5: Judul masih memakai suffix seri ('| Bedah Material #X' / '| Daily Science #X'). Hapus dari judul!")
+    for pat, msg in TYPO_PATTERNS:
+        if pat.search(f"{title} {nar_clean}"):
+            g5_issues.append(f"GATE 5: {msg}")
+    if FOLLOW_CTA_RE.search(f"{title} {description} {nar_clean}"):
+        g5_issues.append("GATE 5: Kata terlarang 'follow' ditemukan (gunakan 'Subscribe').")
+    if episode_code and description:
+        m_ep = re.search(r"\b((?:BM|DS|SJ)\d{2})\b", description, flags=re.IGNORECASE)
+        if m_ep and m_ep.group(1).upper() != episode_code.upper():
+            g5_issues.append(
+                f"GATE 5: Inkonsistensi kode episode antara video ({episode_code.upper()}) dan deskripsi ({m_ep.group(1).upper()})."
+            )
+    if is_short and scheduled_date_wib and recent_schedule_records:
+        from datetime import datetime as _dt
+
+        try:
+            target_d = _dt.fromisoformat(scheduled_date_wib[:10]).date()
+            for r in recent_schedule_records:
+                if not isinstance(r, dict):
+                    continue
+                rd_s = str(r.get("scheduled_date_wib") or "")[:10]
+                if not rd_s:
+                    continue
+                rd = _dt.fromisoformat(rd_s).date()
+                gap_days = abs((target_d - rd).days)
+                r_code = str(r.get("episode_code") or "").upper()
+                if episode_code and r_code == episode_code.upper() and gap_days < 2:
+                    g5_issues.append(
+                        f"GATE 5: Kanibalisasi jadwal — episode {episode_code} sudah terjadwal pada {rd_s} (jeda {gap_days} hari < minimal 2 hari)."
+                    )
+        except Exception:
+            pass
+
+    gates = {
+        "gate1_science_accuracy": {"status": "REJECT" if g1_issues else "PASS", "issues": g1_issues},
+        "gate2_visual_layout_sync": {"status": "REJECT" if g2_issues else "PASS", "issues": g2_issues},
+        "gate3_tts_fluency": {"status": "REJECT" if g3_issues else "PASS", "issues": g3_issues},
+        "gate4_retention_duration": {"status": "REJECT" if g4_issues else "PASS", "issues": g4_issues},
+        "gate5_packaging_typo_schedule": {"status": "REJECT" if g5_issues else "PASS", "issues": g5_issues},
+    }
+    all_issues = [*g1_issues, *g2_issues, *g3_issues, *g4_issues, *g5_issues]
+    for iss in all_issues:
+        revisions.append(iss)
+    return {
+        "status": "REJECT" if all_issues else "PASS",
+        "passed": len(all_issues) == 0,
+        "gates": gates,
+        "revisions": revisions,
+    }
+

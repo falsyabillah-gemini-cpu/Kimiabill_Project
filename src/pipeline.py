@@ -287,17 +287,33 @@ def _is_weekend_karat_mode() -> bool:
 
 
 def _sanitize_agent3_output(agent3: Agent3Output) -> Agent3Output:
-    """Apply clean Indonesian proofreading, enforce YouTube CTA rules, and forbid back-to-back identical diagram templates."""
+    """Apply clean Indonesian proofreading, strip series suffixes, populate Dual-Script fields, and vary consecutive diagram templates."""
+    import re as _san_re
     from src.state import MechanismVisual
-    from src.tools.tts_engine import sanitize_indonesian_script
+    from src.tools.tts_engine import sanitize_indonesian_script, to_tts_phonetic
 
-    agent3.title = sanitize_indonesian_script(agent3.title)
+    clean_title = sanitize_indonesian_script(agent3.title)
+    clean_title = _san_re.sub(
+        r"\s*\|\s*(bedah\s+material|daily\s+science|sejarah\s+sains)\s*#?\d*.*$",
+        "",
+        clean_title,
+        flags=_san_re.IGNORECASE,
+    ).strip()
+    if len(clean_title) > 45:
+        clean_title = clean_title[:45].rsplit(" ", 1)[0].rstrip(" ,;:-") or clean_title[:45]
+    agent3.title = clean_title
     agent3.caption_social = sanitize_indonesian_script(agent3.caption_social)
     prev_kind: Optional[str] = None
     two_actor_neutral_cycle = ("process_flow", "concept_comparison", "highlight_stat", "minimal_formula_badge")
     single_actor_cycle = ("highlight_stat", "minimal_formula_badge")
     for sc in agent3.scenes:
         sc.narration = sanitize_indonesian_script(sc.narration)
+        if not getattr(sc, "tts_script", None):
+            sc.tts_script = to_tts_phonetic(sc.narration)
+        else:
+            sc.tts_script = to_tts_phonetic(str(sc.tts_script))
+        if not getattr(sc, "visual_cue", None) and sc.visual_query:
+            sc.visual_cue = sc.visual_query
         if sc.overlay_badge:
             sc.overlay_badge = sanitize_indonesian_script(sc.overlay_badge)
         if sc.mechanism is not None:
@@ -556,14 +572,12 @@ def run_agent_1_to_3(
     )
     custom_dur = owner_ro.get("target_duration_sec")
     if isinstance(custom_dur, list) and len(custom_dur) == 2:
-        lo_d = max(30, int(custom_dur[0]))
+        lo_d = max(35, int(custom_dur[0]))
         hi_d = min(48, int(custom_dur[1]))
     else:
-        lo_d, hi_d = 35, 47
-    est_words_lo, est_words_hi = int(lo_d * 3.0), int(hi_d * 3.1)
+        lo_d, hi_d = 35, 48
     duration_rule = (
-        f"STRICTLY {lo_d}-{hi_d}s total spoken ({est_words_lo}-{est_words_hi} Indonesian words across 5 scenes — "
-        "EVERY single scene MUST contain 2 full Indonesian sentences of ~21-29 words each so total is NEVER below 95 words and NEVER exceeds 48s!)"
+        f"STRICTLY {lo_d}-{hi_d}s total spoken (90-115 Indonesian words total — NEVER > 50s or > 120 words, NEVER below 85 words!)"
     )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
@@ -573,33 +587,30 @@ def run_agent_1_to_3(
         else ""
     )
     from src.tools.mechanism_bank import format_mechanism_catalog_for_agent3
-    from src.tools.qa_gate import run_pre_render_gate0_checks
+    from src.tools.qa_gate import evaluate_5_gate_qc, run_pre_render_gate0_checks
 
     mech_catalog = format_mechanism_catalog_for_agent3()
     animator_dirs = weekly_dir.get("agent_4_animator_directives", []) + get_agent_specific_owner_directives("agent_4")
 
     a3_system_prompt = (
         "You are Agent 3 (High-Retention Indonesian Science Shorts Scriptwriter & Storyboarder) for @kimiabill (YouTube Shorts).\n"
-        f"STRICT DURATION & STRUCTURE ({duration_rule}):\n"
-        "- **0–3 detik (scene_1 Hook):** 2 kalimat padat (20–26 kata): langsung konflik/ancaman/fakta kontraintuitif yang mengejutkan tanpa salam & zero spoiler judul.\n"
-        "- **3–40 detik (scenes 2–4 Isi):** Masing-masing scene 2 kalimat lengkap (22–28 kata per scene) menjelaskan mekanisme ilmiah konkret secara mendalam, bebas typo (Bahasa Indonesia baku natural, ejaan ilmiah Indonesia seperti 'kapsaisin', 'glimfatik', 'paklitaksel').\n"
-        "- **Penutup (scene terakhir — ZERO DEAD-AIR / SEAMLESS LOOP + INTERACTIVE CTA):** Akhiri di klimaks yang memicu opini/debat 1-kata penonton di komentar (misal: 'Kamu tim X atau Y?' / 'Pernah ngalamin? Tulis di bawah!') + ajakan **'Subscribe'** singkat <=1,5 detik atau *seamless loop* ke pembuka. "
-        "(DILARANG KERAS memakai kata **'follow'** di naskah atau caption YouTube! JANGAN taruh kartu referensi statis atau 'Thank you for watching'!)\n"
-        "- **Referensi:** Isi field `references` untuk deskripsi YouTube (jurnal/institusi, tahun, URL/DOI yang valid; jangan mengarang URL palsu!).\n"
-        "VISUAL QUERY RULES (100% REAL CAMERA FOOTAGE FOR PIXABAY/COVERR/UNSPLASH):\n"
-        "- Each scene MUST have a simple concrete 2-3 word English `visual_query` of an everyday/science camera subject + 2 concrete `fallback_queries` + `negative_keywords` (default: `['logo','text','watermark','presentation','lecture','intro','slide']`).\n"
-        "- STRICTLY FORBIDDEN words in visual_query/fallback_queries: 'animation', 'visualization', 'diagram', '3d', 'cartoon', 'illustration', 'slide', 'lecture', 'arduino', 'mouse cage'. Always phrase what a real camera can film!\n"
-        "- Do NOT repeat the exact same `mechanism.kind` in two consecutive scenes!\n"
-        "DIAGRAM / MECHANISM VISUAL RULES (PRECISION ENGINE VARIETY & ZERO PLACEHOLDERS!):\n"
-        "- MATCH EVERY SCENE TO ITS TRUE SCIENTIFIC ENGINE from `mechanism_bank`! Prefer specific mechanistic engines when relevant (`receptor_binding` / preset `enzyme_substrate_lock`, `phase_transition` / preset `thermal_expansion_burst`, `molecular_reaction`, `osmosis_membrane`, `protein_cleavage`, `surface_surfactant`, `acid_base_bubble`, `crystal_lattice`, `math_geometry`, `force_wave`), alongside neutral templates (`concept_comparison`, `process_flow`, `highlight_stat`, `minimal_formula_badge`).\n"
-        "- `mechanical_stress` / `polymer_crosslink` IS STRICTLY FORBIDDEN unless the topic is genuinely mechanics/material strength/polymers.\n"
-        "- `redox_reaction` / `electron_transfer` IS STRICTLY FORBIDDEN unless there is actual electron transfer / oxidation-reduction.\n"
-        "- NEVER output placeholders like 'Molekul A', 'Molekul B', 'Actor A', 'SOLUSI:', 'REAKSI', or 'Produk'! "
-        "ALL `overlay_badge`, `mechanism.title`, `actor_a`, `actor_b`, `result`, and `caption` MUST be in crisp INDONESIAN (NO generic English badges like 'White Light' or 'Mars Sunset'!). "
-        "Every `mechanism` MUST specify exact Indonesian `title` (<=28 chars), concrete `actor_a` (<=16 chars), concrete `actor_b` (<=16 chars, or '' ONLY for highlight_stat/minimal_formula_badge), and concrete `result` (<=22 chars).\n"
-        "- Ensure scientific accuracy (e.g., nonpolar capsaicin does NOT dissolve/react with cold water — it binds TRPV1 receptors and dissolves better in fats/casein!).\n"
-        "- Fill `mechanism.condition_badge` ONLY with real verified physical/chemical parameters when relevant (e.g. `100°C -> 180°C`, `pH 2.0`, `104.5° H-O-H`, `Sudut 120°`, `ΔV 1600×`) — NEVER invent numbers! Add concise `mechanism.mechanism_note` (<= 52 chars) stating the core law/mechanism.\n"
-        "- Set `allow_remotion_visual: true` ONLY on max 1 middle scene (never scene_1 hook, never scene_5 ending, never consecutive dark-canvas scenes) where microscopic/molecular action cannot be filmed by a camera; keep real everyday camera footage everywhere else.\n"
+        f"STRICT DURATION, WORD COUNT & 4-PART RETENTION FLOW ({duration_rule}):\n"
+        "- **ANTI-POTONG MENTAH & ANTI-CLIFFHANGER**: NEVER paste raw long-form segments, slow pauses, greetings, or filler laughs ('hehe'/'wkwk'). Every Short MUST fully resolve **1 concrete science mechanism/fact** so viewers feel satisfied & hit Like — NEVER leave an unanswered cliffhanger!\n"
+        "- **[0–3 dtk] Hook Konkret / Paradoks (scene_1)**: 12–18 kata langsung ke konflik fisik/paradoks nyata + zero spoiler.\n"
+        "- **[3–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
+        "- **[28–40 dtk] Payoff Tuntas**: Jawaban tuntas & memuaskan.\n"
+        "- **[40–43 dtk] Soft Bridge Opsional (MAX 8 KATA / <= 2 dtk)**: DILARANG CTA panjang ('tulis di komentar lalu klik subscribe sekarang', apalagi kata 'follow'). Jika menautkan long-form cukup 1 kalimat bonus <= 8 kata (misal: 'Trik aman lengkapnya ada di Video Terkait.') atau tutup langsung di payoff tuntas.\n"
+        "- **TITLE RULE**: `title` MUST be **<= 45 chars** using concrete contrast / natural Indonesian search diction, ZERO series suffix (`| Bedah Material #X` / `| Daily Science #X`).\n"
+        "- **DUAL-SCRIPT & VISUAL SYNC PER SCENE**:\n"
+        "  - `narration`: Clean baku Indonesian text for subtitles.\n"
+        "  - `tts_script`: Phonetic voiceover text so `id-ID-ArdiNeural` never stumbles (`styrofoam`->`stirofom`, `Knudsen`->`Knud-sen`, `W/m·K`->`watt per meter kelvin`, `decaf`->`dikaf`, `°C`->`derajat Celsius`).\n"
+        "  - `onscreen_text`: Standard concise scientific text/numbers/units (`0,015 W/m·K`, `1.700x Volume`) for crisp typography.\n"
+        "  - `visual_cue`: Specific visual switch every 3–4 seconds 100% synced to spoken objects (no generic B-roll).\n"
+        "- **Referensi**: Isi `references` untuk deskripsi YouTube (jurnal/institusi/URL valid; jangan taruh reference card statis di akhir video!).\n"
+        "VISUAL QUERY & ANTI-CLUTTER RULES:\n"
+        "- Each scene MUST have a concrete 2-3 word English `visual_query` + 2 `fallback_queries` + `negative_keywords`. FORBIDDEN words: 'animation', 'visualization', 'diagram', '3d', 'cartoon', 'illustration', 'slide', 'lecture'.\n"
+        "- Keep Shorts visually clean (max 1 primary visual per frame; `allow_remotion_visual: true` on AT MOST 1 middle scene when camera cannot film microscopic process; never repeat `mechanism.kind` consecutively).\n"
+        "- MATCH EVERY SCENE TO ITS TRUE SCIENTIFIC ENGINE from `mechanism_bank`! NEVER output placeholders ('Molekul A/B', 'Actor A', 'SOLUSI:', 'Produk'). NEVER misuse `mechanical_stress` or `redox_reaction`.\n"
         "- Assign copyright-free `sfx_cue` (`riser`, `whoosh`, `pop`, `spark`, `ding`, `chime`) on every scene.\n"
         f"{req_a3_note}{karat_a3_note}{kitchen_a3_note}"
     )
@@ -628,10 +639,15 @@ def run_agent_1_to_3(
             agent3_out = _sanitize_agent3_output(agent3_out)
             state.agent3 = agent3_out
             ok_pre, pre_issues = run_pre_render_gate0_checks(state)
-            if ok_pre:
+            qc5 = evaluate_5_gate_qc(
+                content_type="shorts",
+                state=state,
+                anti_clutter_use_mascot=bool(brand.get("video", {}).get("mascot", {}).get("enabled", False)),
+            )
+            if ok_pre and qc5["passed"]:
                 break
-            last_a3_errors = pre_issues
-            print(f"[agent3] Pre-render Gate 0 menolak draft #{a3_try + 1}, retry Agent 3: {pre_issues}")
+            last_a3_errors = list(dict.fromkeys([*pre_issues, *list(qc5.get("revisions") or [])]))
+            print(f"[agent3] 5-Gate QC / Gate 0 menolak draft #{a3_try + 1}, retry Agent 3: {last_a3_errors}")
         except Exception as exc:
             last_a3_errors = [str(exc)[:300]]
             print(f"[agent3] Schema validation gagal #{a3_try + 1}, retry Agent 3: {last_a3_errors}")
@@ -896,10 +912,18 @@ def run_agent_5_video_qa(
         image_paths=[Path(sheet_path)],
     )
 
-    if not ok_pre or not state.gate0.passed or audit.overall_score < min_qa:
+    from src.tools.qa_gate import evaluate_5_gate_qc
+
+    qc5 = evaluate_5_gate_qc(
+        content_type="shorts",
+        state=state,
+        estimated_duration_sec=state.gate0.duration_sec if state.gate0 else None,
+        anti_clutter_use_mascot=bool(brand.get("video", {}).get("mascot", {}).get("enabled", False)),
+    )
+    if not ok_pre or not qc5["passed"] or not state.gate0.passed or audit.overall_score < min_qa:
         audit.passed = False
-        if not ok_pre:
-            audit.issues = list(dict.fromkeys([*pre_issues[:2], *(audit.issues or [])]))[:4]
+        combined_revs = [*pre_issues[:2], *list(qc5.get("revisions") or [])[:2], *(audit.issues or [])]
+        audit.issues = list(dict.fromkeys(combined_revs))[:4]
 
     state.agent5_history.append(audit)
     state.revision_count = max(0, version - 1)
@@ -1087,7 +1111,7 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
                 "Create viral, non-spoiler thumbnail copy AND platform-tailored Indonesian title, punchy caption, "
                 "hashtags, and a high-engagement conversation-starting `pinned_comment`, strictly respecting `owner_directives`.\n"
                 "YOUTUBE RULE: NEVER use the word 'follow' anywhere; always use 'Subscribe'.\n"
-                "PLATFORM TITLE RULE: `platform_copies[].title` MUST be **3 to 6 punchy words** (<=45 chars) with ZERO spoiler — mirror winning patterns like 'Obat Tinggalkan Sidik Jari Usus!'.\n"
+                "PLATFORM TITLE RULE: `platform_copies[].title` MUST be **<= 45 chars** using concrete visual contrast or natural Indonesian search diction (e.g. '99% Udara Kebal Api 1.000°C!'), ZERO series suffix (`| Bedah Material #X` / `| Daily Science #X`), ZERO typo.\n"
                 "COVER THUMBNAIL COPY RULE: `thumbnail_badge` 1-2 words (<=16 chars), `thumbnail_headline_top` 1-3 words (<=15 chars), "
                 "`thumbnail_headline_main` 2-3 curiosity words (<=14 chars).\n"
                 f"{req_a7_note}"
@@ -1105,8 +1129,19 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
             response_model=Agent7Output,
             handoff_path=paths["handoffs"] / "agent7_package.json",
         )
+        import re as _a7_re
+
         for cp in state.agent7.platform_copies:
-            cp.title = sanitize_indonesian_script(cp.title)
+            t_clean = sanitize_indonesian_script(cp.title)
+            t_clean = _a7_re.sub(
+                r"\s*\|\s*(bedah\s+material|daily\s+science|sejarah\s+sains)\s*#?\d*.*$",
+                "",
+                t_clean,
+                flags=_a7_re.IGNORECASE,
+            ).strip()
+            if len(t_clean) > 45:
+                t_clean = t_clean[:45].rsplit(" ", 1)[0].rstrip(" ,;:-") or t_clean[:45]
+            cp.title = t_clean
             cp.caption = sanitize_indonesian_script(cp.caption)
             if cp.pinned_comment:
                 cp.pinned_comment = sanitize_indonesian_script(cp.pinned_comment)

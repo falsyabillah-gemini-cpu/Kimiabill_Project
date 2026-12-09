@@ -29,16 +29,23 @@ video:
   proxy_fps: 15
   final_resolution: [1080, 1920]
   final_fps: 30
-  target_duration_sec: [30, 48]
+  target_duration_sec: [35, 48]
+  target_words_shorts: [90, 115]
+  max_duration_sec_shorts: 50
+  soft_bridge_max_words: 8
+  soft_bridge_max_sec: 2.0
+  visual_cue_interval_sec: [3, 4]
   visual_policy:
     real_footage_only: true
     no_full_animation: true
     mechanistic_overlay: true
+    anti_clutter_layout: true
+    max_primary_visuals_per_frame: 1
     fullscreen_9_16: true
-    overlay_style: "comic_science_hybrid"
-    overlay_policy: "Real footage full-screen 9:16 sebagai dasar + layer animasi mekanistik 30fps bebas placeholder yang cocok persis dengan konsep sains"
+    overlay_style: "clean_single_visual"
+    overlay_policy: "Real footage full-screen 9:16 bersih dengan maksimal 1 visual/animasi utama + subtitle kontras, bebas penumpukan badge/banner/maskot"
   mascot:
-    enabled: true
+    enabled: false
     style: "option_b_duo"
     assets_dir: "assets/mascots"
     poses: ["curious", "explain", "celebrate"]
@@ -68,6 +75,11 @@ publishing:
   publish_time_wib: "19:00"
   audit_lead_minutes: 90
   enable_ai_fallback_audit: true
+  max_title_chars_shorts: 45
+  max_title_chars_longform: 60
+  forbid_series_suffix_in_title: true
+  min_same_topic_gap_days: 2
+  alternate_series_daily: true
   platforms:
     - "youtube_shorts"
   generate_thumbnail: true

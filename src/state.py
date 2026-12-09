@@ -172,7 +172,19 @@ class MechanismVisual(BaseModel):
 
 class SceneSpec(BaseModel):
     scene_id: str
-    narration: str = Field(description="Clean baku Indonesian spoken line for this scene (NO 'follow')")
+    narration: str = Field(description="Clean baku Indonesian spoken line for this scene (NO 'follow', NO 'hehe')")
+    tts_script: Optional[str] = Field(
+        default=None,
+        description="Phonetic voiceover adaptation for foreign terms, scientist names & units (e.g. 'stirofom', 'Knud-sen', 'watt per meter kelvin')",
+    )
+    onscreen_text: Optional[str] = Field(
+        default=None,
+        description="Standard scientific text/units shown crisply on screen (e.g. '0,015 W/m·K', '1.700x Volume', '1.000°C')",
+    )
+    visual_cue: Optional[str] = Field(
+        default=None,
+        description="Specific visual change every 3-4 seconds strictly matching spoken narration objects",
+    )
     visual_query: str = Field(description="Concrete 2-4 word English search query for REAL video footage")
     fallback_queries: list[str] = Field(default_factory=list)
     negative_keywords: list[str] = Field(
@@ -202,7 +214,7 @@ class Agent3Output(BaseModel):
     hashtags: list[str]
     references: list[str] = Field(
         default_factory=list,
-        description="1-3 concise scientific references or source citations shown at the end of the video",
+        description="1-3 concise scientific references or source citations shown in YouTube description",
     )
     requested_by: Optional[str] = None
     scenes: list[SceneSpec] = Field(min_length=4, max_length=8)

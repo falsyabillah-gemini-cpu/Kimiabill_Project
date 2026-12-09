@@ -225,7 +225,7 @@ def _package_longform_copy(
     from src.tools.tts_engine import sanitize_indonesian_script
     from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags
 
-    base_title = topic_hint[:85]
+    base_title = sanitize_indonesian_script(topic_hint)[:60]
     core_desc = (
         f"{topic_hint} — Pembahasan sains mendalam dalam seri {series} di @kimiabill. "
         "Dari mekanisme molekul hingga dampaknya di teknologi & kehidupan nyata."
@@ -245,10 +245,10 @@ def _package_longform_copy(
             system_prompt=(
                 "You are Agent 7 (High-CTR & High-RPM YouTube Long-Form Packager) for @kimiabill.\n"
                 "RULES:\n"
-                "- `title`: 5 to 10 punchy curiosity-driven Indonesian words (<= 82 chars). STRICTLY FORBIDDEN to append '| Daily Science #4' or episode numbers at the end of the title.\n"
+                "- `title`: **<= 60 chars** (max 6-9 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). Use concrete contrast & natural Indonesian search diction (e.g. '99% Udara Kebal Api 1.000°C!', 'Kenapa Kopi Bikin Kebelet BAB?').\n"
                 "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning high-value real-world tech/health/industry applications.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech tags.\n"
-                "- `pinned_comment`: Engaging viewer discussion prompt / binary vote to boost comment rate + 'Jangan lupa Subscribe!' (NEVER use 'follow')."
+                "- `pinned_comment`: Engaging viewer discussion prompt / binary vote matching the spoken question in the final 10s of the video + 'Jangan lupa Subscribe!' (NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],
@@ -260,13 +260,22 @@ def _package_longform_copy(
             handoff_path=BASE_DIR / "episodes" / "_tmp_longform_pkg.json",
         )
         cp = pkg.platform_copies[0]
-        base_title = sanitize_indonesian_script(cp.title)[:88]
+        base_title = sanitize_indonesian_script(cp.title)
         core_desc = sanitize_indonesian_script(cp.caption)
         raw_tags = list(cp.hashtags or [])
         if cp.pinned_comment:
             pinned_cmt = sanitize_indonesian_script(cp.pinned_comment)
     except Exception:
         pass
+
+    base_title = re.sub(
+        r"\s*\|\s*(bedah\s+material|daily\s+science|sejarah\s+sains)\s*#?\d*.*$",
+        "",
+        base_title,
+        flags=re.IGNORECASE,
+    ).strip()
+    if len(base_title) > 60:
+        base_title = base_title[:60].rsplit(" ", 1)[0].rstrip(" ,;:-") or base_title[:60]
 
     seo_tags = build_seo_tags(
         topic_hint=topic_hint,
@@ -290,6 +299,27 @@ def _package_longform_copy(
         "tags": seo_tags,
         "pinned_comment": pinned_cmt,
     }
+
+
+def validate_longform_script_and_metadata(
+    *,
+    title: str,
+    description: str,
+    narration_text: str,
+    tts_script: str = "",
+    episode_code: str = "",
+) -> dict[str, Any]:
+    """Validate Long-Form script (spoken engagement trigger in last 10s + Dual-Script TTS) & <=60 char title via 5-Gate QC."""
+    from src.tools.qa_gate import evaluate_5_gate_qc
+
+    return evaluate_5_gate_qc(
+        content_type="longform",
+        title=title,
+        description=description,
+        narration_text=narration_text,
+        tts_script=tts_script or narration_text,
+        episode_code=episode_code,
+    )
 
 
 def enrich_scheduled_longforms_metadata() -> list[dict[str, Any]]:

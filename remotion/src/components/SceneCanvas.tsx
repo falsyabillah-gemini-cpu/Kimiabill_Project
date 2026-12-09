@@ -171,8 +171,8 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         requestedBy={requestedBy}
       />
 
-      {/* Layer 3: Scene 1 Hook Banner OR Middle-Scene Mechanistic Scientific Animation */}
-      {isFirst && (
+      {/* Layer 3: Max 1 primary visual element per frame (either 0-3s Hook banner OR Middle-Scene Mechanism card) */}
+      {isFirst && !segment.mechanism && (
         <HookTitleBanner
           title={title}
           sectionTag={sectionTag}
@@ -191,7 +191,7 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         <ScientificMechanismCard
           mechanism={{
             kind: "minimal_formula_badge",
-            title: "SIMULASI KONSEP SAINS",
+            title: "KONSEP SAINS",
             actor_a: segment.overlay_badge,
             actor_b: "",
             result: segment.overlay_badge,
@@ -202,16 +202,16 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         />
       ) : null}
 
-      {/* Layer 4: Mascots (if enabled) */}
-      {useMascot && (
+      {/* Layer 4: Mascots ONLY if explicitly enabled AND frame has no mechanism/hook card */}
+      {useMascot && !isFirst && !segment.mechanism && (
         <MascotPairOverlay
-          poseType={isFirst ? "curious" : isLast ? "celebrate" : "explain"}
-          side={isFirst || isLast ? "both" : sceneIdx % 2 === 1 ? "left" : "right"}
+          poseType={isLast ? "celebrate" : "explain"}
+          side={sceneIdx % 2 === 1 ? "left" : "right"}
           mascotUrls={mascotUrls}
         />
       )}
 
-      {/* Layer 5: Seamless Loop Closing Pill on final ~1.4s */}
+      {/* Layer 5: Minimal subtle Closing Pill on final ~1.2s */}
       {isLast && (
         <ClosingSubscribePill
           durationSec={segment.duration_sec}
