@@ -1112,3 +1112,248 @@ def cleanup_duplicate_youtube_shorts() -> dict[str, Any]:
     return {"ok": True, "keep_dec8": keep_dec8, "views_map": views_map, "deleted": deleted, "errors": errors}
 
 
+def rebalance_scheduled_related_shorts(
+    *,
+    dry_run: bool = False,
+    now_wib: Optional[datetime] = None,
+    min_same_topic_gap_days: int = 4,
+) -> dict[str, Any]:
+    """Reschedule already-uploaded future Related Shorts on YouTube so same-episode parts are spaced & series alternate."""
+    from datetime import date as _date, timedelta
+    from src.tools.gdrive_sync import update_youtube_publish_status
+    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+
+    now = now_wib or datetime.now(WIB)
+    cutoff = now + timedelta(minutes=30)
+    reg = load_uploaded_related_registry()
+    day_names = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+    locked_rows: list[dict[str, Any]] = []
+    movable_rows: list[dict[str, Any]] = []
+    for row in reg:
+        if not isinstance(row, dict):
+            continue
+        vid = str(row.get("youtube_video_id") or "").strip()
+        sched_iso = str(row.get("scheduled_publish_iso") or "").strip()
+        sched_dt: Optional[datetime] = None
+        if sched_iso:
+            try:
+                sched_dt = datetime.fromisoformat(sched_iso)
+                if sched_dt.tzinfo is None:
+                    sched_dt = sched_dt.replace(tzinfo=WIB)
+            except Exception:
+                sched_dt = None
+        elif row.get("scheduled_date_wib"):
+            try:
+                d = _date.fromisoformat(str(row["scheduled_date_wib"])[:10])
+                sched_dt = datetime(d.year, d.month, d.day, 12, 0, 0, tzinfo=WIB)
+            except Exception:
+                sched_dt = None
+
+        if vid and sched_dt is not None and sched_dt > cutoff:
+            movable_rows.append(row)
+        else:
+            locked_rows.append(row)
+
+    if not movable_rows:
+        return {"ok": True, "moved": [], "total_future": 0, "schedule": [], "errors": []}
+
+    # Locked dates that cannot be overwritten (already published Shorts, approved pending_review noon slots)
+    locked_dates: set[str] = set()
+    placed_ep_dates: dict[str, list[_date]] = {}
+    series_by_date: dict[str, str] = {}
+    for row in locked_rows:
+        sd = str(row.get("scheduled_date_wib") or "").strip()[:10]
+        if sd:
+            locked_dates.add(sd)
+            ep_c = str(row.get("episode_code") or "").strip().upper()
+            ser = str(row.get("series") or "").strip()
+            if ser:
+                series_by_date[sd] = ser
+            if ep_c:
+                try:
+                    placed_ep_dates.setdefault(ep_c, []).append(_date.fromisoformat(sd))
+                except Exception:
+                    pass
+
+    pr_path = BASE_DIR / "data" / "pending_review.json"
+    if pr_path.exists():
+        try:
+            pr = json.loads(pr_path.read_text(encoding="utf-8"))
+            for it in [pr.get("current")] + list(pr.get("history") or []):
+                if not isinstance(it, dict) or it.get("status") not in ("approved", "approved_by_ai"):
+                    continue
+                t_iso = str(it.get("target_publish_iso") or "").strip()
+                if len(t_iso) >= 10:
+                    try:
+                        dt = datetime.fromisoformat(t_iso)
+                        if dt.hour < 16:
+                            locked_dates.add(dt.strftime("%Y-%m-%d"))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    # Prepare metadata & Long-Form release constraints for each movable Short
+    items: list[dict[str, Any]] = []
+    for row in movable_rows:
+        fname = str(row.get("filename") or "")
+        meta = parse_related_short_filename(fname)
+        ep_code = str(row.get("episode_code") or meta.get("episode_code") or "").strip().upper()
+        series = str(row.get("series") or meta.get("series") or "").strip()
+        m_part = re.search(r"part\s*0*(\d+)", fname, flags=re.IGNORECASE)
+        part_num = int(m_part.group(1)) if m_part else 1
+        ep_num = int(meta.get("episode_num") or 999)
+
+        lf_live = match_probable_longform(meta.get("topic_hint", ""), series, episode_code=ep_code) or row.get("matched_longform") or {}
+        min_pub_dt: Optional[datetime] = None
+        if isinstance(lf_live, dict) and not lf_live.get("is_public"):
+            lf_iso = str(lf_live.get("scheduled_publish_iso") or "").strip()
+            if lf_iso:
+                try:
+                    min_pub_dt = datetime.fromisoformat(lf_iso)
+                    if min_pub_dt.tzinfo is None:
+                        min_pub_dt = min_pub_dt.replace(tzinfo=WIB)
+                except Exception:
+                    min_pub_dt = None
+
+        items.append(
+            {
+                "row": row,
+                "filename": fname,
+                "ep_code": ep_code,
+                "series": series,
+                "part_num": part_num,
+                "ep_num": ep_num,
+                "min_pub_dt": min_pub_dt,
+                "min_pub_sort": min_pub_dt.isoformat() if min_pub_dt else "0000-00-00",
+                "old_date": str(row.get("scheduled_date_wib") or "")[:10],
+                "old_iso": str(row.get("scheduled_publish_iso") or ""),
+            }
+        )
+
+    # Generate exactly len(items) open Tue-Sun 12:00 WIB slots strictly after cutoff
+    target_slots: list[datetime] = []
+    for offset in range(0, 180):
+        cand_date = (now + timedelta(days=offset)).date()
+        if cand_date.weekday() == 0:  # Monday reserved for KIMIA DAPUR
+            continue
+        date_str = cand_date.strftime("%Y-%m-%d")
+        if date_str in locked_dates:
+            continue
+        slot_dt = datetime(cand_date.year, cand_date.month, cand_date.day, 12, 0, 0, tzinfo=WIB)
+        if slot_dt <= cutoff:
+            continue
+        target_slots.append(slot_dt)
+        if len(target_slots) >= len(items):
+            break
+
+    # Greedily assign best item per slot: enforce >=4d gap for same episode, alternate series, Part1 before Part2
+    remaining = list(items)
+    assignments: list[tuple[dict[str, Any], datetime]] = []
+    for slot_dt in target_slots:
+        cand_date = slot_dt.date()
+        prev_1 = (cand_date - timedelta(days=1)).strftime("%Y-%m-%d")
+        prev_2 = (cand_date - timedelta(days=2)).strftime("%Y-%m-%d")
+        prev_series = series_by_date.get(prev_1) or (series_by_date.get(prev_2) if cand_date.weekday() == 1 else "")
+
+        eligible = [it for it in remaining if it["min_pub_dt"] is None or slot_dt > it["min_pub_dt"]]
+        if not eligible:
+            eligible = list(remaining)
+
+        def _score(it: dict[str, Any]) -> tuple[int, int, int, str, int, str]:
+            ep_dates = placed_ep_dates.get(it["ep_code"], [])
+            min_gap = min((abs((cand_date - ed).days) for ed in ep_dates), default=999)
+            gap_bucket = 0 if min_gap >= min_same_topic_gap_days else (1 if min_gap >= 2 else 2)
+            alt_bucket = 1 if (prev_series and it["series"].lower() == prev_series.lower()) else 0
+            return (gap_bucket, alt_bucket, it["part_num"], it["min_pub_sort"], it["ep_num"], it["filename"].lower())
+
+        chosen = min(eligible, key=_score)
+        remaining.remove(chosen)
+        assignments.append((chosen, slot_dt))
+        date_str = cand_date.strftime("%Y-%m-%d")
+        series_by_date[date_str] = chosen["series"]
+        if chosen["ep_code"]:
+            placed_ep_dates.setdefault(chosen["ep_code"], []).append(cand_date)
+
+    moved: list[dict[str, Any]] = []
+    errors: list[str] = []
+    final_schedule: list[dict[str, Any]] = []
+    for chosen, slot_dt in assignments:
+        row = chosen["row"]
+        vid = str(row.get("youtube_video_id") or "").strip()
+        new_date = slot_dt.strftime("%Y-%m-%d")
+        new_iso = slot_dt.isoformat(timespec="seconds")
+        new_day = day_names[slot_dt.weekday()]
+        changed = (new_date != chosen["old_date"]) or (new_iso != chosen["old_iso"])
+
+        if changed and not dry_run:
+            try:
+                res = update_youtube_publish_status(vid, privacy_status="private", publish_at_iso=new_iso)
+                if res is not None and not res.get("ok", True):
+                    errors.append(f"{vid}: {res}")
+                    continue
+            except Exception as exc:
+                errors.append(f"{vid} ({chosen['old_date']}->{new_date}): {exc}")
+                continue
+
+        if changed:
+            row["scheduled_date_wib"] = new_date
+            row["scheduled_publish_iso"] = new_iso
+            row["day_label"] = new_day
+            if not dry_run:
+                row["rebalanced_at_wib"] = now.isoformat(timespec="seconds")
+            moved.append(
+                {
+                    "video_id": vid,
+                    "episode_code": chosen["ep_code"],
+                    "series": chosen["series"],
+                    "part_num": chosen["part_num"],
+                    "from": chosen["old_date"],
+                    "to": new_date,
+                    "day": new_day,
+                }
+            )
+
+        final_schedule.append(
+            {
+                "video_id": vid,
+                "episode_code": chosen["ep_code"],
+                "series": chosen["series"],
+                "part_num": chosen["part_num"],
+                "scheduled_date_wib": row.get("scheduled_date_wib"),
+                "day_label": row.get("day_label"),
+                "title": row.get("title"),
+            }
+        )
+
+    if moved and not dry_run:
+        combined = sorted(
+            locked_rows + movable_rows,
+            key=lambda r: (str(r.get("scheduled_date_wib") or "9999-99-99"), str(r.get("filename") or "")),
+        )
+        save_uploaded_related_registry(combined[-200:])
+
+    if not dry_run and moved and telegram_enabled():
+        lines = [
+            f"🛠️ *[JADWAL SHORTS SERIES DIRAPIKAN]* ({len(moved)}/18 video diatur ulang agar tidak berurutan & selang-seling seri):",
+        ]
+        for s in final_schedule[:18]:
+            lines.append(
+                f"• *{s['day_label']} {s['scheduled_date_wib']} 12:00* | `{s['episode_code']} P{s['part_num']}` ({s['series']}): {s['title']}"
+            )
+        if errors:
+            lines.append(f"⚠️ Catatan error ({len(errors)}): {'; '.join(errors[:3])}")
+        send_telegram_message("\n".join(lines))
+
+    return {
+        "ok": len(errors) == 0,
+        "moved_count": len(moved),
+        "moved": moved,
+        "total_future": len(movable_rows),
+        "schedule": final_schedule,
+        "errors": errors,
+    }
+
+
+

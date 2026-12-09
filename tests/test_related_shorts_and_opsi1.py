@@ -251,6 +251,68 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(qc_lf_bad["status"], "REJECT")
         self.assertEqual(qc_lf_bad["gates"]["gate4_retention_duration"]["status"], "REJECT")
 
+    def test_rebalance_scheduled_related_shorts_fixes_consecutive_episodes(self) -> None:
+        # Mirror live registry: Dec 8-9 BM01 locked; Dec 10-30 18 consecutive shorts rebalanced live
+        live_rows = json.loads((rq.BASE_DIR / "data" / "related_shorts_uploaded.json").read_text(encoding="utf-8"))
+        lf_rows = json.loads((rq.BASE_DIR / "data" / "longform_uploaded.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            reg_path = Path(td) / "related_shorts_uploaded.json"
+            lf_path = Path(td) / "longform_uploaded.json"
+            reg_path.write_text(json.dumps(live_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+            lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+            updated_calls: list[tuple[str, str, str | None]] = []
+
+            def _fake_update(vid: str, *, privacy_status: str, publish_at_iso: str | None = None, first_comment: str | None = None):
+                updated_calls.append((vid, privacy_status, publish_at_iso))
+                return {"ok": True, "video_id": vid}
+
+            now = datetime(2026, 12, 9, 23, 50, tzinfo=WIB)
+            with (
+                mock.patch.object(rq, "UPLOADED_REGISTRY_PATH", reg_path),
+                mock.patch("src.tools.longform_queue.LONGFORM_UPLOADED_PATH", lf_path),
+                mock.patch("src.tools.gdrive_sync.update_youtube_publish_status", side_effect=_fake_update),
+                mock.patch("src.tools.telegram_notify.telegram_enabled", return_value=False),
+            ):
+                out = rq.rebalance_scheduled_related_shorts(dry_run=False, now_wib=now)
+
+            self.assertTrue(out["ok"], msg=out)
+            self.assertEqual(out["total_future"], 18)
+            self.assertGreaterEqual(out["moved_count"], 14)
+            self.assertTrue(all(priv == "private" and iso and "+07:00" in iso for _, priv, iso in updated_calls))
+
+            saved = json.loads(reg_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved), len(live_rows))
+            # Dec 8-9 locked intact
+            self.assertEqual(saved[0]["youtube_video_id"], "770idMu_yjQ")
+            self.assertEqual(saved[1]["youtube_video_id"], "sfP8kGn3TIw")
+
+            # Every episode's Part 1 & Part 2 must have >= 4 days gap, every Short >= Long-Form publish date,
+            # and adjacent same-series days must be at theoretical minimum (<= 1 when 10 SJ vs 8 BM across 18 slots)
+            ep_dates: dict[str, list[datetime]] = {}
+            lf_by_code = {str(r.get("episode_code") or "").upper(): r for r in lf_rows if isinstance(r, dict)}
+            future = saved[2:]
+            adj_same_series = 0
+            for idx, r in enumerate(future):
+                dt = datetime.fromisoformat(r["scheduled_publish_iso"])
+                self.assertNotEqual(dt.weekday(), 0)
+                self.assertEqual(dt.hour, 12)
+                code = r["episode_code"]
+                ep_dates.setdefault(code, []).append(dt)
+                lf = lf_by_code.get(code)
+                if lf and lf.get("scheduled_publish_iso"):
+                    lf_dt = datetime.fromisoformat(lf["scheduled_publish_iso"])
+                    self.assertGreater(dt, lf_dt, msg=f"{r['filename']} scheduled before Long-Form {code}")
+                if idx > 0:
+                    prev_dt = datetime.fromisoformat(future[idx - 1]["scheduled_publish_iso"])
+                    if (dt.date() - prev_dt.date()).days == 1 and r["series"] == future[idx - 1]["series"]:
+                        adj_same_series += 1
+            self.assertLessEqual(adj_same_series, 1)
+
+            for code, dts in ep_dates.items():
+                if len(dts) == 2:
+                    gap = abs((dts[1].date() - dts[0].date()).days)
+                    self.assertGreaterEqual(gap, 4, msg=f"{code} gap too small: {gap} days ({dts})")
+
 
 if __name__ == "__main__":
     unittest.main()

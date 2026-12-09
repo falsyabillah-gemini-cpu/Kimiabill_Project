@@ -128,13 +128,20 @@ jobs:
               force = (ev == "workflow_dispatch" or ev_action == "telegram_ai_audit")
               res = run_chief_editor_audit(ep_id, force=force)
           print("[audit_fallback]", json.dumps(res, ensure_ascii=False))
+          try:
+              from src.tools.youtube_seo import post_scheduled_first_comments_if_live
+              posted_comments = post_scheduled_first_comments_if_live()
+              if posted_comments:
+                  print("[audit_fallback_comments]", json.dumps(posted_comments, ensure_ascii=False))
+          except Exception as exc:
+              print("[audit_fallback_comments] warning:", exc)
           PY
 
       - name: Commit Updated Audit & Published History State
         run: |
           git config user.name "Kimiabill Audit Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update audit decision & published history [skip ci]"
