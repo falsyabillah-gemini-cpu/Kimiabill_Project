@@ -252,13 +252,26 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(qc_lf_bad["gates"]["gate4_retention_duration"]["status"], "REJECT")
 
     def test_rebalance_scheduled_related_shorts_fixes_consecutive_episodes(self) -> None:
-        # Mirror live registry: Dec 8-9 BM01 locked; Dec 10-30 18 consecutive shorts rebalanced live
+        # Force an un-spaced stacked fixture on Dec 10-30 so test stays deterministic even after live DB is rebalanced
         live_rows = json.loads((rq.BASE_DIR / "data" / "related_shorts_uploaded.json").read_text(encoding="utf-8"))
         lf_rows = json.loads((rq.BASE_DIR / "data" / "longform_uploaded.json").read_text(encoding="utf-8"))
+        stacked_dates = [
+            "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13",
+            "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18",
+            "2026-12-19", "2026-12-20", "2026-12-22", "2026-12-23",
+            "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27",
+            "2026-12-29", "2026-12-30",
+        ]
+        future_stacked = sorted(live_rows[2:], key=lambda r: (str(r.get("episode_code") or ""), str(r.get("filename") or "")))
+        for r, d_str in zip(future_stacked, stacked_dates):
+            r["scheduled_date_wib"] = d_str
+            r["scheduled_publish_iso"] = f"{d_str}T12:00:00+07:00"
+        fixture_rows = live_rows[:2] + future_stacked
+
         with tempfile.TemporaryDirectory() as td:
             reg_path = Path(td) / "related_shorts_uploaded.json"
             lf_path = Path(td) / "longform_uploaded.json"
-            reg_path.write_text(json.dumps(live_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+            reg_path.write_text(json.dumps(fixture_rows, ensure_ascii=False, indent=2), encoding="utf-8")
             lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False, indent=2), encoding="utf-8")
             updated_calls: list[tuple[str, str, str | None]] = []
 
@@ -274,10 +287,12 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                 mock.patch("src.tools.telegram_notify.telegram_enabled", return_value=False),
             ):
                 out = rq.rebalance_scheduled_related_shorts(dry_run=False, now_wib=now)
+                out_idem = rq.rebalance_scheduled_related_shorts(dry_run=False, now_wib=now)
 
             self.assertTrue(out["ok"], msg=out)
             self.assertEqual(out["total_future"], 18)
             self.assertGreaterEqual(out["moved_count"], 14)
+            self.assertEqual(out_idem["moved_count"], 0)
             self.assertTrue(all(priv == "private" and iso and "+07:00" in iso for _, priv, iso in updated_calls))
 
             saved = json.loads(reg_path.read_text(encoding="utf-8"))
