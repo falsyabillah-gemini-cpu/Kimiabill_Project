@@ -192,5 +192,77 @@
     "uploaded_at_wib": "2026-12-07T23:59:25+07:00",
     "comment_posted": false,
     "seo_enriched": true
+  },
+  {
+    "file_id": "1gaNu0mow5ASi-CNuEGnli_-OwagyOsHO",
+    "filename": "DS07__Kenapa_Tubuh_Tiba_Tiba_Kaget_Kayak_Jatuh_Pas_Mau_Tidur.mp4",
+    "series": "Daily Science",
+    "episode_code": "DS07",
+    "title": "Penyebab Tubuh Kaget Kayak Jatuh Pas Tidur!",
+    "youtube_video_id": "6YUhwbx4l4Q",
+    "youtube_url": "https://www.youtube.com/watch?v=6YUhwbx4l4Q",
+    "tags": [
+      "sains",
+      "biologi",
+      "kesehatan",
+      "hypnicjerk",
+      "infokesehatan",
+      "edukasisains",
+      "kimiabill",
+      "faktamenarik",
+      "daily science",
+      "tubuh",
+      "tiba",
+      "kaget",
+      "sains sehari hari",
+      "kimia dapur",
+      "fakta sains unik"
+    ],
+    "pinned_comment": "Pernah kaget sampai kebangun pas baru mau tidur? Coba cerita di kolom komentar! Mau bahas sains unik apa lagi? Jangan lupa Subscribe!",
+    "comment_posted": false,
+    "seo_enriched": true,
+    "playlist_sync": {
+      "ok": false,
+      "reason": "no_youtube_oauth"
+    },
+    "scheduled_date_wib": "2026-12-14",
+    "scheduled_publish_iso": "2026-12-14T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-09T18:31:22+07:00"
+  },
+  {
+    "file_id": "1qdqRIBcOEX_DYoO4PTdF924JnxcFTRWy",
+    "filename": "DS08__Kenapa_Gugup_Bikin_Perut_Mules_dan_Kayak_Ada_Kupu_Kupu.mp4",
+    "series": "Daily Science",
+    "episode_code": "DS08",
+    "title": "Kenapa Saat Gugup Perut Mendadak Mules?",
+    "youtube_video_id": "qvMC22c_NuU",
+    "youtube_url": "https://www.youtube.com/watch?v=qvMC22c_NuU",
+    "tags": [
+      "sains",
+      "biologi",
+      "kesehatan",
+      "medis",
+      "edukasisains",
+      "kimiabill",
+      "gutbrainaxis",
+      "faktasains",
+      "daily science",
+      "gugup",
+      "perut",
+      "mules",
+      "kayak",
+      "sains sehari hari",
+      "kimia dapur"
+    ],
+    "pinned_comment": "Pernah mules mendadak pas mau ujian atau tampil depan umum? Ceritakan pengalamanmu dan tulis topik sains yang ingin dibahas selanjutnya! Jangan lupa Subscribe!",
+    "comment_posted": false,
+    "seo_enriched": true,
+    "playlist_sync": {
+      "ok": false,
+      "reason": "no_youtube_oauth"
+    },
+    "scheduled_date_wib": "2026-12-21",
+    "scheduled_publish_iso": "2026-12-21T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-09T18:35:49+07:00"
   }
 ]
