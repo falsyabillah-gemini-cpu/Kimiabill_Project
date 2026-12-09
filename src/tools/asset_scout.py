@@ -418,8 +418,31 @@ def search_wikimedia_photos(query: str, limit: int = 6) -> list[VideoCandidate]:
     return out
 
 
+def _build_dynamic_photo_ken_burns_vf(seed_text: str, frames: int) -> str:
+    """Build 4 varied 9:16 dynamic Ken Burns camera choreography presets so static photos always feel alive."""
+    preset = sum(ord(ch) for ch in (seed_text or "kimiabill")) % 4
+    frames = max(60, frames)
+    if preset == 0:
+        # Energetic push-in + subtle upward focus shift
+        zp = f"zoompan=z='1.02+0.20*(on/{frames})':d={frames}:x='iw/2-(iw/zoom/2)':y='(ih/2-(ih/zoom/2))-(ih*0.04)*(on/{frames})':s=1080x1920:fps=30"
+    elif preset == 1:
+        # Smooth pull-out reveal + horizontal drift
+        zp = f"zoompan=z='max(1.02,1.22-0.20*(on/{frames}))':d={frames}:x='iw/2-(iw/zoom/2)+(iw*0.04)*(on/{frames})':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30"
+    elif preset == 2:
+        # Crisp left-to-right glide across frame
+        zp = f"zoompan=z='1.18':d={frames}:x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30"
+    else:
+        # Right-to-left diagonal zoom drift
+        zp = f"zoompan=z='1.06+0.14*(on/{frames})':d={frames}:x='(iw-iw/zoom)*(1-(on/{frames}))':y='(ih-ih/zoom)*(0.35+0.25*(on/{frames}))':s=1080x1920:fps=30"
+    return (
+        "scale=1440:2560:force_original_aspect_ratio=increase,"
+        "crop=1440:2560,"
+        + zp
+    )
+
+
 def _render_photo_ken_burns_mp4(candidate: VideoCandidate, dest_mp4: Path, duration_sec: float = 7.0) -> Optional[dict]:
-    """Convert a real photograph into a smooth 30fps 9:16 subtle zoom-in MP4 clip (anti-jitter upscale before zoompan)."""
+    """Convert a real photograph into a dynamic smooth 30fps 9:16 motion MP4 clip (anti-jitter 1440x2560 -> zoompan)."""
     raw_img = dest_mp4.with_suffix(".jpg")
     dest_mp4.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -443,11 +466,7 @@ def _render_photo_ken_burns_mp4(candidate: VideoCandidate, dest_mp4: Path, durat
         with Image.open(raw_img) as im:
             im.verify()
         frames = max(60, int(round(duration_sec * 30)))
-        vf = (
-            "scale=1280:2276:force_original_aspect_ratio=increase,"
-            "crop=1280:2276,"
-            f"zoompan=z='min(zoom+0.0008,1.10)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30"
-        )
+        vf = _build_dynamic_photo_ken_burns_vf(candidate.title or candidate.download_url, frames)
         subprocess.run(
             [
                 "ffmpeg", "-y",
@@ -834,11 +853,7 @@ def _generate_tier3_ai_scene_mp4(scene: SceneSpec, dest_mp4: Path, duration_sec:
         with Image.open(raw_img) as im:
             im.verify()
         frames = max(60, int(round(duration_sec * 30)))
-        vf = (
-            "scale=1280:2276:force_original_aspect_ratio=increase,"
-            "crop=1280:2276,"
-            f"zoompan=z='min(zoom+0.0008,1.08)':d={frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30"
-        )
+        vf = _build_dynamic_photo_ken_burns_vf(scene.visual_query or "science_photo", frames)
         subprocess.run(
             [
                 "ffmpeg", "-y", "-i", str(raw_img), "-vf", vf,

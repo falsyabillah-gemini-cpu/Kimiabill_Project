@@ -57,8 +57,9 @@ def _write_ass_subtitles(
     font_size_ratio: float = 0.052,
 ) -> None:
     font_size = max(24, int(round(width * font_size_ratio)))
-    margin_v = int(round(height * 0.21))
-    margin_lr = int(round(width * 0.07))
+    margin_v = int(round(height * 0.24))
+    margin_l = int(round(width * 0.065))
+    margin_r = int(round(width * 0.14))
     outline = max(3, int(round(font_size * 0.11)))
     shadow = max(2, int(round(font_size * 0.06)))
 
@@ -71,7 +72,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,{font_size},&H00FFFFFF,&H0000D4FF,&H00121218,&H80000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},2,{margin_lr},{margin_lr},{margin_v},1
+Style: Default,DejaVu Sans,{font_size},&H00FFFFFF,&H0000D4FF,&H00121218,&H80000000,-1,0,0,0,100,100,0,0,1,{outline},{shadow},2,{margin_l},{margin_r},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -102,50 +103,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def _render_brand_overlay_png(out_png: Path, width: int, height: int) -> None:
-    """Create a subtle gradient scrim + clean @kimiabill pill header."""
+    """Create a subtle gradient scrim for subtitle legibility without top corner pills/watermarks."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Top subtle vignette (0% -> 18% height)
-    top_h = int(height * 0.18)
+    # Top subtle vignette (0% -> 15% height)
+    top_h = int(height * 0.15)
     for y in range(top_h):
-        alpha = int(125 * (1.0 - y / top_h) ** 1.7)
+        alpha = int(95 * (1.0 - y / top_h) ** 1.7)
         draw.line([(0, y), (width, y)], fill=(8, 12, 20, alpha))
 
-    # Bottom subtle vignette for subtitle readability (64% -> 100% height)
-    bot_start = int(height * 0.64)
+    # Bottom subtle vignette for subtitle readability (60% -> 100% height)
+    bot_start = int(height * 0.60)
     bot_h = height - bot_start
     for i in range(bot_h):
         y = bot_start + i
         alpha = int(165 * (i / bot_h) ** 1.5)
         draw.line([(0, y), (width, y)], fill=(8, 12, 20, alpha))
 
-    # Brand pill: @kimiabill
-    font_sz = max(16, int(width * 0.032))
-    font = _pick_font(FONT_BOLD_CANDIDATES, font_sz)
-    label = "KIMIABILL  •  SAINS NYATA"
-    bbox = draw.textbbox((0, 0), label, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    pad_x = int(width * 0.035)
-    pad_y = int(font_sz * 0.45)
-    pill_w = tw + pad_x * 2
-    pill_h = th + pad_y * 2
-    x0 = (width - pill_w) // 2
-    y0 = int(height * 0.065)
-
-    draw.rounded_rectangle(
-        [x0, y0, x0 + pill_w, y0 + pill_h],
-        radius=pill_h // 2,
-        fill=(12, 22, 36, 175),
-        outline=(56, 217, 255, 210),
-        width=max(2, width // 360),
-    )
-    draw.text(
-        (x0 + pad_x, y0 + pad_y - bbox[1]),
-        label,
-        font=font,
-        fill=(242, 249, 255, 255),
-    )
     img.save(out_png)
 
 

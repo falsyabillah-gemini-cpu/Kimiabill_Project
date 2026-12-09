@@ -501,10 +501,10 @@ export const ScientificMechanismCard: React.FC<Props> = ({
     <div
       style={{
         position: "absolute",
-        left: 60,
-        right: 60,
-        top: isFull ? 320 : 940,
-        transform: `translateY(${interpolate(enter, [0, 1], [32, 0])}px) scale(${interpolate(enter, [0, 1], [0.93, 1])})`,
+        left: 52,
+        right: 148,
+        top: isFull ? 285 : 740,
+        transform: `translateY(${interpolate(enter, [0, 1], [28, 0])}px) scale(${interpolate(enter, [0, 1], [0.93, 1])})`,
         opacity: enter,
         background: isFull ? "rgba(8, 15, 30, 0.86)" : "rgba(10, 18, 34, 0.84)",
         backdropFilter: "blur(10px)",

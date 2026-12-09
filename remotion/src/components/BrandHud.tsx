@@ -11,32 +11,8 @@ interface TopHudProps {
 }
 
 export const TopHud: React.FC<TopHudProps> = () => {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: 68,
-        left: 48,
-        pointerEvents: "none",
-      }}
-    >
-      {/* Minimal subtle channel handle only — anti-clutter layout (no stacked discipline/stage pills) */}
-      <div
-        style={{
-          background: "rgba(12, 20, 36, 0.58)",
-          border: "1.5px solid rgba(255, 255, 255, 0.45)",
-          color: "rgba(255, 255, 255, 0.92)",
-          fontSize: 19,
-          fontWeight: 800,
-          padding: "5px 14px",
-          borderRadius: 999,
-          letterSpacing: 0.3,
-        }}
-      >
-        @kimiabill
-      </div>
-    </div>
-  );
+  // Clean creator-first frameless look: zero generic AI top-left / top-right corner badges
+  return null;
 };
 
 export const HookTitleBanner: React.FC<{
@@ -48,8 +24,8 @@ export const HookTitleBanner: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Clean 0-3s hook card only (no stacked eyebrow badge), fading smoothly by 3.2s
-  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 150 } });
+  // Clean 0-3.2s Raymond-Chin/Ferry-Irwandi bold kinetic typography inside safe zone (clear of top, right rail, bottom UI)
+  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 170 } });
   const fadeOut = t > 2.7 ? interpolate(t, [2.7, 3.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
   if (fadeOut <= 0.02 || !title) return null;
 
@@ -57,26 +33,27 @@ export const HookTitleBanner: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 84,
-        right: 84,
-        top: 1020,
+        left: 64,
+        right: 148,
+        top: 760,
         opacity: enter * fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [20, 0])}px)`,
-        background: "rgba(11, 18, 33, 0.84)",
-        border: "3px solid rgba(255, 255, 255, 0.85)",
-        borderRadius: 22,
-        padding: "16px 24px",
-        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.55)",
-        textAlign: "center",
+        transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`,
+        background: "rgba(9, 14, 26, 0.80)",
+        borderLeft: "8px solid #FFD633",
+        borderRadius: 14,
+        padding: "16px 22px",
+        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.52)",
+        textAlign: "left",
         pointerEvents: "none",
       }}
     >
       <div
         style={{
           color: "#FFFFFF",
-          fontSize: 36,
+          fontSize: 38,
           fontWeight: 900,
-          lineHeight: 1.2,
+          lineHeight: 1.18,
+          letterSpacing: -0.3,
         }}
       >
         {title}
@@ -92,10 +69,10 @@ export const ClosingSubscribePill: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Appears only in the final ~1.4s for clean seamless loop
-  if (t < Math.max(0.5, durationSec - 1.45)) return null;
+  // Appears only in final ~1.25s safely above subtitles (bottom >= 580, left of right icon rail)
+  if (t < Math.max(0.5, durationSec - 1.35)) return null;
   const pop = spring({
-    frame: Math.max(0, Math.round((t - Math.max(0.5, durationSec - 1.45)) * fps)),
+    frame: Math.max(0, Math.round((t - Math.max(0.5, durationSec - 1.35)) * fps)),
     fps,
     config: { damping: 12, stiffness: 190 },
   });
@@ -104,23 +81,23 @@ export const ClosingSubscribePill: React.FC<{
     <div
       style={{
         position: "absolute",
-        bottom: 245,
-        left: 205,
-        right: 205,
-        transform: `scale(${0.88 + 0.12 * pop})`,
-        background: "#EE425C",
-        border: "4px solid #FFFFFF",
-        borderRadius: 999,
-        padding: "12px 20px",
+        bottom: 585,
+        left: 110,
+        right: 165,
+        transform: `scale(${0.90 + 0.10 * pop})`,
+        background: "rgba(238, 66, 92, 0.94)",
+        border: "3px solid #FFFFFF",
+        borderRadius: 14,
+        padding: "10px 18px",
         textAlign: "center",
         color: "#FFFFFF",
-        fontSize: 23,
+        fontSize: 22,
         fontWeight: 900,
         boxShadow: "0 12px 26px rgba(0,0,0,0.48)",
         pointerEvents: "none",
       }}
     >
-      {requestedBy ? `🔔 SUBSCRIBE • NEXT REQUEST KAMU!` : `🔔 SUBSCRIBE • SAINS TIAP HARI!`}
+      {requestedBy ? `🔔 SUBSCRIBE • NEXT REQUEST KAMU!` : `🔔 SUBSCRIBE • KIMIABILL SAINS`}
     </div>
   );
 };

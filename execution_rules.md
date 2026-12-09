@@ -28,17 +28,23 @@ Dokumen ini adalah **konstitusi produksi permanen** untuk seluruh sub-agent, scr
 
 ---
 
-## B. Aturan Scriptwriter Long-Form
+## B. Aturan Scriptwriter & Visual Long-Form (Gaya Raymond Chin & Ferry Irwandi)
 1. **Spoken Engagement Trigger:**
    - Pertanyaan pemantik komentar (voting topik episode berikutnya atau pertanyaan pengalaman penonton) **wajib diucapkan di 10 detik terakhir naskah lisan**, bukan hanya ditaruh di deskripsi.
 2. **Dual-Script TTS:**
    - Seluruh naskah Long-form wajib menerapkan sanitasi ejaan fonetik `TTS_SCRIPT` dan penandaan `ONSCREEN_TEXT` untuk istilah teknis & satuan.
+3. **Style Font, Peletakkan, Transisi & Footage Long-Form (`1920×1080`, 16:9):**
+   - **Tipografi Gaya Raymond Chin / Ferry Irwandi:** Gunakan geometric sans-serif modern tegas (**Montserrat / Plus Jakarta Sans Bold–ExtraBold**). Tampilkan **kinetic big keyword** (`1–3` kata kunci besar `80–120px` putih + aksen kuning `#FFD633` / merah `#EE425C` di sepertiga layar atau tengah bersih, BUKAN di pojok kiri/kanan atas). Subtitle/lower-third opsional diletakkan bersih di bawah (`8–10%` margin bawah) tanpa kotak raksasa.
+   - **Zero Tulisan Pojok Kiri/Kanan Atas Bergaya Template AI ("style gemini"):** DILARANG menaruh badge/pill teks permanen di pojok kiri atas atau pojok kanan atas! Penanda bab/konteks hanya muncul sebagai *kinetic chapter card* singkat (`1.5–2 dtk`) saat transisi bab lalu bersih kembali.
+   - **Rasio Footage Real >= 85% + Transisi Cepat:** Minimal **85%** visual berasal dari **video footage nyata / dokumentasi lab / B-roll asli** (maksimal `<= 15%` animasi diagram mikroskopis). Gunakan **hard cut / J-cut / L-cut / whip-slide cepat (`0.15–0.25 dtk`)** dengan SFX whoosh/riser, hindari *crossfade* lambat yang bikin mengantuk.
+   - **Wajib Animasi Pada Setiap Foto:** DILARANG menampilkan foto statis/diam! Setiap foto yang dipakai sebagai footage wajib diberi **dynamic Ken Burns motion (zoom in/out + pan horizontal/diagonal + highlight animasi)** agar selalu bergerak dan menjaga atensi.
 
 ---
 
-## C. Aturan Visual & Layout Shorts
-- **Anti-Clutter Layout:** Maksimal **1 visual/animasi utama** yang bersih + subtitle kontras per frame.
-- Dilarang menumpuk badge akun besar, tag topik/disiplin, banner tahapan, kotak infografis, dan maskot sekaligus dalam 1 frame.
+## C. Aturan Visual, Safe Zone & Layout Shorts (`1080×1920`, 9:16)
+- **Strict YouTube Shorts Safe Zone:** Subtitle, diagram mekanistik, dan kartu hook DILARANG berada di zona UI YouTube Shorts (bawah `< 24%` / `< 460px` area judul-komentar, kanan `< 14%` / `< 148px` area tombol Like-Komentar-Share, dan atas `< 12%` / `< 230px`).
+- **Zero Badge Pojok Kiri/Kanan Atas:** Frame Shorts bebas dari pill/badge sudut kiri-atas dan kanan-atas bergaya template AI.
+- **Anti-Clutter Layout & >= 85% Real Footage:** Maksimal **1 visual/animasi utama** yang bersih + subtitle kontras per frame (`bottom: 460px`, `right: 148px`). Prioritaskan video real nyaris penuh (`>= 85%`) + foto wajib beranimasi **Ken Burns multi-gerak**; maskot dinonaktifkan (`enabled: false`).
 
 ---
 
@@ -59,7 +65,7 @@ Dokumen ini adalah **konstitusi produksi permanen** untuk seluruh sub-agent, scr
 ## E. QC Gatekeeper (`src/tools/qa_gate.py::evaluate_5_gate_qc`)
 Setiap draft Shorts maupun Long-form wajib lolos 5 gerbang berikut sebelum render/upload (`PASS` atau `REJECT` + revisi otomatis):
 1. **GATE 1 — Akurasi Sains:** Tolak klaim absolut keliru (mis. menyebut heksagon sebagai "satu-satunya" bangun beraturan tanpa celah) atau placeholder terlarang.
-2. **GATE 2 — Sinkronisasi Visual & Layout:** Tolak jika `visual_cue` / aset tidak sinkron dengan narasi atau layout Shorts bertumpuk (`clutter`).
+2. **GATE 2 — Sinkronisasi Visual, Safe Zone & Layout:** Tolak jika `visual_cue` / aset tidak sinkron dengan narasi, layout Shorts bertumpuk (`clutter`), memakai badge pojok AI/maskot, elemen penting masuk area judul/komentar YT, atau foto tampil statis tanpa gerakan.
 3. **GATE 3 — Kelancaran TTS:** Tolak jika istilah asing/satuan mentah masih lolos ke `TTS_SCRIPT` atau terdapat kata berulang/tawa teks.
 4. **GATE 4 — Retensi & Durasi:** Tolak Shorts jika > 50 detik, tanpa payoff tuntas, atau CTA penutup > 8 kata; tolak Long-form jika tidak ada pertanyaan komentar lisan di 10 detik terakhir.
 5. **GATE 5 — Packaging, Typo & Jadwal:** Tolak jika ada typo, judul kepanjangan / memakai suffix seri, kode episode tidak konsisten, atau melanggar jeda anti-kanibalisasi 2 hari.

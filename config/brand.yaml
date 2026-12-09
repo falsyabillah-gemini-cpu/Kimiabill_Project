@@ -37,13 +37,16 @@ video:
   visual_cue_interval_sec: [3, 4]
   visual_policy:
     real_footage_only: true
+    real_footage_min_ratio: 0.85
+    dynamic_photo_ken_burns: true
+    no_corner_badges: true
     no_full_animation: true
     mechanistic_overlay: true
     anti_clutter_layout: true
     max_primary_visuals_per_frame: 1
     fullscreen_9_16: true
     overlay_style: "clean_single_visual"
-    overlay_policy: "Real footage full-screen 9:16 bersih dengan maksimal 1 visual/animasi utama + subtitle kontras, bebas penumpukan badge/banner/maskot"
+    overlay_policy: "Real footage full-screen >=85% dengan foto wajib bergerak (Ken Burns zoom/pan), bebas watermark/badge pojok kiri-kanan atas, dan aman dari UI judul/komentar YT"
   mascot:
     enabled: false
     style: "option_b_duo"
@@ -51,7 +54,9 @@ video:
     poses: ["curious", "explain", "celebrate"]
   safe_zone:
     top_margin_pct: 12
-    bottom_margin_pct: 22
+    bottom_margin_pct: 24
+    left_margin_pct: 7
+    right_margin_pct: 14
     side_margin_pct: 7
 
 voice:

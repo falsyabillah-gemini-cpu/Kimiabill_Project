@@ -111,19 +111,34 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
   const isLast = sceneIdx === totalScenes - 1;
   const isRemotionFull = segment.visual_mode === "remotion_full_science";
 
-  // Smooth Ken-Burns scale on real footage (micro motion keeps Shorts retention crisp)
+  // Dynamic Ken-Burns scale + directional pan so real clips & photo stills always feel alive
   const motionScale =
     segment.motion === "slow_zoom_out"
-      ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.1, 1.0])
+      ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.16, 1.02])
       : segment.motion === "static"
-        ? 1.02
-        : interpolate(frame, [0, Math.max(1, durationInFrames)], [1.0, 1.09]);
+        ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.04, 1.11])
+        : interpolate(frame, [0, Math.max(1, durationInFrames)], [1.02, 1.15]);
 
-  // Quick 6-frame slide/fade entrance for pattern interrupt transitions
+  const panX =
+    sceneIdx % 3 === 1
+      ? interpolate(frame, [0, Math.max(1, durationInFrames)], [-18, 18])
+      : sceneIdx % 3 === 2
+        ? interpolate(frame, [0, Math.max(1, durationInFrames)], [18, -18])
+        : 0;
+  const panY =
+    sceneIdx % 2 === 0
+      ? interpolate(frame, [0, Math.max(1, durationInFrames)], [10, -10])
+      : interpolate(frame, [0, Math.max(1, durationInFrames)], [-8, 8]);
+
+  // Crisp 5-frame slide/snap pattern-interrupt transition between scenes
   const wipeProgress =
     sceneIdx > 0
-      ? interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" })
+      ? interpolate(frame, [0, 5], [0, 1], { extrapolateRight: "clamp" })
       : 1;
+  const cutSnapScale =
+    sceneIdx > 0
+      ? interpolate(frame, [0, 6], [1.05, 1.0], { extrapolateRight: "clamp" })
+      : 1.0;
 
   const startFromFrames = Math.max(0, Math.round((segment.footage_start_offset || 0) * fps));
 
@@ -132,6 +147,7 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
       style={{
         overflow: "hidden",
         opacity: wipeProgress,
+        transform: `scale(${cutSnapScale})`,
       }}
     >
       {/* Layer 1: Either Real Footage OR Full Remotion Scientific Simulation Backdrop */}
@@ -147,7 +163,7 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              transform: `scale(${motionScale})`,
+              transform: `scale(${motionScale}) translate(${panX}px, ${panY}px)`,
             }}
           />
           {/* Top & Bottom subtle readability vignettes */}

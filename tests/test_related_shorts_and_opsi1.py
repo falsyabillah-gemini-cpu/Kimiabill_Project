@@ -328,6 +328,30 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                     gap = abs((dts[1].date() - dts[0].date()).days)
                     self.assertGreaterEqual(gap, 4, msg=f"{code} gap too small: {gap} days ({dts})")
 
+    def test_visual_upgrade_safe_zone_ken_burns_and_no_corner_badges(self) -> None:
+        from src.state import SubtitleChunk
+        from src.tools.asset_scout import _build_dynamic_photo_ken_burns_vf
+        from src.tools.video_renderer import _write_ass_subtitles
+
+        with tempfile.TemporaryDirectory() as td:
+            ass_path = Path(td) / "test.ass"
+            _write_ass_subtitles([SubtitleChunk(start=0.0, end=2.0, text="Contoh subtitle aman")], ass_path, 1080, 1920)
+            ass_txt = ass_path.read_text(encoding="utf-8")
+            # Default style line carries MarginL >= 70, MarginR >= 150, MarginV >= 460 (24%)
+            self.assertIn(",2,70,151,461,1", ass_txt)
+
+        # All 4 Ken Burns photo motion presets should be distinct and active (1440:2560 upscale)
+        vfs = {_build_dynamic_photo_ken_burns_vf(seed, 120) for seed in ("a", "b", "c", "d")}
+        self.assertEqual(len(vfs), 4)
+        self.assertTrue(all("1440:2560" in vf and "zoompan=" in vf for vf in vfs))
+
+        # Remotion HUD & Captions strict safe zone & zero corner badge check
+        brand_hud = (rq.BASE_DIR / "remotion" / "src" / "components" / "BrandHud.tsx").read_text(encoding="utf-8")
+        captions_tsx = (rq.BASE_DIR / "remotion" / "src" / "components" / "KaraokeCaptions.tsx").read_text(encoding="utf-8")
+        self.assertIn("return null;", brand_hud)
+        self.assertIn("bottom: 460", captions_tsx)
+        self.assertIn("right: 148", captions_tsx)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -966,10 +966,7 @@ def render_hybrid_korosi_video(
                 draw = ImageDraw.Draw(canvas)
                 draw_diagonal_wipe(draw, local_t / 0.32, width, height)
 
-            # Persistent @kimiabill brand pill always cleanly on top
-            draw = ImageDraw.Draw(canvas)
-            draw_brand_pill(draw, fonts)
-
+            # Keep top corners completely clean (no generic AI corner badges)
             proc.stdin.write(canvas.tobytes())
     finally:
         proc.stdin.close()
@@ -2171,8 +2168,8 @@ def _draw_loop_subscribe_pill(
     )
     _draw_label_pill(
         draw,
-        540,
-        1255,
+        500,
+        1240,
         cta_txt,
         fonts["tiny_bold"],
         bg=RED,
@@ -2180,7 +2177,7 @@ def _draw_loop_subscribe_pill(
         outline=YELLOW,
         pad_x=22,
         pad_y=10,
-        max_w=920,
+        max_w=820,
     )
 
 
@@ -2228,16 +2225,12 @@ def render_hybrid_science_video(
         except Exception:
             cover_overlay_img = None
 
-    # Pre-render static chrome ONCE per render (bottom scrim + brand pill + mascot watermark + discipline pill)
+    # Pre-render static subtle bottom scrim ONLY (zero top-left/top-right AI corner badges or watermarks)
     base_hud = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
     bsd = ImageDraw.Draw(base_hud)
-    for y in range(1240, canvas_h, 4):
-        a = int(190 * ((y - 1240) / (canvas_h - 1240)) ** 1.3)
+    for y in range(1180, canvas_h, 4):
+        a = int(190 * ((y - 1180) / (canvas_h - 1180)) ** 1.3)
         bsd.rectangle([0, y, canvas_w, y + 4], fill=(10, 14, 26, a))
-    wm_pill_icon, wm_corner_stamp = _load_watermark_badges()
-    draw_brand_pill(bsd, fonts)
-    draw_mascot_watermark(base_hud, wm_pill_icon, wm_corner_stamp)
-    _draw_discipline_pill(bsd, plan.discipline, fonts, section_tag=getattr(plan, "section_tag", "REGULER"))
 
     escaped_ass = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
     if is_final:
