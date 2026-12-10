@@ -1178,5 +1178,42 @@
     "publish_mode": "public",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261210_1821",
+    "published_at": "2026-12-10T19:18:33+07:00",
+    "published_at_wib": "2026-12-10T19:18:33+07:00",
+    "title": "Bahaya Rahasia Pemanis Nol Kalori",
+    "topic_slug": "bahaya-pemanis-nol-kalori",
+    "source_url": "https://www.sciencedaily.com/releases/2026/12/261203013104.htm",
+    "keywords": [
+      "bahaya",
+      "pemanis",
+      "nol",
+      "kalori",
+      "disrupsi",
+      "mikrobioma",
+      "usus",
+      "respon",
+      "metabolik",
+      "glukosa",
+      "akibat",
+      "sukralosa",
+      "diwariskan"
+    ],
+    "topic_bucket": "research",
+    "discipline": "medisinal",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/i7WMbBv90b8",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1C_IHcpz3C0R9frgot7v54fZP7pjkn4zD",
+    "qa_score": null,
+    "duration_sec": 38.1,
+    "hook_line": "",
+    "revisions_used": 1,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
