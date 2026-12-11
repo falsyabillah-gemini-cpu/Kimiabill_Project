@@ -264,5 +264,41 @@
     "scheduled_date_wib": "2026-12-21",
     "scheduled_publish_iso": "2026-12-21T19:00:00+07:00",
     "uploaded_at_wib": "2026-12-09T18:35:49+07:00"
+  },
+  {
+    "file_id": "16DzfYOsJjSGEhblywZ87R9hqp9WSZOL-",
+    "filename": "BM06__Logam_Ini_Meleleh_di_Tangan_dan_Bikin_Aluminium_Remuk.mp4",
+    "series": "Bedah Material",
+    "episode_code": "BM06",
+    "title": "Logam Ini Meleleh di Tangan & Hancurkan Aluminium!",
+    "youtube_video_id": "ZLM6SufjocI",
+    "youtube_url": "https://www.youtube.com/watch?v=ZLM6SufjocI",
+    "tags": [
+      "sains",
+      "kimiabill",
+      "bedahmaterial",
+      "kimia",
+      "eksperimen",
+      "teknologimaterial",
+      "sciencefacts",
+      "edukasi",
+      "bedah material",
+      "logam",
+      "meleleh",
+      "tangan",
+      "aluminium",
+      "teknologi material",
+      "inovasi teknologi"
+    ],
+    "pinned_comment": "Pernah lihat Galium? Mau kita bahas material aneh apa lagi di video selanjutnya? Tulis di kolom komentar ya! Jangan lupa Subscribe!",
+    "comment_posted": false,
+    "seo_enriched": true,
+    "playlist_sync": {
+      "ok": false,
+      "reason": "no_youtube_oauth"
+    },
+    "scheduled_date_wib": "2026-12-30",
+    "scheduled_publish_iso": "2026-12-30T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-11T18:22:38+07:00"
   }
 ]
