@@ -5,15 +5,17 @@ on:
     # Slot Siang (target tayang 12:00 WIB) — menit ganjil anti-antrean cron global:
     - cron: "13 4 * * *"   # 11:13 WIB: Pengingat Audit jika belum direspons
     - cron: "37 4 * * *"   # 11:37 WIB: AI Chief Editor Blind Audit Fallback
+    - cron: "20 5 * * *"   # 12:20 WIB: Auto-post komentar pertama CTA setelah slot siang tayang
     # Slot Malam (target tayang 19:00 WIB) — menit ganjil anti-antrean cron global:
     - cron: "13 11 * * *"  # 18:13 WIB: Pengingat Audit jika belum direspons
     - cron: "37 11 * * *"  # 18:37 WIB: AI Chief Editor Blind Audit Fallback
+    - cron: "20 12 * * *"  # 19:20 WIB: Auto-post komentar pertama CTA setelah slot malam tayang
   repository_dispatch:
     types: [telegram_approve, telegram_ai_audit, telegram_save_backup, telegram_reject_use_backup, scheduled_reminder, scheduled_ai_audit]
   workflow_dispatch:
     inputs:
       action:
-        description: "Aksi audit (ai_audit / approve / reminder / save_backup / reject_use_backup)"
+        description: "Aksi audit (ai_audit / approve / reminder / save_backup / reject_use_backup / post_comments_only)"
         required: false
         default: "ai_audit"
         type: choice
@@ -23,6 +25,7 @@ on:
           - reminder
           - save_backup
           - reject_use_backup
+          - post_comments_only
       episode_id:
         description: "Opsional: Episode ID spesifik (kosong = draft aktif terbaru)"
         required: false
@@ -116,7 +119,9 @@ jobs:
           manual_action = os.environ.get("DISPATCH_ACTION", "ai_audit")
           ep_id = os.environ.get("EPISODE_ID", "").strip()
 
-          if (ev == "schedule" and cron in ("13 4 * * *", "13 11 * * *")) or (ev == "repository_dispatch" and ev_action == "scheduled_reminder") or (ev == "workflow_dispatch" and manual_action == "reminder"):
+          if (ev == "schedule" and cron in ("20 5 * * *", "20 12 * * *")) or (ev == "workflow_dispatch" and manual_action == "post_comments_only"):
+              res = {"ok": True, "action": "post_comments_only"}
+          elif (ev == "schedule" and cron in ("13 4 * * *", "13 11 * * *")) or (ev == "repository_dispatch" and ev_action == "scheduled_reminder") or (ev == "workflow_dispatch" and manual_action == "reminder"):
               res = send_pending_review_reminder()
           elif (ev == "repository_dispatch" and ev_action == "telegram_approve") or (ev == "workflow_dispatch" and manual_action == "approve"):
               res = handle_telegram_approve(ep_id, by_ai=False)

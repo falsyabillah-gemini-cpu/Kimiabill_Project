@@ -113,3 +113,49 @@ Dokumen ini disiapkan sebagai paket eksekusi langsung untuk memperbaiki metadata
   - **GATE 3 (Kelancaran TTS):** `PASS` — `decaf` -> `"dikaf"`, `kafein` -> `"ka-fe-in"`, `BAB` -> `"B-A-B"`, `gastrin` -> `"gas-trin"`, `kolesistokinin` -> `"ko-le-sis-to-ki-nin"`, `gastrokolik` -> `"gas-tro-ko-lik"`.
   - **GATE 4 (Retensi & Durasi):** `PASS` — `93` kata (`~38` detik < `50` detik), plot twist terjawab tuntas (anti-cliffhanger), soft bridge `8` kata (`<= 8` kata / `<= 2` detik).
   - **GATE 5 (Packaging & Typo):** `PASS` — Judul `36` karakter (`<= 45`), bebas suffix seri, diksi pencarian alami (`mules / kebelet BAB`), nol typo.
+
+---
+
+## BAGIAN 3: PAKET PERBAIKAN LIVE (`10–11 DES`) & JADWAL MENDATANG (`12 DES – 07 JAN`)
+
+### A. Perbaikan Wajib Hari Ini di YouTube Studio (`10–11 Des`)
+Meniru pola `sfP8kGn3TIw` (*"Seringan Udara, Serapuh Biskuit Kaca!"* → tembus `1.043` views), segera ganti judul 3 video live berikut agar CTR & distribusi *Shorts Feed* terangkat:
+
+| Video ID | Jenis | Judul Saat Ini (Masalah) | Rekomendasi Judul Baru (Siap Copy-Paste) | Panjang | Video Terkait (`Related Video`) |
+|---|---|---|---|---|---|
+| `A2e3AHu_ipk` | Shorts (`11 Des`) | `Benda Ini Kebal Tapi Rapuh` *(terlalu samar)* | `Kaca Anti Peluru Pecah Cuma Dicubit!` | `37` kar | `https://www.youtube.com/watch?v=dmyQFPxDGAQ` |
+| `WheOqvrNd_c` | Shorts (`10 Des`) | `Ilmuwan Ini Sengaja Hirup Racun` *(abstrak, 77 views)* | `Nekat Hirup Racun Timbal Demi Eksperimen!` | `41` kar | `https://www.youtube.com/watch?v=ivjyxFA9a5M` |
+| `dmyQFPxDGAQ` | Long-Form (`09 Des`) | `Kaca Kebal Peluru... \| Bedah Material #1` *(ada suffix)* | `Kaca Kebal Peluru Meledak Cuma Dicubit? Ini Sainsnya!` | `52` kar | *(Tambahkan ke Playlist `Bedah Material \| Kimiabill`)* |
+
+---
+
+### B. Revisi Judul Tajam (`<= 45` Karakter) untuk Batch Terjadwal (`12 Des 2026 – 07 Jan 2027`)
+Semua judul di bawah sudah bebas suffix seri, menyebut objek nyata yang memicu rasa penasaran tinggi, serta memisahkan pasangan **kembar** (`BM03` & `DS07`):
+
+| Tanggal (`12:00 WIB`) | Kode | Video ID | Judul Lama | Judul Baru (`<= 45` kar, Siap Paste) | Karakter | Tautan `Video Terkait` |
+|---|---|---|---|---|---|---|
+| `12 Des` (Sab) | `SJ02` P1 | `gGOhdlTOvyY` | `Cara Bikin Roti Dari Udara` | `Kimia Ini Bikin Makanan Dari Udara!` | `35` | `onW3Xc1Chf4` |
+| `13 Des` (Min) | `BM03` P1 | `gAQtgGTVSec` | `Logam Ini Bisa Sembuh Sendiri` *(kembar P2)* | `Logam Nitinol Bengkok? Kena Panas Sembuh!` | `41` | `VQn7OiNbgjs` |
+| `15 Des` (Sel) | `SJ03` P1 | `Sh9PkND4tvA` | `Kenapa Radium Menggantikan Kalsium Tulang` | `Kuas Cat Radium Ini Bikin Tulang Keropos!` | `41` | `pWhdSVGDUYY` |
+| `16 Des` (Rab) | `BM02` P2 | `rfYu_V-4wKI` | `Rahasia Layar HP Tahan Banting` | `Trik Kaca Pangeran Jadi Layar Anti Pecah!` | `41` | `dmyQFPxDGAQ` |
+| `17 Des` (Kam) | `SJ04` P1 | `GShNCyJ_mlE` | `Dokter Penemu Klorin Masuk Rumah Sakit Jiwa?` | `Larutan Klorin Ini Selamatkan Jutaan Ibu!` | `41` | `5LLnf8EpMwo` |
+| `18 Des` (Jum) | `BM04` P1 | `2KIsHTcDL0c` | `Keajaiban Atom Karbon Paling Kuat` | `Isi Pensil 200x Lebih Kuat Dari Baja!` | `37` | `RyOeIdtRYVU` |
+| `19 Des` (Sab) | `SJ05` P1 | `L-Jcc44VdQQ` | `Molekul Kembar Berbeda Nasib` | `Molekul Kembar: Satu Obat, Satu Racun!` | `39` | `p8Y6N8Q9hS8` |
+| `20 Des` (Min) | `BM03` P2 | `An4LsfaZKMY` | `Logam Ajaib Yang Bisa Sembuh Sendiri` | `Kenapa Mobil Tak Pakai Logam Anti Penyok?` | `41` | `VQn7OiNbgjs` |
+| `22 Des` (Sel) | `SJ01` P2 | `xucUUWj3jrw` | `Ilmuwan Ini Hampir Merusak Bumi` | `Penemu Bensin Timbal Nyaris Rusak Bumi!` | `40` | `ivjyxFA9a5M` |
+| `23 Des` (Rab) | `BM04` P2 | `lCDUJdnSMtk` | `Baterai Grafena Super Canggih Tapi Langka` | `Kenapa HP Belum Pakai Baterai Grafena?` | `39` | `RyOeIdtRYVU` |
+| `24 Des` (Kam) | `SJ02` P2 | `PN2yYvzfWkE` | `Penyelamat Dunia Sekaligus Pembunuh Massal` | `Nobel Penyelamat Dunia yang Bikin Racun?` | `40` | `onW3Xc1Chf4` |
+| `25 Des` (Jum) | `BM05` P1 | `G6YFDwrOyvU` | `Benda Ini Menelan Semua Cahaya` | `Hitam 99,9% Cahaya! Benda Ini Bak Lubang` | `40` | `TdOBcNYyrAU` |
+| `26 Des` (Sab) | `SJ03` P2 | `JjI5_vMRvO8` | `Kisah Tragis Pekerja Cat Beracun` | `Gugatan Radium Girls yang Ubah Dunia!` | `37` | `pWhdSVGDUYY` |
+| `27 Des` (Min) | `SJ04` P2 | `W4CzNvg-Hu0` | `Dokter Ini Dituduh Gila` | `Disuruh Cuci Tangan, Dokter Ini Dituduh!` | `40` | `5LLnf8EpMwo` |
+| `29 Des` (Sel) | `BM05` P2 | `9eUj51jxOTg` | `Kenapa Mobil Ini Dilarang Vantablack?` | *(Sudah kuat — pertahankan)* | `38` | `TdOBcNYyrAU` |
+| `30 Des` (Rab) | `SJ05` P2 | `0MCoZ1O7f0M` | `Aksi Berani Penyelamat Jutaan Bayi` | `1 Penolakan Dokter Selamatkan Jutaan Bayi` | `41` | `p8Y6N8Q9hS8` |
+| `31 Des` (Kam) | `DS07` P1 | `7fwJBZLCBs8` | `Sering Kaget Kayak Jatuh Pas Tidur?` *(kembar P2)* | `Kaget Saat Tidur? Otak Kira Kamu Jatuh!` | `39` | `6YUhwbx4l4Q` |
+| `01 Jan` (Jum) | `BM06` P1 | `y7crnRrgHF0` | `Logam Meleleh Cuma Kena Tangan!` | *(Upload Long-Form `BM06` Rabu `30 Des 19:00`!)* | `32` | *(`BM06` belum ada)* |
+| `02 Jan` (Sab) | `DS08` P1 | `mPBfyxjXWcM` | `500 Juta Sel Saraf Sembunyi di Perut!` | *(Sudah kuat — pertahankan)* | `38` | `qvMC22c_NuU` |
+| `03 Jan` (Min) | `BM06` P2 | `ZUJDAFL0hpo` | `Logam Cair Penghancur Pesawat Terbang!` | *(Tautkan setelah `BM06` Long-Form tayang)* | `39` | *(`BM06` belum ada)* |
+| `05 Jan` (Sel) | `DS07` P2 | `pQDST6AzSOM` | `Kenapa Sering Kaget Jatuh Pas Tidur?` *(kembar P1)* | `Insting Purba di Balik Kaget Saat Tidur!` | `40` | `6YUhwbx4l4Q` |
+| `07 Jan` (Kam) | `DS08` P2 | `cqP302_ZBjc` | `Gugup Malah Mules? Ini Sebabnya!` | *(Sudah kuat — pertahankan)* | `33` | `qvMC22c_NuU` |
+
+> **Catatan Penting `BM06` (`01 & 03 Jan`):** Segera masukkan video Long-Form `BM06__...mp4` ke Google Drive `Long_Form_Ready` **sebelum Rabu `30 Des 2026`** agar pasangan *Video Terkait* tersedia saat kedua Short `BM06` tayang!
+

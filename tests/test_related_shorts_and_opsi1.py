@@ -252,8 +252,8 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(qc_lf_bad["gates"]["gate4_retention_duration"]["status"], "REJECT")
 
     def test_rebalance_scheduled_related_shorts_fixes_consecutive_episodes(self) -> None:
-        # Force an un-spaced stacked fixture on Dec 10-30 so test stays deterministic even after live DB is rebalanced
-        live_rows = json.loads((rq.BASE_DIR / "data" / "related_shorts_uploaded.json").read_text(encoding="utf-8"))
+        # Force an un-spaced stacked fixture on Dec 10-30 so test stays deterministic even after live DB grows
+        live_rows = json.loads((rq.BASE_DIR / "data" / "related_shorts_uploaded.json").read_text(encoding="utf-8"))[:20]
         lf_rows = json.loads((rq.BASE_DIR / "data" / "longform_uploaded.json").read_text(encoding="utf-8"))
         stacked_dates = [
             "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13",
