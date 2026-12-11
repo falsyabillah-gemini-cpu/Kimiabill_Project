@@ -2,6 +2,12 @@ name: Kimiabill Check Google Apps Script Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      max_results:
+        description: "Number of recent uploads to inspect via get_youtube_stats (max 25)"
+        required: false
+        default: "2"
+        type: string
 
 jobs:
   verify-apps-script:
@@ -21,6 +27,7 @@ jobs:
         env:
           GDRIVE_WEBHOOK_URL: ${{ secrets.GDRIVE_WEBHOOK_URL }}
           GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
+          MAX_RESULTS: ${{ inputs.max_results || '2' }}
         run: |
           python - <<'PY'
           import json
@@ -36,6 +43,7 @@ jobs:
 
           url = _normalize_webhook_url(raw_url)
           token = os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
+          max_res = min(25, max(2, int(os.environ.get("MAX_RESULTS", "2") or "2")))
 
           # 1. Check doGet
           g = requests.get(url, timeout=30)
@@ -44,7 +52,7 @@ jobs:
           # 2. Check get_youtube_stats -> YouTube Data API + Analytics + Comments + Countries breakdown
           p_yt = requests.post(
               url,
-              json={"action": "get_youtube_stats", "token": token, "max_results": 2},
+              json={"action": "get_youtube_stats", "token": token, "max_results": max_res},
               timeout=45,
           ).json()
           ch = p_yt.get("channel", {})
@@ -62,6 +70,18 @@ jobs:
               "recent_comments_count": len(p_yt.get("recent_comments", [])),
           }
           print("2. get_youtube_stats check:", json.dumps(yt_summary, ensure_ascii=False))
+          for v in p_yt.get("videos", []):
+              print("   VID:", json.dumps({
+                  "id": v.get("video_id"),
+                  "pub": v.get("published_at"),
+                  "views": v.get("views"),
+                  "likes": v.get("likes"),
+                  "comments": v.get("comments"),
+                  "avg_sec": v.get("avg_view_duration_sec"),
+                  "avg_pct": v.get("avg_view_percentage"),
+                  "subs": v.get("subscribers_gained"),
+                  "title": v.get("title"),
+              }, ensure_ascii=False))
 
           # 3. Non-destructive check that new post_comment & set_thumbnail actions exist in deployed script
           p_cmt = requests.post(url, json={"action": "post_comment", "token": token}, timeout=30).json()
