@@ -1056,5 +1056,44 @@
     "scheduled_publish_iso": "2027-01-01T12:00:00+07:00",
     "day_label": "Jum",
     "uploaded_at_wib": "2026-12-10T11:29:18+07:00"
+  },
+  {
+    "file_id": "102aR9ZwpTYHVRuaAqloKREoXPJ2CET4g",
+    "filename": "BM06__Part2__Kenapa_Galium_Dilarang_Masuk_Pesawat.mp4",
+    "episode_id": "ep_20261211_1118_rel1",
+    "episode_code": "BM06",
+    "title": "Logam Cair Penghancur Pesawat Terbang!",
+    "series": "Bedah Material",
+    "youtube_video_id": "ZUJDAFL0hpo",
+    "youtube_url": "https://youtube.com/shorts/ZUJDAFL0hpo",
+    "studio_edit_url": "https://studio.youtube.com/video/ZUJDAFL0hpo/edit",
+    "matched_longform": null,
+    "tags": [
+      "sains",
+      "edukasisains",
+      "kimia",
+      "eksperimen",
+      "faktaunik",
+      "ilmupengetahuan",
+      "materialscience",
+      "shorts",
+      "kimiabill",
+      "bedah material",
+      "galium",
+      "dilarang",
+      "masuk",
+      "pesawat",
+      "teknologi material"
+    ],
+    "pinned_comment": "Tim baru tahu galium sebahaya ini atau sudah lama dengar? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!",
+    "comment_posted": false,
+    "playlist_sync": {
+      "ok": false,
+      "reason": "no_youtube_oauth"
+    },
+    "scheduled_date_wib": "2027-01-03",
+    "scheduled_publish_iso": "2027-01-03T12:00:00+07:00",
+    "day_label": "Min",
+    "uploaded_at_wib": "2026-12-11T11:19:14+07:00"
   }
 ]
