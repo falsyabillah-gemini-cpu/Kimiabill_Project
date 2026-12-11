@@ -232,8 +232,8 @@ def _package_longform_copy(
     )
     raw_tags: list[str] = []
     pinned_cmt = (
-        f"Menurutmu bagian mana paling mengejutkan dari pembahasan {topic_hint} ini? "
-        "Atau topik sains apa lagi yang wajib kita bedah minggu depan? Tulis di komentar & Subscribe!"
+        f"Bagian mana dari pembahasan {topic_hint} ini yang paling bikin kamu kaget? "
+        "Tulis di bawah sekalian kasih ide topik sains berikutnya ya!"
     )
 
     try:
@@ -248,7 +248,7 @@ def _package_longform_copy(
                 "- `title`: **<= 60 chars** (max 6-9 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). Use concrete contrast & natural Indonesian search diction (e.g. '99% Udara Kebal Api 1.000°C!', 'Kenapa Kopi Bikin Kebelet BAB?').\n"
                 "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning high-value real-world tech/health/industry applications.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech tags.\n"
-                "- `pinned_comment`: Engaging viewer discussion prompt / binary vote matching the spoken question in the final 10s of the video + 'Jangan lupa Subscribe!' (NEVER use 'follow')."
+                "- `pinned_comment`: ONE casual, human-sounding conversation question or next-episode vote matching the spoken question in the final 10s of the video (NEVER sound spammy/robotic, NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],

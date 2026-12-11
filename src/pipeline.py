@@ -455,18 +455,19 @@ def run_agent_1_to_3(
             "You are Agent 1 (Viral Pure-Science Trend Scout) for Kimiabill. "
             "Cover strictly pure science phenomena across: kimia, fisika, matematika, medisinal, biologi. "
             f"{req_a1_note}{karat_a1_note}{kitchen_a1_note}"
-            "CEO & AGENT 8 PERFORMANCE DIRECTIVE:\n"
-            "- Channel data shows **Medisinal, Kimia praktis (kehidupan sehari-hari / DAPUR), and counterintuitive paradoxes** achieve the highest views (~1,300+ views vs 0-20 for repeated/generic topics).\n"
+            "CEO & AGENT 8 PERFORMANCE DIRECTIVE (DATA-DRIVEN):\n"
+            "- Live Studio DB proves **Kimia (avg 1,261 views), Biologi (avg 1,183 views, 58% retention), and Medisinal (avg 1,072 views, highest likes)** around **human body sensations, hidden everyday dangers, and kitchen science** are our strongest performers (~1,300+ views).\n"
+            "- STRICTLY AVOID dry abstract scientist biographies or vague teaser words ('Benda Ini...', 'Ilmuwan Ini...') — titles MUST name the concrete surprising object/sensation.\n"
             f"- 5-DISCIPLINE BALANCE ({disc_counts_str or 'cek history'}): **Prioritaskan disiplin yang paling sedikit jumlah videonya: `{', '.join(underrep_discs[:2])}`** (jangan biarkan Matematika = 0!) bila sesuai slot / tidak bertabrakan dengan request penonton.\n"
             "- If `PETA TOPIK AGENT 8` is present in `weekly_growth_directives`, honor it strongly unless already covered.\n"
             "TOPIC RATIO 70/30 RULE (MANDATORY):\n"
-            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'` — food, sleep, body, kitchen, household items, everyday math/probability) "
+            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'` — body reactions, food, sleep, kitchen, household items) "
             f"and **30% unique pure-science research news** (`topic_bucket: 'research'` — Nature, ScienceDaily, Phys.org, Quanta).\n"
             f"- Current portfolio balance suggests preferring `{preferred_bucket}` if choosing between equal candidates.\n"
             "STRICT DEDUPLICATION RULE (ZERO TOLERANCE):\n"
             "- NEVER pick or rephrase ANY topic, source_url, or core scientific concept already present in "
             "`avoid_titles`, `trend_brief.recent_published_titles`, or `trend_brief.rejected_topics_blacklist`!\n"
-            "- Every candidate MUST have a punchy **3 to 6 word spoiler-free Indonesian title** that sparks curiosity and 2-4 concrete real-footage keywords."
+            "- Every candidate MUST have a punchy **3 to 6 word concrete Indonesian title** (<= 45 chars, naming real objects/sensations) and 2-4 concrete real-footage keywords."
         ),
         user_payload={
             "brand": brand["brand"],
@@ -575,9 +576,9 @@ def run_agent_1_to_3(
         lo_d = max(35, int(custom_dur[0]))
         hi_d = min(48, int(custom_dur[1]))
     else:
-        lo_d, hi_d = 35, 48
+        lo_d, hi_d = 35, 42
     duration_rule = (
-        f"STRICTLY {lo_d}-{hi_d}s total spoken (90-115 Indonesian words total — NEVER > 50s or > 120 words, NEVER below 85 words!)"
+        f"STRICTLY {lo_d}-{hi_d}s total spoken (90-105 Indonesian words sweet-spot — NEVER > 48s or > 115 words, NEVER below 85 words!)"
     )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
@@ -1093,12 +1094,13 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
         req_a7_note = (
             f"IMPORTANT — VIEWER REQUEST SHOUTOUT: This episode fulfills a comment request from '{state.requested_by}' "
             f"(comment: '{state.request_source_comment or ''}'). Mention '{state.requested_by}' clearly inside BOTH `caption` AND `pinned_comment` "
-            f"thanking them, then ask a super easy 1-word binary poll tied to this topic so viewers immediately comment!"
+            f"thanking them casually, then ask 1 super easy personal-experience or binary question tied to this topic so viewers want to reply!"
             if state.requested_by
             else (
-                "COMMENT & SHARE BOOSTER PINNED COMMENT RULE: Pose ONE specific, controversial/playful 1-word debate or binary vote ('Tim A atau B?') "
-                "tied directly to THIS video's phenomenon, followed briefly by: 'Subscribe & tag/bagikan ke teman yang perlu tahu!' "
-                "FORBIDDEN WORD: NEVER use 'follow' anywhere in YouTube title, caption, or pinned_comment (always use 'Subscribe')."
+                "ORGANIC CONVERSATION PINNED COMMENT RULE: Write ONE casual, human-sounding Indonesian question (<= 110 chars) asking viewers' real personal experience "
+                "or light relatable debate ('Kamu pernah ngalamin gini nggak?' / 'Tim A atau Tim B?') directly tied to THIS video. "
+                "DO NOT append robotic ad tails like 'Subscribe & tag/bagikan ke teman yang perlu tahu!'. "
+                "FORBIDDEN WORD: NEVER use 'follow' anywhere in YouTube title, caption, or pinned_comment (always use 'Subscribe' if mentioned)."
             )
         )
         from src.tools.telegram_notify import get_agent_specific_owner_directives

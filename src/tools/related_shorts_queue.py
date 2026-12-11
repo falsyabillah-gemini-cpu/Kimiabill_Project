@@ -352,7 +352,7 @@ def _package_related_short_copy(
                 "- `title`: **<= 45 chars** (3 to 6 concrete visual contrast / natural Indonesian search words, e.g. '99% Udara Kebal Api 1.000°C!'), ZERO series suffix (`| Bedah Material #X` / `| Daily Science #X`), ZERO episode numbers (`#1`), ZERO typo, ZERO spoilers.\n"
                 "- `caption`: 2 short punchy Indonesian sentences + clear soft bridge to tap 'Video Terkait' / Subscribe.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech hashtags.\n"
-                "- `pinned_comment`: ONE playful binary vote or sharp question ('Tim A atau Tim B?') related to the topic + 'Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!' (NEVER use 'follow')."
+                "- `pinned_comment`: ONE natural, casual Indonesian question asking viewers' personal experience or light debate tied to THIS clip (<= 110 chars, sounds like a real human creator — NEVER sound like an ad or spam 'Subscribe & share sekarang!', NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],
@@ -380,8 +380,7 @@ def _package_related_short_copy(
                     ),
                     hashtags=["#Kimiabill", "#Sains", "#FaktaSains", "#Edukasi", "#Shorts"],
                     pinned_comment=(
-                        f"Penasaran kelanjutannya? Klik Video Terkait di atas layar ya! "
-                        f"Menurutmu mana bagian paling mengejutkan dari {topic_hint}? Tulis di bawah & Subscribe!"
+                        f"Kalian baru tahu fakta soal {topic_hint} ini atau sudah pernah dengar sebelumnya? Cerita di bawah ya!"
                     ),
                 )
             ],

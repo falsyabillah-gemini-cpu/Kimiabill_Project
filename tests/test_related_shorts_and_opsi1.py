@@ -352,6 +352,11 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("bottom: 460", captions_tsx)
         self.assertIn("right: 148", captions_tsx)
 
+        # Data-driven pipeline upgrades: 35-42s tight loop target & non-robotic pinned comment rules
+        pipe_txt = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("lo_d, hi_d = 35, 42", pipe_txt)
+        self.assertNotIn("followed briefly by: 'Subscribe & tag/bagikan", pipe_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
