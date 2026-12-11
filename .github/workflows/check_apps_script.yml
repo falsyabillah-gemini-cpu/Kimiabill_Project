@@ -66,6 +66,7 @@ jobs:
               "channel": ch.get("title"),
               "subscribers": ch.get("subscribers"),
               "total_views": ch.get("total_views"),
+              "video_count": ch.get("video_count"),
               "videos_checked": len(p_yt.get("videos", [])),
               "recent_comments_count": len(p_yt.get("recent_comments", [])),
           }
@@ -77,10 +78,19 @@ jobs:
                   "views": v.get("views"),
                   "likes": v.get("likes"),
                   "comments": v.get("comments"),
+                  "shares": v.get("shares"),
                   "avg_sec": v.get("avg_view_duration_sec"),
                   "avg_pct": v.get("avg_view_percentage"),
                   "subs": v.get("subscribers_gained"),
                   "title": v.get("title"),
+              }, ensure_ascii=False))
+          for c in (p_yt.get("recent_comments") or [])[:15]:
+              print("   CMT:", json.dumps({
+                  "vid": c.get("video_id"),
+                  "author": c.get("author"),
+                  "likes": c.get("like_count"),
+                  "pub": c.get("published_at"),
+                  "text": c.get("text"),
               }, ensure_ascii=False))
 
           # 3. Non-destructive check that new post_comment & set_thumbnail actions exist in deployed script
