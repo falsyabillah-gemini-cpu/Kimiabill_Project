@@ -389,12 +389,23 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                 return r
 
             future_iso = datetime.fromtimestamp(datetime.now(WIB).timestamp() + 7200, tz=WIB).isoformat(timespec="seconds")
+            sp._FB_PAGE_TOKEN_CACHE.clear()
+
+            def _fake_get(url, **kwargs):
+                r = mock.MagicMock(status_code=200)
+                if url.endswith("/9988776655"):
+                    r.json.return_value = {"access_token": "EXCHANGED_PAGE_TOK"}
+                else:
+                    r.json.return_value = {"data": []}
+                return r
+
             with (
                 mock.patch.dict(
                     "os.environ",
                     {"FACEBOOK_PAGE_ID": "9988776655", "FACEBOOK_PAGE_ACCESS_TOKEN": "SUPER_SECRET_FB_TOK"},
                     clear=False,
                 ),
+                mock.patch("src.tools.social_publisher.requests.get", side_effect=_fake_get),
                 mock.patch("src.tools.social_publisher.requests.post", side_effect=_fake_post),
             ):
                 self.assertTrue(sp.facebook_enabled())
@@ -415,7 +426,7 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
 
                 rupload_calls = [c for c in post_calls if "rupload.facebook.com" in c[0]]
                 self.assertEqual(len(rupload_calls), 1)
-                self.assertEqual(rupload_calls[0][1]["headers"]["Authorization"], "OAuth SUPER_SECRET_FB_TOK")
+                self.assertEqual(rupload_calls[0][1]["headers"]["Authorization"], "OAuth EXCHANGED_PAGE_TOK")
 
                 finish_calls = [c for c in post_calls if c[0].endswith("/video_reels") and (c[1].get("data") or {}).get("upload_phase") == "finish"]
                 self.assertEqual(len(finish_calls), 1)

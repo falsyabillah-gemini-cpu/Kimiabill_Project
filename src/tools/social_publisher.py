@@ -287,10 +287,55 @@ def facebook_enabled() -> bool:
     )
 
 
-def _redact_fb_token(text: str, token: str) -> str:
-    if token and text:
-        return text.replace(token, "***FB_TOKEN***")
-    return text
+def _redact_fb_token(text: str, *tokens: str) -> str:
+    out = text or ""
+    for tok in tokens:
+        if tok and out:
+            out = out.replace(tok, "***FB_TOKEN***")
+    return out
+
+
+_FB_PAGE_TOKEN_CACHE: dict[tuple[str, str], str] = {}
+
+
+def _resolve_fb_page_token(page_id: str, raw_token: str) -> str:
+    """Resolve a Facebook Page Access Token (auto-exchanging a User Token via Graph API when needed)."""
+    pid = (page_id or "").strip()
+    tok = (raw_token or "").strip()
+    if not (pid and tok):
+        return tok
+    key = (pid, tok)
+    if key in _FB_PAGE_TOKEN_CACHE:
+        return _FB_PAGE_TOKEN_CACHE[key]
+    try:
+        r = requests.get(
+            f"https://graph.facebook.com/v21.0/{pid}",
+            params={"fields": "access_token", "access_token": tok},
+            timeout=10,
+        )
+        if r.status_code == 200:
+            ptok = str((r.json() or {}).get("access_token") or "").strip()
+            if ptok:
+                _FB_PAGE_TOKEN_CACHE[key] = ptok
+                return ptok
+    except Exception:
+        pass
+    try:
+        r_acc = requests.get(
+            "https://graph.facebook.com/v21.0/me/accounts",
+            params={"fields": "id,access_token", "access_token": tok},
+            timeout=10,
+        )
+        if r_acc.status_code == 200:
+            for item in (r_acc.json() or {}).get("data") or []:
+                if str(item.get("id") or "").strip() == pid and item.get("access_token"):
+                    ptok = str(item["access_token"]).strip()
+                    _FB_PAGE_TOKEN_CACHE[key] = ptok
+                    return ptok
+    except Exception:
+        pass
+    _FB_PAGE_TOKEN_CACHE[key] = tok
+    return tok
 
 
 def _build_fb_description(caption: str, hashtags: list[str] | None = None) -> str:
@@ -339,11 +384,12 @@ def format_fb_comment_with_youtube(
 def post_facebook_comment(fb_video_id: str, comment_text: str) -> dict[str, Any]:
     """Post a top-level engagement/CTA comment on a Facebook Page Reel or Video."""
     page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
-    token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    raw_token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
     vid = (fb_video_id or "").strip()
     txt = (comment_text or "").strip()[:800]
-    if not (page_id and token and vid and txt):
+    if not (page_id and raw_token and vid and txt):
         return {"ok": False, "skipped": "missing_args_or_creds"}
+    token = _resolve_fb_page_token(page_id, raw_token)
     try:
         r = requests.post(
             f"https://graph.facebook.com/v21.0/{vid}/comments",
@@ -353,9 +399,9 @@ def post_facebook_comment(fb_video_id: str, comment_text: str) -> dict[str, Any]
         if r.status_code in (200, 201):
             data = r.json()
             return {"ok": True, "comment_id": data.get("id")}
-        return {"ok": False, "status": r.status_code, "error": _redact_fb_token(r.text[:250], token)}
+        return {"ok": False, "status": r.status_code, "error": _redact_fb_token(r.text[:250], token, raw_token)}
     except Exception as exc:
-        return {"ok": False, "error": _redact_fb_token(str(exc), token)}
+        return {"ok": False, "error": _redact_fb_token(str(exc), token, raw_token)}
 
 
 def publish_to_facebook_page(
@@ -378,13 +424,14 @@ def publish_to_facebook_page(
         return {"ok": True, "status": "packaged_only", "detail": "Dry-run Facebook Page dilewati."}
 
     page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
-    token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
-    if not (page_id and token):
+    raw_token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    if not (page_id and raw_token):
         return {
             "ok": False,
             "status": "skipped_missing_creds",
             "reason": "Isi FACEBOOK_PAGE_ID & FACEBOOK_PAGE_ACCESS_TOKEN di GitHub Secrets.",
         }
+    token = _resolve_fb_page_token(page_id, raw_token)
 
     cleanup_tmp: Path | None = None
     local_mp4 = Path(video_path) if video_path else None
@@ -435,12 +482,12 @@ def publish_to_facebook_page(
                 timeout=30,
             )
             if not start_resp.ok:
-                return {"ok": False, "status": "error", "error": _redact_fb_token(start_resp.text[:300], token)}
+                return {"ok": False, "status": "error", "error": _redact_fb_token(start_resp.text[:300], token, raw_token)}
             start_data = start_resp.json()
             fb_vid = str(start_data.get("video_id") or "").strip()
             upload_url = str(start_data.get("upload_url") or f"https://rupload.facebook.com/video-upload/v21.0/{fb_vid}")
             if not fb_vid:
-                return {"ok": False, "status": "error", "error": _redact_fb_token(f"start gagal: {start_data}", token)}
+                return {"ok": False, "status": "error", "error": _redact_fb_token(f"start gagal: {start_data}", token, raw_token)}
 
             with open(local_mp4, "rb") as vf:
                 up_resp = requests.post(
@@ -455,7 +502,7 @@ def publish_to_facebook_page(
                     timeout=300,
                 )
             if not up_resp.ok:
-                return {"ok": False, "status": "error", "error": _redact_fb_token(up_resp.text[:300], token)}
+                return {"ok": False, "status": "error", "error": _redact_fb_token(up_resp.text[:300], token, raw_token)}
 
             if mode != "public" and sched_ts is None:
                 video_state = "DRAFT"
@@ -491,7 +538,7 @@ def publish_to_facebook_page(
                 )
                 video_state = "DRAFT" if fin_resp.ok else video_state
             if not fin_resp.ok:
-                return {"ok": False, "status": "error", "error": _redact_fb_token(fin_resp.text[:300], token)}
+                return {"ok": False, "status": "error", "error": _redact_fb_token(fin_resp.text[:300], token, raw_token)}
 
             fb_url = f"https://www.facebook.com/reel/{fb_vid}"
             cmt_ok = False
@@ -534,7 +581,7 @@ def publish_to_facebook_page(
                 timeout=360,
             )
         if not v_resp.ok:
-            return {"ok": False, "status": "error", "error": _redact_fb_token(v_resp.text[:300], token)}
+            return {"ok": False, "status": "error", "error": _redact_fb_token(v_resp.text[:300], token, raw_token)}
 
         fb_vid = str(v_resp.json().get("id") or "").strip()
         fb_url = f"https://www.facebook.com/{page_id}/videos/{fb_vid}" if fb_vid else ""
@@ -551,7 +598,7 @@ def publish_to_facebook_page(
             "comment_posted": cmt_ok,
         }
     except Exception as exc:
-        return {"ok": False, "status": "error", "error": _redact_fb_token(str(exc), token)}
+        return {"ok": False, "status": "error", "error": _redact_fb_token(str(exc), token, raw_token)}
     finally:
         if cleanup_tmp is not None:
             cleanup_tmp.unlink(missing_ok=True)
@@ -678,7 +725,7 @@ def sync_facebook_scheduled_backlog(
     if dirty:
         save_uploaded_related_registry(reg[-200:])
 
-    # Sync upcoming scheduled Long-Form videos onto Facebook Page Video (16:9)
+    deferred_large_longform: list[str] = []
     has_auth_error = any("OAuthException" in e or '"code":200' in e or '"code":190' in e for e in errors)
     if include_longform and max_longform_per_run > 0 and not has_auth_error:
         from src.tools.longform_queue import load_uploaded_longform_registry, save_uploaded_longform_registry
@@ -741,8 +788,13 @@ def sync_facebook_scheduled_backlog(
                         "full_youtube_url": yt_watch,
                     }
                 )
+            elif lres.get("error") == "file_video_tidak_ditemukan":
+                deferred_large_longform.append(ltitle)
             elif lres.get("status") != "deferred_outside_window":
-                errors.append(f"Video '{ltitle}': {lres.get('error') or lres.get('reason')}")
+                lerr = str(lres.get("error") or lres.get("reason") or "")
+                errors.append(f"Video '{ltitle}': {lerr}")
+                if "OAuthException" in lerr or '"code":200' in lerr or '"code":190' in lerr:
+                    break
 
         if lf_dirty:
             save_uploaded_longform_registry(lf_reg[-200:])
@@ -756,13 +808,21 @@ def sync_facebook_scheduled_backlog(
                 lines.append(
                     f"• [{u['type'].upper()}] {u.get('scheduled_date_wib') or '-'} — {u['title']} ({u.get('facebook_state')})"
                 )
+            if deferred_large_longform:
+                lines.append(f"ℹ️ {len(deferred_large_longform)} Long-Form Drive >36MB dilewati (batas transfer Apps Script).")
             if errors:
                 lines.append(f"⚠️ Catatan error ({len(errors)}): {errors[0][:140]}")
             send_telegram_message("\n".join(lines))
         except Exception:
             pass
 
-    return {"ok": len(errors) == 0, "uploaded_count": len(uploaded), "uploaded": uploaded, "errors": errors}
+    return {
+        "ok": len(errors) == 0,
+        "uploaded_count": len(uploaded),
+        "uploaded": uploaded,
+        "deferred_large_longform": deferred_large_longform,
+        "errors": errors,
+    }
 
 
 def publish_to_all_platforms(
