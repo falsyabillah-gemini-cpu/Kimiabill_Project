@@ -1215,5 +1215,41 @@
     "publish_mode": "public",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261212_1820",
+    "published_at": "2026-12-12T18:48:14+07:00",
+    "published_at_wib": "2026-12-12T18:48:14+07:00",
+    "title": "Kode Angka Rahasia Bunga Matahari",
+    "topic_slug": "kode-angka-rahasia-bunga-matahari",
+    "source_url": null,
+    "keywords": [
+      "kode",
+      "angka",
+      "bunga",
+      "matahari",
+      "deret",
+      "fibonacci",
+      "sudut",
+      "emas",
+      "derajat",
+      "efisiensi",
+      "penyerapan",
+      "cahaya"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "matematika",
+    "section": "KARAT",
+    "youtube_url": "https://youtube.com/shorts/m-D6eykRmSc",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1tft09O7JjXOAEgpJjQhbgSpOthqpn-cL",
+    "qa_score": null,
+    "duration_sec": 28.7,
+    "hook_line": "",
+    "revisions_used": 1,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "scheduled",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
