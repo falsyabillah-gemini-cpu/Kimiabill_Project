@@ -670,13 +670,17 @@ def sync_facebook_scheduled_backlog(
                 }
             )
         elif res.get("status") != "deferred_outside_window":
-            errors.append(f"Reel '{title}': {res.get('error') or res.get('reason')}")
+            err_msg = str(res.get("error") or res.get("reason") or "")
+            errors.append(f"Reel '{title}': {err_msg}")
+            if "OAuthException" in err_msg or "permission" in err_msg.lower() or '"code":200' in err_msg or '"code":190' in err_msg:
+                break
 
     if dirty:
         save_uploaded_related_registry(reg[-200:])
 
     # Sync upcoming scheduled Long-Form videos onto Facebook Page Video (16:9)
-    if include_longform and max_longform_per_run > 0:
+    has_auth_error = any("OAuthException" in e or '"code":200' in e or '"code":190' in e for e in errors)
+    if include_longform and max_longform_per_run > 0 and not has_auth_error:
         from src.tools.longform_queue import load_uploaded_longform_registry, save_uploaded_longform_registry
 
         lf_reg = load_uploaded_longform_registry()

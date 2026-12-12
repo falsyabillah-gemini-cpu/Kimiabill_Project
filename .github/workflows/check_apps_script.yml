@@ -110,7 +110,7 @@ jobs:
           if fb_page_id and fb_token:
               r_fb = requests.get(
                   f"https://graph.facebook.com/v21.0/{fb_page_id}",
-                  params={"fields": "id,name,followers_count,fan_count", "access_token": fb_token},
+                  params={"fields": "id,name,tasks,followers_count,fan_count", "access_token": fb_token},
                   timeout=20,
               )
               if r_fb.status_code != 200:
@@ -123,8 +123,39 @@ jobs:
                   fb_payload = r_fb.json()
               except Exception:
                   fb_payload = {"raw": r_fb.text[:250]}
+
+              r_me = requests.get(
+                  "https://graph.facebook.com/v21.0/me",
+                  params={"fields": "id,name", "access_token": fb_token},
+                  timeout=15,
+              )
+              me_payload = r_me.json() if r_me.headers.get("content-type", "").startswith("application/json") else {}
+              is_page_token = str(me_payload.get("id") or "") == str(fb_payload.get("id") or fb_page_id)
+
+              r_perm = requests.get(
+                  "https://graph.facebook.com/v21.0/me/permissions",
+                  params={"access_token": fb_token},
+                  timeout=15,
+              )
+              perms = []
+              if r_perm.status_code == 200:
+                  perms = [f"{p.get('permission')}:{p.get('status')}" for p in (r_perm.json().get("data") or [])]
+
               fb_ok = (r_fb.status_code == 200) and bool(fb_payload.get("id"))
-              print("5. Facebook Graph API check:", json.dumps({"ok": fb_ok, "status": r_fb.status_code, "page": fb_payload}, ensure_ascii=False))
+              print(
+                  "5. Facebook Graph API check:",
+                  json.dumps(
+                      {
+                          "ok": fb_ok,
+                          "status": r_fb.status_code,
+                          "is_page_token": is_page_token,
+                          "me": me_payload,
+                          "page": fb_payload,
+                          "permissions": perms,
+                      },
+                      ensure_ascii=False,
+                  ),
+              )
           else:
               print("5. Facebook Graph API check: skipped (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN not configured)")
 
