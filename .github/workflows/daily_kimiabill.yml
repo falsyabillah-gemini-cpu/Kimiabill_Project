@@ -336,7 +336,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           pip install -q -r requirements.txt
-          python -c "import json; from src.tools.social_publisher import sync_facebook_scheduled_backlog; print(json.dumps(sync_facebook_scheduled_backlog(max_per_run=5), ensure_ascii=False))"
+          python -c "import json; from src.tools.social_publisher import sync_facebook_scheduled_backlog; print(json.dumps(sync_facebook_scheduled_backlog(max_per_run=10, include_longform=True, max_longform_per_run=3), ensure_ascii=False))"
 
       - name: Run Automated Episode Pipeline
         if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}

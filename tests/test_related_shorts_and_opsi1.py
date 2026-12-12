@@ -520,6 +520,108 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
             matched = [r for r in all_recs if isinstance(r, dict) and r.get("episode_id") == "ep_fb_test_01"]
             self.assertEqual(matched[0]["facebook_video_id"], "fb_reel_approve_1")
 
+    def test_sync_facebook_scheduled_backlog_prefers_upcoming_and_full_youtube_link(self) -> None:
+        from datetime import timedelta
+        from src.tools import social_publisher as sp
+
+        now_wib = datetime.now(WIB)
+        past_iso = (now_wib - timedelta(days=2)).isoformat(timespec="seconds")
+        fut1_iso = (now_wib + timedelta(hours=12)).isoformat(timespec="seconds")
+        fut2_iso = (now_wib + timedelta(days=2)).isoformat(timespec="seconds")
+
+        rel_rows = [
+            {
+                "file_id": "fid_past",
+                "filename": "BM01_Past.mp4",
+                "title": "Past Short",
+                "series": "Bedah Material",
+                "episode_code": "BM01",
+                "youtube_url": "https://youtube.com/shorts/past1",
+                "matched_longform": {"title": "BM01 Full", "youtube_url": "https://www.youtube.com/watch?v=WyVXFe7p85Q"},
+                "pinned_comment": "Komentar lama",
+                "scheduled_date_wib": past_iso[:10],
+                "scheduled_publish_iso": past_iso,
+            },
+            {
+                "file_id": "fid_fut2",
+                "filename": "SJ03_Future2.mp4",
+                "title": "Future 2 Short",
+                "series": "Sejarah Sains",
+                "episode_code": "SJ03",
+                "youtube_url": "https://youtube.com/shorts/fut2",
+                "matched_longform": {"title": "SJ03 Full", "youtube_url": "https://www.youtube.com/watch?v=pWhdSVGDUYY"},
+                "pinned_comment": "Komentar fut2",
+                "scheduled_date_wib": fut2_iso[:10],
+                "scheduled_publish_iso": fut2_iso,
+            },
+            {
+                "file_id": "fid_fut1",
+                "filename": "BM06_Future1.mp4",
+                "title": "Future 1 Short",
+                "series": "Bedah Material",
+                "episode_code": "BM06",
+                "youtube_url": "https://youtube.com/shorts/fut1",
+                "matched_longform": None,  # Will be resolved dynamically via match_probable_longform -> ZLM6SufjocI
+                "pinned_comment": "Komentar fut1",
+                "scheduled_date_wib": fut1_iso[:10],
+                "scheduled_publish_iso": fut1_iso,
+            },
+        ]
+        lf_rows = [
+            {
+                "file_id": "fid_lf_fut",
+                "filename": "BM06_Full.mp4",
+                "title": "BM06 Longform",
+                "series": "Bedah Material",
+                "episode_code": "BM06",
+                "youtube_url": "https://www.youtube.com/watch?v=ZLM6SufjocI",
+                "scheduled_date_wib": fut2_iso[:10],
+                "scheduled_publish_iso": fut2_iso,
+            }
+        ]
+
+        with tempfile.TemporaryDirectory() as td:
+            rel_path = Path(td) / "related_shorts_uploaded.json"
+            lf_path = Path(td) / "longform_uploaded.json"
+            rel_path.write_text(json.dumps(rel_rows, ensure_ascii=False), encoding="utf-8")
+            lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False), encoding="utf-8")
+
+            pub_calls: list[dict] = []
+
+            def _fake_pub(video_path, **kwargs):
+                pub_calls.append(kwargs)
+                return {
+                    "ok": True,
+                    "status": "scheduled",
+                    "video_state": "SCHEDULED",
+                    "facebook_video_id": f"fb_{kwargs['drive_file_id']}",
+                    "facebook_url": f"https://www.facebook.com/reel/fb_{kwargs['drive_file_id']}",
+                    "comment_posted": False,
+                }
+
+            with (
+                mock.patch("src.tools.related_shorts_queue.UPLOADED_REGISTRY_PATH", rel_path),
+                mock.patch("src.tools.longform_queue.LONGFORM_UPLOADED_PATH", lf_path),
+                mock.patch("src.tools.social_publisher.facebook_enabled", return_value=True),
+                mock.patch("src.tools.social_publisher.publish_to_facebook_page", side_effect=_fake_pub),
+                mock.patch("src.tools.telegram_notify.send_telegram_message"),
+            ):
+                out = sp.sync_facebook_scheduled_backlog(max_per_run=5, include_longform=True, max_longform_per_run=2)
+
+            self.assertTrue(out["ok"], msg=out)
+            # Past short skipped; upcoming shorts chronological (fid_fut1 then fid_fut2) + longform (fid_lf_fut)
+            called_fids = [c["drive_file_id"] for c in pub_calls]
+            self.assertEqual(called_fids, ["fid_fut1", "fid_fut2", "fid_lf_fut"])
+            # BM06 short resolved full YouTube URL ZLM6SufjocI into first_comment & registry pinned_comment
+            self.assertIn("https://www.youtube.com/watch?v=ZLM6SufjocI", pub_calls[0]["first_comment"])
+            self.assertIn("https://www.youtube.com/watch?v=pWhdSVGDUYY", pub_calls[1]["first_comment"])
+            self.assertFalse(pub_calls[2]["is_reel"])
+            self.assertIn("https://www.youtube.com/watch?v=ZLM6SufjocI", pub_calls[2]["first_comment"])
+
+            saved_rel = json.loads(rel_path.read_text(encoding="utf-8"))
+            self.assertIsNone(saved_rel[0].get("facebook_video_id"))
+            self.assertIn("https://www.youtube.com/watch?v=ZLM6SufjocI", saved_rel[2]["pinned_comment"])
+
 
 if __name__ == "__main__":
     unittest.main()

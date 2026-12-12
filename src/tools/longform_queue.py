@@ -415,9 +415,18 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
             pl_res = ensure_series_playlist_and_add(vid, meta["series"]) if vid else {"ok": False}
 
             fb_res: dict[str, Any] = {}
+            fb_comment_final = copy_pkg["pinned_comment"]
             try:
-                from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+                from src.tools.social_publisher import (
+                    facebook_enabled,
+                    format_fb_comment_with_youtube,
+                    publish_to_facebook_page,
+                )
 
+                fb_comment_final = format_fb_comment_with_youtube(
+                    copy_pkg["pinned_comment"],
+                    full_video_url=watch_url,
+                )
                 if facebook_enabled():
                     fb_res = publish_to_facebook_page(
                         None,
@@ -426,7 +435,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                         hashtags=[f"#{t}" for t in copy_pkg["tags"][:8]],
                         is_reel=False,
                         publish_at_iso=slot_iso,
-                        first_comment=copy_pkg["pinned_comment"],
+                        first_comment=fb_comment_final,
                         mode="public",
                         drive_file_id=fid,
                     )
@@ -449,7 +458,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 "facebook_state": fb_res.get("video_state"),
                 "fb_comment_posted": bool(fb_res.get("comment_posted")),
                 "tags": copy_pkg["tags"],
-                "pinned_comment": copy_pkg["pinned_comment"],
+                "pinned_comment": fb_comment_final,
                 "comment_posted": False,
                 "seo_enriched": True,
                 "playlist_sync": pl_res,

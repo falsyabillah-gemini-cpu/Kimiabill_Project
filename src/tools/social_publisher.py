@@ -316,6 +316,26 @@ def _build_fb_description(caption: str, hashtags: list[str] | None = None) -> st
     return f"{clean_cap}\n\n{tags_str}".strip() if tags_str else clean_cap
 
 
+def format_fb_comment_with_youtube(
+    pinned_comment: str | None,
+    *,
+    full_video_url: str | None = None,
+    short_url: str | None = None,
+) -> str:
+    """Attach the full YouTube video link (preferred) or Short link onto Facebook first/pinned comment."""
+    base = str(pinned_comment or "").strip()
+    full_u = str(full_video_url or "").strip()
+    short_u = str(short_url or "").strip()
+
+    if full_u and full_u not in base:
+        suffix = f"🎬 Tonton video lengkapnya di YouTube: {full_u}"
+        return f"{base}\n\n{suffix}".strip() if base else suffix
+    if not full_u and short_u and short_u not in base:
+        suffix = f"▶️ Tonton juga di YouTube Shorts: {short_u}"
+        return f"{base}\n\n{suffix}".strip() if base else suffix
+    return base
+
+
 def post_facebook_comment(fb_video_id: str, comment_text: str) -> dict[str, Any]:
     """Post a top-level engagement/CTA comment on a Facebook Page Reel or Video."""
     page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
@@ -537,30 +557,91 @@ def publish_to_facebook_page(
             cleanup_tmp.unlink(missing_ok=True)
 
 
-def sync_facebook_scheduled_backlog(max_per_run: int = 5) -> dict[str, Any]:
-    """Backfill/sync upcoming Drive-queued Shorts in data/related_shorts_uploaded.json onto Facebook Page Reels."""
-    from src.tools.related_shorts_queue import load_uploaded_related_registry, save_uploaded_related_registry
+def sync_facebook_scheduled_backlog(
+    max_per_run: int = 10,
+    *,
+    include_longform: bool = True,
+    max_longform_per_run: int = 3,
+    include_past: bool = False,
+) -> dict[str, Any]:
+    """Backfill/sync upcoming Drive-queued Shorts & Long-Form videos onto Facebook Page (Reels + Video)."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    from src.tools.related_shorts_queue import (
+        load_uploaded_related_registry,
+        match_probable_longform,
+        save_uploaded_related_registry,
+    )
 
     if not facebook_enabled():
         return {"ok": False, "reason": "missing_facebook_creds", "uploaded": []}
+
+    WIB = ZoneInfo("Asia/Jakarta")
+    now_wib = datetime.now(WIB)
+    min_sched_dt = now_wib + timedelta(minutes=11)
+
+    def _parse_iso(val: Any) -> datetime | None:
+        raw = str(val or "").strip()
+        if not raw:
+            return None
+        try:
+            dt = datetime.fromisoformat(raw)
+            return dt.replace(tzinfo=WIB) if dt.tzinfo is None else dt.astimezone(WIB)
+        except Exception:
+            return None
 
     reg = load_uploaded_related_registry()
     uploaded: list[dict[str, Any]] = []
     errors: list[str] = []
     dirty = False
 
-    # Sync upcoming scheduled items first (chronological), up to max_per_run
+    # Prioritize upcoming scheduled Shorts chronologically (closest future slot first)
+    candidates: list[tuple[int, datetime, dict[str, Any]]] = []
     for row in reg:
-        if len(uploaded) >= max(1, max_per_run):
-            break
         if not isinstance(row, dict) or row.get("facebook_video_id"):
             continue
-        fid = str(row.get("file_id") or "").strip()
-        if not fid:
+        if not str(row.get("file_id") or "").strip():
             continue
+        dt = _parse_iso(row.get("scheduled_publish_iso"))
+        if dt is not None and dt >= min_sched_dt:
+            candidates.append((0, dt, row))
+        elif include_past:
+            candidates.append((1, dt or now_wib, row))
+
+    candidates.sort(key=lambda x: (x[0], x[1]))
+
+    for _, _, row in candidates:
+        if len(uploaded) >= max(1, max_per_run):
+            break
+        fid = str(row.get("file_id") or "").strip()
         title = str(row.get("title") or row.get("filename") or "Kimiabill Sains").strip()
+        ep_code = str(row.get("episode_code") or "").strip()
+        series_name = str(row.get("series") or "Sains").strip()
         lf = row.get("matched_longform") or {}
-        lf_desc = f"Seri {row.get('series', 'Sains')} — cek Video Terkait di @kimiabill untuk pembahasan penuh." if not lf else f"Pembahasan lengkap: {lf.get('title', '')}"
+        if not lf.get("youtube_url") and ep_code:
+            looked = match_probable_longform(title, series_name, episode_code=ep_code)
+            if looked and looked.get("youtube_url"):
+                lf = looked
+                row["matched_longform"] = lf
+                dirty = True
+
+        full_yt_url = str(lf.get("youtube_url") or "").strip()
+        enriched_comment = format_fb_comment_with_youtube(
+            row.get("pinned_comment"),
+            full_video_url=full_yt_url,
+            short_url=row.get("youtube_url"),
+        )
+        if enriched_comment and enriched_comment != str(row.get("pinned_comment") or "").strip():
+            row["pinned_comment"] = enriched_comment
+            dirty = True
+
+        lf_title = str(lf.get("title") or "").strip()
+        lf_desc = (
+            f"Pembahasan penuh: {lf_title} — tonton video lengkapnya lewat link YouTube di kolom komentar pertama!"
+            if lf_title
+            else f"Seri {series_name} — link YouTube video lengkap tersedia di kolom komentar pertama (@kimiabill)."
+        )
         res = publish_to_facebook_page(
             None,
             title=title,
@@ -568,7 +649,7 @@ def sync_facebook_scheduled_backlog(max_per_run: int = 5) -> dict[str, Any]:
             hashtags=list(row.get("tags") or ["sains", "kimia", "kimiabill"]),
             is_reel=True,
             publish_at_iso=row.get("scheduled_publish_iso"),
-            first_comment=row.get("pinned_comment"),
+            first_comment=enriched_comment or None,
             mode="public",
             drive_file_id=fid,
         )
@@ -580,17 +661,102 @@ def sync_facebook_scheduled_backlog(max_per_run: int = 5) -> dict[str, Any]:
             dirty = True
             uploaded.append(
                 {
+                    "type": "reel",
                     "title": title,
                     "scheduled_date_wib": row.get("scheduled_date_wib"),
                     "facebook_url": res.get("facebook_url"),
                     "facebook_state": res.get("video_state"),
+                    "full_youtube_url": full_yt_url or row.get("youtube_url"),
                 }
             )
         elif res.get("status") != "deferred_outside_window":
-            errors.append(f"{title}: {res.get('error') or res.get('reason')}")
+            errors.append(f"Reel '{title}': {res.get('error') or res.get('reason')}")
 
     if dirty:
         save_uploaded_related_registry(reg[-200:])
+
+    # Sync upcoming scheduled Long-Form videos onto Facebook Page Video (16:9)
+    if include_longform and max_longform_per_run > 0:
+        from src.tools.longform_queue import load_uploaded_longform_registry, save_uploaded_longform_registry
+
+        lf_reg = load_uploaded_longform_registry()
+        lf_candidates: list[tuple[datetime, dict[str, Any]]] = []
+        for lrow in lf_reg:
+            if not isinstance(lrow, dict) or lrow.get("facebook_video_id"):
+                continue
+            if not str(lrow.get("file_id") or "").strip():
+                continue
+            dt = _parse_iso(lrow.get("scheduled_publish_iso"))
+            if dt is not None and dt >= min_sched_dt:
+                lf_candidates.append((dt, lrow))
+        lf_candidates.sort(key=lambda x: x[0])
+
+        lf_dirty = False
+        lf_done = 0
+        for _, lrow in lf_candidates:
+            if lf_done >= max_longform_per_run:
+                break
+            fid = str(lrow.get("file_id") or "").strip()
+            ltitle = str(lrow.get("title") or lrow.get("filename") or "Kimiabill Full Video").strip()
+            lseries = str(lrow.get("series") or "Sains").strip()
+            yt_watch = str(lrow.get("youtube_url") or "").strip()
+            lcomment = format_fb_comment_with_youtube(
+                lrow.get("pinned_comment") or f"Bagaimana pendapatmu soal episode {lseries} ini? Tulis di komentar!",
+                full_video_url=yt_watch,
+            )
+            if lcomment and lcomment != str(lrow.get("pinned_comment") or "").strip():
+                lrow["pinned_comment"] = lcomment
+                lf_dirty = True
+
+            ldesc = f"{ltitle}\n\nSeri {lseries} — versi YouTube HD tersedia di link pada komentar pertama."
+            lres = publish_to_facebook_page(
+                None,
+                title=ltitle,
+                description=ldesc,
+                hashtags=list(lrow.get("tags") or ["kimiabill", lseries.replace(" ", ""), "sains"]),
+                is_reel=False,
+                publish_at_iso=lrow.get("scheduled_publish_iso"),
+                first_comment=lcomment or None,
+                mode="public",
+                drive_file_id=fid,
+            )
+            if lres.get("ok"):
+                lrow["facebook_video_id"] = lres.get("facebook_video_id")
+                lrow["facebook_url"] = lres.get("facebook_url")
+                lrow["facebook_state"] = lres.get("video_state")
+                lrow["fb_comment_posted"] = bool(lres.get("comment_posted"))
+                lf_dirty = True
+                lf_done += 1
+                uploaded.append(
+                    {
+                        "type": "video",
+                        "title": ltitle,
+                        "scheduled_date_wib": lrow.get("scheduled_date_wib"),
+                        "facebook_url": lres.get("facebook_url"),
+                        "facebook_state": lres.get("video_state"),
+                        "full_youtube_url": yt_watch,
+                    }
+                )
+            elif lres.get("status") != "deferred_outside_window":
+                errors.append(f"Video '{ltitle}': {lres.get('error') or lres.get('reason')}")
+
+        if lf_dirty:
+            save_uploaded_longform_registry(lf_reg[-200:])
+
+    if uploaded or errors:
+        try:
+            from src.tools.telegram_notify import send_telegram_message
+
+            lines = [f"📘 *Sync Backlog Facebook Page Selesai:* {len(uploaded)} terupload/terjadwal"]
+            for u in uploaded[:10]:
+                lines.append(
+                    f"• [{u['type'].upper()}] {u.get('scheduled_date_wib') or '-'} — {u['title']} ({u.get('facebook_state')})"
+                )
+            if errors:
+                lines.append(f"⚠️ Catatan error ({len(errors)}): {errors[0][:140]}")
+            send_telegram_message("\n".join(lines))
+        except Exception:
+            pass
 
     return {"ok": len(errors) == 0, "uploaded_count": len(uploaded), "uploaded": uploaded, "errors": errors}
 

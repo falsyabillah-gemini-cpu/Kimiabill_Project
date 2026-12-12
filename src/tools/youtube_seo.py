@@ -419,14 +419,37 @@ def post_scheduled_first_comments_if_live() -> list[dict[str, Any]]:
 
             if not fb_done and fb_vid:
                 try:
-                    from src.tools.social_publisher import facebook_enabled, post_facebook_comment
+                    from src.tools.social_publisher import (
+                        facebook_enabled,
+                        format_fb_comment_with_youtube,
+                        post_facebook_comment,
+                    )
 
                     if facebook_enabled():
+                        lf_info = row.get("matched_longform") or {}
+                        full_yt_url = str(lf_info.get("youtube_url") or "").strip()
+                        if not full_yt_url and row.get("episode_code") and path.name == "related_shorts_uploaded.json":
+                            try:
+                                from src.tools.related_shorts_queue import match_probable_longform
+
+                                looked_lf = match_probable_longform(
+                                    str(row.get("title") or ""),
+                                    str(row.get("series") or ""),
+                                    episode_code=str(row.get("episode_code") or ""),
+                                )
+                                if looked_lf and looked_lf.get("youtube_url"):
+                                    full_yt_url = str(looked_lf["youtube_url"]).strip()
+                                    row["matched_longform"] = looked_lf
+                                    dirty = True
+                            except Exception:
+                                pass
                         yt_url_row = str(row.get("youtube_url") or "").strip()
-                        fb_comment_txt = (
-                            f"{comment_txt}\n\nTonton juga di YouTube: {yt_url_row}"
-                            if yt_url_row and yt_url_row not in comment_txt
-                            else comment_txt
+                        if not full_yt_url and "/watch?v=" in yt_url_row:
+                            full_yt_url = yt_url_row
+                        fb_comment_txt = format_fb_comment_with_youtube(
+                            comment_txt,
+                            full_video_url=full_yt_url,
+                            short_url=yt_url_row,
                         )
                         fb_cres = post_facebook_comment(fb_vid, fb_comment_txt)
                         if fb_cres.get("ok"):

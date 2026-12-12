@@ -694,7 +694,11 @@ def process_next_queued_related_short(
         fb_res: dict[str, Any] = {"ok": False, "skipped": True}
         try:
             from datetime import timedelta
-            from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+            from src.tools.social_publisher import (
+                facebook_enabled,
+                format_fb_comment_with_youtube,
+                publish_to_facebook_page,
+            )
 
             if facebook_enabled():
                 ep_dir = BASE_DIR / "episodes" / episode_id
@@ -711,9 +715,12 @@ def process_next_queued_related_short(
                     except Exception:
                         pub_iso = None
                 pinned_txt = str(getattr(yt_copy, "pinned_comment", "") or "").strip()
-                yt_link = str(st.youtube_url or "").strip()
-                fb_comment = "\n\n".join(
-                    p for p in [pinned_txt, (f"Tonton juga di YouTube Shorts: {yt_link}" if yt_link else "")] if p
+                full_yt_link = str((lf_match or {}).get("youtube_url") or "").strip()
+                short_yt_link = str(st.youtube_url or "").strip()
+                fb_comment = format_fb_comment_with_youtube(
+                    pinned_txt,
+                    full_video_url=full_yt_link,
+                    short_url=short_yt_link,
                 )
                 fb_res = publish_to_facebook_page(
                     local_vid,
@@ -1020,10 +1027,21 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
             studio_url = f"https://studio.youtube.com/video/{yt_vid}/edit" if yt_vid else "-"
             pl_res = ensure_series_playlist_and_add(yt_vid, meta["series"]) if yt_vid else {"ok": False}
 
+            full_yt_link = str((lf_match or {}).get("youtube_url") or "").strip()
             fb_res: dict[str, Any] = {}
+            fb_comment_final = str(yt_copy.pinned_comment or "").strip()
             try:
-                from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+                from src.tools.social_publisher import (
+                    facebook_enabled,
+                    format_fb_comment_with_youtube,
+                    publish_to_facebook_page,
+                )
 
+                fb_comment_final = format_fb_comment_with_youtube(
+                    yt_copy.pinned_comment,
+                    full_video_url=full_yt_link,
+                    short_url=watch_url,
+                )
                 if facebook_enabled():
                     fb_res = publish_to_facebook_page(
                         None,
@@ -1032,7 +1050,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
                         hashtags=list(yt_copy.hashtags or []),
                         is_reel=True,
                         publish_at_iso=slot_iso,
-                        first_comment=yt_copy.pinned_comment,
+                        first_comment=fb_comment_final or yt_copy.pinned_comment,
                         mode="public",
                         drive_file_id=fid,
                     )
@@ -1062,7 +1080,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
                 "fb_comment_posted": bool(fb_res.get("comment_posted")),
                 "matched_longform": lf_match,
                 "tags": tags,
-                "pinned_comment": yt_copy.pinned_comment,
+                "pinned_comment": fb_comment_final or yt_copy.pinned_comment,
                 "comment_posted": False,
                 "playlist_sync": pl_res,
                 "scheduled_date_wib": slot_date,
