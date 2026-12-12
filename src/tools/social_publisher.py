@@ -939,6 +939,7 @@ def schedule_viral_shorts_to_facebook(
     hour_wib: int = 7,
     start_offset_days: int = 0,
     reset: bool = False,
+    min_views: int = 0,
 ) -> dict[str, Any]:
     """Jadwalkan Shorts YouTube terviral (views tertinggi) ke Facebook Reels, 1 per pagi jam `hour_wib` WIB."""
     import json as _json
@@ -1038,6 +1039,8 @@ def schedule_viral_shorts_to_facebook(
     day = (now + timedelta(days=start_offset_days)).replace(hour=hour_wib, minute=0, second=0, microsecond=0)
     for v in ranked:
         if len(scheduled) >= max(1, days):
+            break
+        if int(v.get("views") or 0) < min_views:
             break
         vid = str(v["video_id"])
         row = by_vid.get(vid) or {}
