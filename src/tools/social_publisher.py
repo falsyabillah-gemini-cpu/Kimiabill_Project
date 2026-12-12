@@ -926,8 +926,14 @@ def schedule_viral_shorts_to_facebook(
         return {"ok": False, "reason": "missing_facebook_creds", "scheduled": []}
     url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
     token = os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
-    if not url or not token:
-        return {"ok": False, "reason": "missing_webhook_creds", "scheduled": []}
+    if not url:
+        return {"ok": False, "reason": "missing_webhook_url", "scheduled": []}
+    try:
+        from src.tools.weekly_growth_auditor import _normalize_webhook_url
+
+        url = _normalize_webhook_url(url)
+    except Exception:
+        pass
 
     WIB = ZoneInfo("Asia/Jakarta")
     now = datetime.now(WIB)
