@@ -351,8 +351,8 @@ jobs:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
         run: |
-          pip install -q -r requirements.txt
-          python -c "import json; from src.tools.social_publisher import schedule_viral_shorts_to_facebook; print(json.dumps(schedule_viral_shorts_to_facebook(days=7, hour_wib=7), ensure_ascii=False))"
+          pip install -q -r requirements.txt yt-dlp
+          python -c "import json; from src.tools.social_publisher import schedule_viral_shorts_to_facebook; print(json.dumps(schedule_viral_shorts_to_facebook(days=7, hour_wib=7, reset=True), ensure_ascii=False))"
 
       - name: Run Automated Episode Pipeline
         if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}

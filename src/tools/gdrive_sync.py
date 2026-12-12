@@ -881,7 +881,12 @@ def download_drive_file_by_id(file_id: str, dest_path: Path) -> Optional[Path]:
     if not raw_url or not file_id:
         return None
     try:
-        res = _post_webhook(raw_url, {"action": "download_drive_file", "file_id": file_id}, timeout=120)
+        payload = {"action": "download_drive_file"}
+        if str(file_id).startswith("folder:"):
+            payload["folder_id"] = str(file_id).split(":", 1)[1]
+        else:
+            payload["file_id"] = file_id
+        res = _post_webhook(raw_url, payload, timeout=120)
         b64 = res.get("content_base64")
         if not b64:
             return None

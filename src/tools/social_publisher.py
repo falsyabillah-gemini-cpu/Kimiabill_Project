@@ -903,10 +903,42 @@ def publish_to_all_platforms(
 VIRAL_FB_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "data" / "viral_fb_morning.json"
 
 
+def _fetch_public_shorts_views(channel_url: str = "https://www.youtube.com/@kimiabill/shorts") -> list[dict[str, Any]]:
+    """Ambil SEMUA Shorts channel + view count all-time dari halaman publik YouTube (yt-dlp, tanpa API key)."""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+
+    try:
+        out = subprocess.run(
+            ["yt-dlp", "--flat-playlist", "-q", "--print", "%(id)s", channel_url],
+            capture_output=True, text=True, timeout=180,
+        ).stdout
+    except Exception:
+        return []
+    ids = [i.strip() for i in out.splitlines() if i.strip()]
+
+    def _one(vid: str) -> dict[str, Any] | None:
+        try:
+            line = subprocess.run(
+                ["yt-dlp", "-q", "--skip-download", "--print", "%(view_count)s|%(title)s",
+                 f"https://www.youtube.com/shorts/{vid}"],
+                capture_output=True, text=True, timeout=90,
+            ).stdout.strip()
+            views, _, title = line.partition("|")
+            return {"video_id": vid, "title": title, "views": int(views or 0),
+                    "youtube_url": f"https://youtube.com/shorts/{vid}"}
+        except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return [r for r in ex.map(_one, ids) if r]
+
+
 def schedule_viral_shorts_to_facebook(
     days: int = 7,
     hour_wib: int = 7,
     start_offset_days: int = 0,
+    reset: bool = False,
 ) -> dict[str, Any]:
     """Jadwalkan Shorts YouTube terviral (views tertinggi) ke Facebook Reels, 1 per pagi jam `hour_wib` WIB."""
     import json as _json
@@ -937,13 +969,15 @@ def schedule_viral_shorts_to_facebook(
 
     WIB = ZoneInfo("Asia/Jakarta")
     now = datetime.now(WIB)
-    try:
-        resp = requests.post(
-            url, json={"action": "get_youtube_stats", "token": token, "max_results": 50}, timeout=60
-        )
-        videos = (resp.json() or {}).get("videos") or []
-    except Exception as exc:
-        return {"ok": False, "reason": f"stats_error: {type(exc).__name__}", "scheduled": []}
+    videos = _fetch_public_shorts_views()
+    if not videos:
+        try:
+            resp = requests.post(
+                url, json={"action": "get_youtube_stats", "token": token, "max_results": 25}, timeout=60
+            )
+            videos = (resp.json() or {}).get("videos") or []
+        except Exception as exc:
+            return {"ok": False, "reason": f"stats_error: {type(exc).__name__}", "scheduled": []}
 
     reg = load_uploaded_related_registry()
     by_vid: dict[str, dict[str, Any]] = {
@@ -956,15 +990,40 @@ def schedule_viral_shorts_to_facebook(
     hist_file: dict[str, str] = {}
     for h in hist if isinstance(hist, list) else []:
         yu = str(h.get("youtube_url") or "")
-        m = re.search(r"/d/([\w-]+)", str(h.get("gdrive_folder_url") or ""))
+        gu = str(h.get("gdrive_folder_url") or "")
+        m = re.search(r"/d/([\w-]+)", gu)
+        mf = re.search(r"/folders/([\w-]+)", gu)
         if yu and m:
             hist_file[yu.rstrip("/").split("/")[-1]] = m.group(1)
+        elif yu and mf:
+            hist_file[yu.rstrip("/").split("/")[-1]] = "folder:" + mf.group(1)
 
     try:
         done = _json.loads(VIRAL_FB_REGISTRY_PATH.read_text("utf-8"))
         done = done if isinstance(done, list) else []
     except Exception:
         done = []
+    cancelled = 0
+    if reset and done:
+        page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+        ptoken = _resolve_fb_page_token(page_id, os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip())
+        keep = []
+        for d in done:
+            fb_id = str(d.get("facebook_video_id") or "")
+            ok_del = False
+            if fb_id:
+                try:
+                    r = requests.delete(
+                        f"https://graph.facebook.com/v21.0/{fb_id}", params={"access_token": ptoken}, timeout=60
+                    )
+                    ok_del = r.status_code == 200
+                except Exception:
+                    ok_del = False
+            if ok_del:
+                cancelled += 1
+            else:
+                keep.append(d)
+        done = keep
     done_ids = {str(d.get("youtube_video_id")) for d in done}
     taken_dates = {str(d.get("scheduled_date_wib")) for d in done}
 
@@ -1034,4 +1093,6 @@ def schedule_viral_shorts_to_facebook(
     if scheduled:
         VIRAL_FB_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
         VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(done, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ok": not errors, "scheduled": scheduled, "skipped": skipped, "errors": errors}
+    if cancelled and not scheduled:
+        VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(done, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": not errors, "cancelled_old": cancelled, "scheduled": scheduled, "skipped": skipped, "errors": errors}

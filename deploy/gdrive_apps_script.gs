@@ -1126,9 +1126,24 @@ function doPost(e) {
     }
 
     if (action === "download_drive_file") {
-      const fid = String(payload.file_id || "").trim();
+      let fid = String(payload.file_id || "").trim();
+      const folderId = String(payload.folder_id || "").trim();
+      if (!fid && folderId) {
+        // Pilih MP4 terbesar (<= 36 MB) di dalam folder episode (video final Shorts)
+        const it = DriveApp.getFolderById(folderId).getFiles();
+        let best = null;
+        while (it.hasNext()) {
+          const cand = it.next();
+          const nm = String(cand.getName() || "").toLowerCase();
+          const mt = String(cand.getMimeType() || "").toLowerCase();
+          if (!(mt.indexOf("video/") === 0 || nm.slice(-4) === ".mp4")) continue;
+          if (cand.getSize() > 36 * 1024 * 1024) continue;
+          if (!best || cand.getSize() > best.getSize()) best = cand;
+        }
+        if (best) fid = best.getId();
+      }
       if (!fid) {
-        return _jsonResponse({ ok: false, error: "file_id wajib diisi." });
+        return _jsonResponse({ ok: false, error: "file_id atau folder_id (berisi MP4 <=36MB) wajib diisi." });
       }
       const f = DriveApp.getFileById(fid);
       const sz = f.getSize();
