@@ -925,6 +925,8 @@ def _fetch_public_shorts_views(channel_url: str = "https://www.youtube.com/@kimi
                 capture_output=True, text=True, timeout=90,
             ).stdout.strip()
             views, _, title = line.partition("|")
+            if not views.strip().isdigit():
+                return None
             return {"video_id": vid, "title": title, "views": int(views or 0),
                     "youtube_url": f"https://youtube.com/shorts/{vid}"}
         except Exception:
@@ -971,6 +973,12 @@ def schedule_viral_shorts_to_facebook(
     WIB = ZoneInfo("Asia/Jakarta")
     now = datetime.now(WIB)
     videos = _fetch_public_shorts_views()
+    if len(videos) < 10:
+        # yt-dlp bisa diblokir di runner CI -> pakai snapshot views terakhir (data/shorts_views_snapshot.json)
+        try:
+            videos = _json.loads((VIRAL_FB_REGISTRY_PATH.parent / "shorts_views_snapshot.json").read_text("utf-8"))
+        except Exception:
+            videos = videos or []
     if not videos:
         try:
             resp = requests.post(
