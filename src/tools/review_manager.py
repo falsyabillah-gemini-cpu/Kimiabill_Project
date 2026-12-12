@@ -243,6 +243,7 @@ def send_audit_review_message(
         youtube_video_id=yt_vid,
         youtube_url=yt_url,
         drive_url=drive_url,
+        drive_video_file_id=drive_file_id,
         artifact_path_or_url=artifact_path_or_url or drive_file_id or str(video_path),
         revision_count=state.revision_count,
         qa_summary=qa_summary or f"Agent 5 QA {score}/10",
@@ -503,21 +504,100 @@ def handle_telegram_approve(
         except Exception:
             pass
 
+    fb_res: dict[str, Any] = {"ok": False, "skipped": True}
+    try:
+        from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+
+        if facebook_enabled():
+            ep_dir = BASE_DIR / "episodes" / str(rec.episode_id or "").strip()
+            video_path: Optional[Path] = None
+            yt_meta: dict[str, Any] = {}
+            seo_meta: dict[str, Any] = {}
+            if ep_dir.exists():
+                mp4s = sorted(ep_dir.glob("FINAL_*.mp4")) or sorted(ep_dir.glob("*.mp4"))
+                if mp4s:
+                    video_path = mp4s[-1]
+                yt_json = ep_dir / "youtube_upload.json"
+                if yt_json.exists():
+                    yt_meta = json.loads(yt_json.read_text(encoding="utf-8"))
+                seo_json = ep_dir / "seo.json"
+                if seo_json.exists():
+                    seo_meta = json.loads(seo_json.read_text(encoding="utf-8"))
+
+            art = str(getattr(rec, "artifact_path_or_url", "") or "").strip()
+            drive_fid = (
+                str(getattr(rec, "drive_video_file_id", "") or "").strip()
+                or str(yt_meta.get("drive_video_file_id") or "").strip()
+                or (art if art and not art.startswith("http") and "/" not in art and "\\" not in art else "")
+            )
+
+            sched_iso = str(
+                upd.get("publish_at")
+                or getattr(rec, "scheduled_publish_at", "")
+                or yt_meta.get("scheduled_publish_iso")
+                or ""
+            ).strip()
+            pub_iso: Optional[str] = None
+            if sched_iso:
+                try:
+                    dt_s = datetime.fromisoformat(sched_iso)
+                    if dt_s.tzinfo is None:
+                        dt_s = dt_s.replace(tzinfo=WIB)
+                    if dt_s > datetime.now(WIB) + timedelta(minutes=11):
+                        pub_iso = dt_s.astimezone(WIB).isoformat(timespec="seconds")
+                except Exception:
+                    pub_iso = None
+
+            fb_title = str(seo_meta.get("title") or rec.topic_title or rec.episode_id).strip()
+            fb_desc = str(seo_meta.get("description") or "").strip()
+            fb_tags = seo_meta.get("hashtags") if isinstance(seo_meta.get("hashtags"), list) else None
+            pinned_txt = str(getattr(rec, "pinned_comment", "") or seo_meta.get("pinned_comment") or "").strip()
+            yt_link = str(rec.youtube_url or "").strip()
+            fb_comment = "\n\n".join(p for p in [pinned_txt, (f"Tonton juga di YouTube Shorts: {yt_link}" if yt_link else "")] if p)
+
+            fb_res = publish_to_facebook_page(
+                video_path,
+                title=fb_title,
+                description=fb_desc,
+                hashtags=fb_tags,
+                is_reel=True,
+                publish_at_iso=pub_iso,
+                first_comment=fb_comment or None,
+                mode="public",
+                drive_file_id=drive_fid or None,
+            )
+            if fb_res.get("ok"):
+                rec.facebook_video_id = str(fb_res.get("facebook_video_id") or fb_res.get("video_id") or "") or rec.facebook_video_id
+                rec.facebook_url = str(fb_res.get("facebook_url") or fb_res.get("url") or "") or rec.facebook_url
+    except Exception as fb_exc:
+        fb_res = {"ok": False, "error": str(fb_exc)}
+
     rec.status = "approved_by_ai" if by_ai else "approved"
     rec.decision_note = ai_note or mode_label
     upsert_review_record(rec)
 
+    fb_skipped = bool(fb_res.get("skipped")) or str(fb_res.get("status") or "").startswith("skipped")
+    fb_status_line = (
+        f"• Facebook Reels: {rec.facebook_url or fb_res.get('facebook_video_id') or fb_res.get('video_id') or 'uploaded'} ({fb_res.get('video_state') or 'OK'})"
+        if fb_res.get("ok")
+        else (
+            f"• Facebook Reels: gagal ({str(fb_res.get('error') or '')[:80]})"
+            if not fb_skipped
+            else ""
+        )
+    )
     actor_label = "🤖 AI Chief Editor Fallback" if by_ai else "✅ Disetujui Owner"
     send_telegram_message(
         "\n".join([
             f"{actor_label}: `{rec.topic_title}`",
             f"• Status YouTube: {mode_label}",
             f"• Link Shorts: {rec.youtube_url or '-'}",
+            *([fb_status_line] if fb_status_line else []),
             f"• Google Drive: {rec.drive_url or '-'}",
             *( [f"• Catatan AI: {ai_note}"] if ai_note else [] ),
         ])
     )
-    return {"ok": True, "status": rec.status, "mode": mode_label, "youtube_update": upd}
+    return {"ok": True, "status": rec.status, "mode": mode_label, "youtube_update": upd, "facebook": fb_res}
 
 
 def handle_telegram_rerender(episode_id: str = "", feedback: str = "") -> dict[str, Any]:

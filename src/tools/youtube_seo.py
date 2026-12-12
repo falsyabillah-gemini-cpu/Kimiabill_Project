@@ -343,12 +343,17 @@ def post_scheduled_first_comments_if_live() -> list[dict[str, Any]]:
 
         dirty = False
         for row in rows:
-            if not isinstance(row, dict) or row.get("comment_posted"):
+            if not isinstance(row, dict):
+                continue
+            yt_done = bool(row.get("comment_posted"))
+            fb_vid = str(row.get("facebook_video_id") or "").strip()
+            fb_done = bool(row.get("fb_comment_posted")) or not fb_vid
+            if yt_done and fb_done:
                 continue
             vid = str(row.get("youtube_video_id") or "").strip()
             comment_txt = str(row.get("pinned_comment") or "").strip()
             sched_iso = str(row.get("scheduled_publish_iso") or "").strip()
-            if not (vid and comment_txt and sched_iso):
+            if not (comment_txt and sched_iso and (vid or fb_vid)):
                 continue
             try:
                 sched_dt = datetime.fromisoformat(sched_iso)
@@ -359,55 +364,78 @@ def post_scheduled_first_comments_if_live() -> list[dict[str, Any]]:
             except Exception:
                 continue
 
-            # Verify public status first when direct token is available
-            posted = False
-            if token:
-                try:
-                    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-                    vr = requests.get(
-                        f"https://www.googleapis.com/youtube/v3/videos?part=status&id={vid}",
-                        headers=headers,
-                        timeout=15,
-                    )
-                    if vr.status_code == 200:
-                        v_items = vr.json().get("items") or []
-                        priv = ((v_items[0].get("status") or {}).get("privacyStatus") if v_items else "")
-                        if priv != "public":
-                            continue
-                    cr = requests.post(
-                        "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
-                        headers=headers,
-                        json={
-                            "snippet": {
-                                "videoId": vid,
-                                "topLevelComment": {"snippet": {"textOriginal": comment_txt[:800]}},
-                            }
-                        },
-                        timeout=20,
-                    )
-                    posted = cr.status_code in (200, 201)
-                except Exception:
-                    posted = False
-            elif webhook_url:
-                try:
-                    from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+            if not yt_done and vid:
+                # Verify public status first when direct token is available
+                posted = False
+                if token:
+                    try:
+                        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+                        yt_public = True
+                        vr = requests.get(
+                            f"https://www.googleapis.com/youtube/v3/videos?part=status&id={vid}",
+                            headers=headers,
+                            timeout=15,
+                        )
+                        if vr.status_code == 200:
+                            v_items = vr.json().get("items") or []
+                            priv = ((v_items[0].get("status") or {}).get("privacyStatus") if v_items else "")
+                            if priv != "public":
+                                yt_public = False
+                        if yt_public:
+                            cr = requests.post(
+                                "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet",
+                                headers=headers,
+                                json={
+                                    "snippet": {
+                                        "videoId": vid,
+                                        "topLevelComment": {"snippet": {"textOriginal": comment_txt[:800]}},
+                                    }
+                                },
+                                timeout=20,
+                            )
+                            posted = cr.status_code in (200, 201)
+                    except Exception:
+                        posted = False
+                elif webhook_url:
+                    try:
+                        from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
 
-                    yt_url, yt_tok = _resolve_youtube_webhook(webhook_url)
-                    cres = _post_webhook(
-                        yt_url,
-                        {"action": "post_comment", "video_id": vid, "comment_text": comment_txt[:800]},
-                        timeout=45,
-                        token_override=yt_tok,
-                    )
-                    posted = bool(cres.get("ok"))
-                except Exception:
-                    posted = False
+                        yt_url, yt_tok = _resolve_youtube_webhook(webhook_url)
+                        cres = _post_webhook(
+                            yt_url,
+                            {"action": "post_comment", "video_id": vid, "comment_text": comment_txt[:800]},
+                            timeout=45,
+                            token_override=yt_tok,
+                        )
+                        posted = bool(cres.get("ok"))
+                    except Exception:
+                        posted = False
 
-            if posted:
-                row["comment_posted"] = True
-                row["comment_posted_at_wib"] = now_wib.isoformat(timespec="seconds")
-                dirty = True
-                results.append({"video_id": vid, "registry": path.name, "comment_posted": True})
+                if posted:
+                    row["comment_posted"] = True
+                    row["comment_posted_at_wib"] = now_wib.isoformat(timespec="seconds")
+                    dirty = True
+                    results.append({"video_id": vid, "registry": path.name, "comment_posted": True})
+
+            if not fb_done and fb_vid:
+                try:
+                    from src.tools.social_publisher import facebook_enabled, post_facebook_comment
+
+                    if facebook_enabled():
+                        yt_url_row = str(row.get("youtube_url") or "").strip()
+                        fb_comment_txt = (
+                            f"{comment_txt}\n\nTonton juga di YouTube: {yt_url_row}"
+                            if yt_url_row and yt_url_row not in comment_txt
+                            else comment_txt
+                        )
+                        fb_cres = post_facebook_comment(fb_vid, fb_comment_txt)
+                        if fb_cres.get("ok"):
+                            row["fb_comment_posted"] = True
+                            row["fb_comment_posted_at_wib"] = now_wib.isoformat(timespec="seconds")
+                            dirty = True
+                            results.append({"facebook_video_id": fb_vid, "registry": path.name, "fb_comment_posted": True})
+                except Exception:
+                    pass
 
         if dirty:
             path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

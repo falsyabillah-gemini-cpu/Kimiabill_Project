@@ -507,6 +507,26 @@ def _upload_via_webhook(
                 )
             except Exception:
                 pass
+
+            if privacy == "public":
+                try:
+                    from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+
+                    if facebook_enabled():
+                        fb_mp4 = preview_mp4_path or (next(episode_dir.glob("FINAL_*.mp4"), None))
+                        fb_res = publish_to_facebook_page(
+                            fb_mp4,
+                            title=yt_copy["title"],
+                            description=yt_copy["description"],
+                            hashtags=yt_copy["tags"],
+                            is_reel=True,
+                            first_comment=first_cmt if "first_cmt" in locals() else pinned_comment_txt,
+                            mode="public",
+                            drive_file_id=video_file_id,
+                        )
+                        print(f"[facebook] Direct public upload result: {fb_res}")
+                except Exception as fb_exc:
+                    print(f"[facebook] Peringatan direct upload gagal (non-blocking): {fb_exc}")
         except Exception as exc:
             err_clean = _redact_url_secrets(str(exc))
             youtube_note = f"Belum ter-upload otomatis ({err_clean})"

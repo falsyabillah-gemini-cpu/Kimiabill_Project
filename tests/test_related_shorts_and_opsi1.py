@@ -357,6 +357,169 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("lo_d, hi_d = 35, 42", pipe_txt)
         self.assertNotIn("followed briefly by: 'Subscribe & tag/bagikan", pipe_txt)
 
+    def test_facebook_page_reels_and_video_publishing_and_redaction(self) -> None:
+        from src.tools import social_publisher as sp
+
+        # Missing credentials -> safely disabled & skipped
+        with mock.patch.dict("os.environ", {"FACEBOOK_PAGE_ID": "", "FACEBOOK_PAGE_ACCESS_TOKEN": ""}, clear=False):
+            self.assertFalse(sp.facebook_enabled())
+            res_skip = sp.publish_to_facebook_page(None, title="Test")
+            self.assertFalse(res_skip["ok"])
+            self.assertEqual(res_skip.get("status"), "skipped_missing_creds")
+
+        # Reels 3-phase binary upload + SCHEDULED state + YouTube URL stripping + first_comment
+        with tempfile.TemporaryDirectory() as td:
+            mp4_path = Path(td) / "short.mp4"
+            mp4_path.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 128)
+            post_calls: list[tuple[str, dict]] = []
+
+            def _fake_post(url, **kwargs):
+                post_calls.append((url, kwargs))
+                r = mock.MagicMock(status_code=200, text='{"ok": true}')
+                if url.endswith("/video_reels") and (kwargs.get("data") or {}).get("upload_phase") == "start":
+                    r.json.return_value = {"video_id": "fb_reel_123", "upload_url": "https://rupload.facebook.com/video-upload/v21.0/fb_reel_123"}
+                elif "rupload.facebook.com" in url:
+                    r.json.return_value = {"success": True}
+                elif url.endswith("/video_reels") and (kwargs.get("data") or {}).get("upload_phase") == "finish":
+                    r.json.return_value = {"success": True}
+                elif url.endswith("/fb_reel_123/comments"):
+                    r.json.return_value = {"id": "fb_reel_123_cmt_1"}
+                else:
+                    r.json.return_value = {"id": "fb_vid_999"}
+                return r
+
+            future_iso = datetime.fromtimestamp(datetime.now(WIB).timestamp() + 7200, tz=WIB).isoformat(timespec="seconds")
+            with (
+                mock.patch.dict(
+                    "os.environ",
+                    {"FACEBOOK_PAGE_ID": "9988776655", "FACEBOOK_PAGE_ACCESS_TOKEN": "SUPER_SECRET_FB_TOK"},
+                    clear=False,
+                ),
+                mock.patch("src.tools.social_publisher.requests.post", side_effect=_fake_post),
+            ):
+                self.assertTrue(sp.facebook_enabled())
+                out_reel = sp.publish_to_facebook_page(
+                    mp4_path,
+                    title="Kenapa Es Mengapung?",
+                    description="Ikatan hidrogen bikin es unik! Tonton lengkap: https://www.youtube.com/watch?v=abc12345678\nShort: https://youtu.be/xyz987",
+                    hashtags=["kimia", "sains"],
+                    is_reel=True,
+                    publish_at_iso=future_iso,
+                    first_comment="Menurutmu gimana? https://www.youtube.com/watch?v=abc12345678",
+                )
+                self.assertTrue(out_reel["ok"], msg=out_reel)
+                self.assertEqual(out_reel["facebook_video_id"], "fb_reel_123")
+                self.assertEqual(out_reel["facebook_url"], "https://www.facebook.com/reel/fb_reel_123")
+                self.assertEqual(out_reel["video_state"], "SCHEDULED")
+                self.assertFalse(out_reel["comment_posted"])  # Scheduled reels defer comment until live
+
+                rupload_calls = [c for c in post_calls if "rupload.facebook.com" in c[0]]
+                self.assertEqual(len(rupload_calls), 1)
+                self.assertEqual(rupload_calls[0][1]["headers"]["Authorization"], "OAuth SUPER_SECRET_FB_TOK")
+
+                finish_calls = [c for c in post_calls if c[0].endswith("/video_reels") and (c[1].get("data") or {}).get("upload_phase") == "finish"]
+                self.assertEqual(len(finish_calls), 1)
+                fin_data = finish_calls[0][1]["data"]
+                self.assertEqual(fin_data["video_state"], "SCHEDULED")
+                self.assertNotIn("youtube.com", fin_data["description"])
+                self.assertNotIn("youtu.be", fin_data["description"])
+
+                # Immediate PUBLISHED Reel posts first_comment right away
+                post_calls.clear()
+                out_reel_now = sp.publish_to_facebook_page(
+                    mp4_path,
+                    title="Reels Langsung Tayang",
+                    description="Deskripsi bersih.",
+                    is_reel=True,
+                    publish_at_iso=None,
+                    first_comment="Menurutmu gimana?",
+                )
+                self.assertTrue(out_reel_now["ok"], msg=out_reel_now)
+                self.assertEqual(out_reel_now["video_state"], "PUBLISHED")
+                self.assertTrue(out_reel_now["comment_posted"])
+                self.assertTrue(any(c[0].endswith("/fb_reel_123/comments") for c in post_calls))
+
+                # Regular Page Video (is_reel=False)
+                post_calls.clear()
+                out_vid = sp.publish_to_facebook_page(
+                    mp4_path,
+                    title="Materi Aerogel Lengkap",
+                    description="Bedah tuntas aerogel.",
+                    is_reel=False,
+                    publish_at_iso=future_iso,
+                )
+                self.assertTrue(out_vid["ok"], msg=out_vid)
+                self.assertEqual(out_vid["facebook_video_id"], "fb_vid_999")
+                self.assertTrue(any("graph-video.facebook.com/v21.0/9988776655/videos" in c[0] for c in post_calls))
+
+                # Token redaction on error
+                def _fail_post(url, **kwargs):
+                    r = mock.MagicMock(status_code=400, text="Bad token SUPER_SECRET_FB_TOK here")
+                    r.json.return_value = {"error": {"message": "Invalid SUPER_SECRET_FB_TOK"}}
+                    return r
+
+                with mock.patch("src.tools.social_publisher.requests.post", side_effect=_fail_post):
+                    out_err = sp.publish_to_facebook_page(mp4_path, title="Test Error")
+                    self.assertFalse(out_err["ok"])
+                    self.assertNotIn("SUPER_SECRET_FB_TOK", str(out_err.get("error") or ""))
+
+    def test_review_manager_approve_publishes_facebook_reel(self) -> None:
+        from src.state import PendingReviewRecord
+        from src.tools import review_manager as rm
+
+        with tempfile.TemporaryDirectory() as td:
+            pr_path = Path(td) / "pending_review.json"
+            rec = PendingReviewRecord(
+                episode_id="ep_fb_test_01",
+                topic_title="Tes Kimia FB",
+                topic_slug="tes-kimia-fb",
+                status="awaiting_review",
+                youtube_video_id="yt_vid_111",
+                youtube_url="https://youtube.com/shorts/yt_vid_111",
+                drive_video_file_id="drive_fid_222",
+                drive_url="https://drive.google.com/file/d/drive_fid_222/view",
+                pinned_comment="Pernah ngalamin hal serupa?",
+            )
+            pr_path.write_text(json.dumps({"current": rec.model_dump(), "history": []}), encoding="utf-8")
+
+            sent_msgs: list[str] = []
+            fb_calls: list[dict] = []
+
+            def _fake_fb(video_path, **kwargs):
+                fb_calls.append({"video_path": video_path, **kwargs})
+                return {
+                    "ok": True,
+                    "status": "published",
+                    "facebook_video_id": "fb_reel_approve_1",
+                    "facebook_url": "https://www.facebook.com/reel/fb_reel_approve_1",
+                    "video_state": "PUBLISHED",
+                    "comment_posted": True,
+                }
+
+            with (
+                mock.patch.object(rm, "PENDING_REVIEW_PATH", pr_path),
+                mock.patch.object(rm, "BASE_DIR", Path(td)),
+                mock.patch.object(rm, "update_youtube_publish_status", return_value={"ok": True, "privacy_status": "public"}),
+                mock.patch.object(rm, "post_youtube_comment", return_value={"ok": True}),
+                mock.patch.object(rm, "send_telegram_message", side_effect=lambda msg, **kw: sent_msgs.append(msg)),
+                mock.patch("src.tools.social_publisher.facebook_enabled", return_value=True),
+                mock.patch("src.tools.social_publisher.publish_to_facebook_page", side_effect=_fake_fb),
+            ):
+                res = rm.handle_telegram_approve("ep_fb_test_01", by_ai=True)
+
+            self.assertTrue(res["ok"])
+            self.assertEqual(len(fb_calls), 1)
+            self.assertTrue(fb_calls[0]["is_reel"])
+            self.assertEqual(fb_calls[0]["drive_file_id"], "drive_fid_222")
+            self.assertIn("https://youtube.com/shorts/yt_vid_111", fb_calls[0]["first_comment"])
+            self.assertTrue(res["facebook"]["ok"])
+            self.assertTrue(any("Facebook Reels: https://www.facebook.com/reel/fb_reel_approve_1" in m for m in sent_msgs))
+
+            saved_pr = json.loads(pr_path.read_text(encoding="utf-8"))
+            all_recs = [saved_pr.get("current")] + list(saved_pr.get("history") or [])
+            matched = [r for r in all_recs if isinstance(r, dict) and r.get("episode_id") == "ep_fb_test_01"]
+            self.assertEqual(matched[0]["facebook_video_id"], "fb_reel_approve_1")
+
 
 if __name__ == "__main__":
     unittest.main()

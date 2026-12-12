@@ -413,6 +413,28 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
             vid = str(yt_res.get("video_id") or "")
             watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else str(yt_res.get("youtube_url") or "")
             pl_res = ensure_series_playlist_and_add(vid, meta["series"]) if vid else {"ok": False}
+
+            fb_res: dict[str, Any] = {}
+            try:
+                from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+
+                if facebook_enabled():
+                    fb_res = publish_to_facebook_page(
+                        None,
+                        title=copy_pkg["title"],
+                        description=copy_pkg["description"],
+                        hashtags=[f"#{t}" for t in copy_pkg["tags"][:8]],
+                        is_reel=False,
+                        publish_at_iso=slot_iso,
+                        first_comment=copy_pkg["pinned_comment"],
+                        mode="public",
+                        drive_file_id=fid,
+                    )
+                    if fb_res.get("ok"):
+                        print(f"[facebook] Terjadwal/Upload Long-Form '{copy_pkg['title']}': {fb_res.get('facebook_url')} ({fb_res.get('video_state')})")
+            except Exception as fb_exc:
+                print(f"[facebook] Peringatan gagal upload Long-Form '{fname}': {fb_exc}")
+
             taken_dates.add(slot_date)
             rec = {
                 "file_id": fid,
@@ -422,6 +444,10 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 "title": copy_pkg["title"],
                 "youtube_video_id": vid or None,
                 "youtube_url": watch_url,
+                "facebook_video_id": fb_res.get("facebook_video_id"),
+                "facebook_url": fb_res.get("facebook_url"),
+                "facebook_state": fb_res.get("video_state"),
+                "fb_comment_posted": bool(fb_res.get("comment_posted")),
                 "tags": copy_pkg["tags"],
                 "pinned_comment": copy_pkg["pinned_comment"],
                 "comment_posted": False,

@@ -690,6 +690,62 @@ def process_next_queued_related_short(
             tg_lines.append(
                 "⚠️ Catatan: Long-Form pasangan masih berstatus Private/Terjadwal — pastikan sudah Public/dijadwalkan sebelum menautkan Related Video."
             )
+
+        fb_res: dict[str, Any] = {"ok": False, "skipped": True}
+        try:
+            from datetime import timedelta
+            from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+
+            if facebook_enabled():
+                ep_dir = BASE_DIR / "episodes" / episode_id
+                mp4s = sorted(ep_dir.glob("*.mp4")) if ep_dir.exists() else []
+                local_vid = mp4s[-1] if mp4s else None
+                pub_iso: Optional[str] = None
+                if target_iso:
+                    try:
+                        dt_t = datetime.fromisoformat(str(target_iso))
+                        if dt_t.tzinfo is None:
+                            dt_t = dt_t.replace(tzinfo=WIB)
+                        if dt_t > datetime.now(WIB) + timedelta(minutes=11):
+                            pub_iso = dt_t.astimezone(WIB).isoformat(timespec="seconds")
+                    except Exception:
+                        pub_iso = None
+                pinned_txt = str(getattr(yt_copy, "pinned_comment", "") or "").strip()
+                yt_link = str(st.youtube_url or "").strip()
+                fb_comment = "\n\n".join(
+                    p for p in [pinned_txt, (f"Tonton juga di YouTube Shorts: {yt_link}" if yt_link else "")] if p
+                )
+                fb_res = publish_to_facebook_page(
+                    local_vid,
+                    title=str(getattr(yt_copy, "title", "") or fname),
+                    description=str(getattr(yt_copy, "description", "") or ""),
+                    hashtags=list(getattr(yt_copy, "hashtags", []) or []),
+                    is_reel=True,
+                    publish_at_iso=pub_iso,
+                    first_comment=fb_comment or None,
+                    mode="public",
+                    drive_file_id=fid,
+                )
+                if fb_res.get("ok"):
+                    fb_vid_id = str(fb_res.get("facebook_video_id") or fb_res.get("video_id") or "")
+                    fb_vid_url = str(fb_res.get("facebook_url") or fb_res.get("url") or "")
+                    tg_lines.append(
+                        f"• Facebook Reels: {fb_vid_url or fb_vid_id or 'uploaded'} ({fb_res.get('video_state') or 'OK'})"
+                    )
+                    reg_items = load_uploaded_related_registry()
+                    updated_reg = False
+                    for item in reversed(reg_items):
+                        if isinstance(item, dict) and item.get("file_id") == fid:
+                            item["facebook_video_id"] = fb_vid_id
+                            item["facebook_url"] = fb_vid_url
+                            item["fb_comment_posted"] = bool(fb_res.get("comment_posted"))
+                            updated_reg = True
+                            break
+                    if updated_reg:
+                        save_uploaded_related_registry(reg_items)
+        except Exception as fb_exc:
+            fb_res = {"ok": False, "error": str(fb_exc)}
+
         send_telegram_message("\n".join(tg_lines))
 
     return {
@@ -700,6 +756,7 @@ def process_next_queued_related_short(
         "title": yt_copy.title,
         "youtube_url": st.youtube_url,
         "studio_edit_url": studio_edit_url,
+        "facebook": locals().get("fb_res", {"ok": False, "skipped": True}),
     }
 
 
@@ -963,6 +1020,27 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
             studio_url = f"https://studio.youtube.com/video/{yt_vid}/edit" if yt_vid else "-"
             pl_res = ensure_series_playlist_and_add(yt_vid, meta["series"]) if yt_vid else {"ok": False}
 
+            fb_res: dict[str, Any] = {}
+            try:
+                from src.tools.social_publisher import facebook_enabled, publish_to_facebook_page
+
+                if facebook_enabled():
+                    fb_res = publish_to_facebook_page(
+                        None,
+                        title=yt_copy.title,
+                        description=yt_copy.caption,
+                        hashtags=list(yt_copy.hashtags or []),
+                        is_reel=True,
+                        publish_at_iso=slot_iso,
+                        first_comment=yt_copy.pinned_comment,
+                        mode="public",
+                        drive_file_id=fid,
+                    )
+                    if fb_res.get("ok"):
+                        print(f"[facebook] Terjadwal/Upload Reel '{yt_copy.title}': {fb_res.get('facebook_url')} ({fb_res.get('video_state')})")
+            except Exception as fb_exc:
+                print(f"[facebook] Peringatan gagal upload Reel '{fname}': {fb_exc}")
+
             taken_dates.add(slot_date)
             if ep_code:
                 same_ep_dates.setdefault(ep_code, set()).add(slot_date)
@@ -978,6 +1056,10 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
                 "youtube_video_id": yt_vid or None,
                 "youtube_url": watch_url,
                 "studio_edit_url": studio_url,
+                "facebook_video_id": fb_res.get("facebook_video_id"),
+                "facebook_url": fb_res.get("facebook_url"),
+                "facebook_state": fb_res.get("video_state"),
+                "fb_comment_posted": bool(fb_res.get("comment_posted")),
                 "matched_longform": lf_match,
                 "tags": tags,
                 "pinned_comment": yt_copy.pinned_comment,

@@ -316,7 +316,7 @@ class Agent5AuditOutput(BaseModel):
 
 
 class PlatformCopy(BaseModel):
-    platform: Literal["youtube_shorts", "tiktok", "instagram_reels"]
+    platform: Literal["youtube_shorts", "tiktok", "instagram_reels", "facebook_reels", "facebook_video"]
     title: str = Field(description="Short punchy title (< 70 chars)")
     caption: str = Field(description="Platform-optimized Indonesian caption with CTA")
     hashtags: list[str]
@@ -327,7 +327,7 @@ class PlatformCopy(BaseModel):
 
 
 class PlatformPublishResult(BaseModel):
-    platform: Literal["youtube_shorts", "tiktok", "instagram_reels"]
+    platform: Literal["youtube_shorts", "tiktok", "instagram_reels", "facebook_reels", "facebook_video"]
     mode: Literal["dry_run", "draft", "public"]
     status: Literal["packaged_only", "uploaded_draft", "published", "skipped_missing_creds", "error"]
     post_id: Optional[str] = None
@@ -550,6 +550,9 @@ class PendingReviewRecord(BaseModel):
     youtube_video_id: Optional[str] = None
     youtube_url: Optional[str] = None
     drive_url: Optional[str] = None
+    drive_video_file_id: Optional[str] = None
+    facebook_video_id: Optional[str] = None
+    facebook_url: Optional[str] = None
     artifact_path_or_url: Optional[str] = None
     revision_count: int = 0
     qa_summary: str = ""

@@ -95,6 +95,8 @@ jobs:
           GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           PUBLISH_TIME_WIB: ${{ github.event.client_payload.target_publish_time_wib || ((github.event.schedule == '13 4 * * *' || github.event.schedule == '37 4 * * *') && '12:00') || ((github.event.schedule == '13 11 * * *' || github.event.schedule == '37 11 * * *') && '19:00') || vars.PUBLISH_TIME_WIB || '' }}
           ENABLE_AI_FALLBACK_AUDIT: "true"
           EVENT_NAME: ${{ github.event_name }}

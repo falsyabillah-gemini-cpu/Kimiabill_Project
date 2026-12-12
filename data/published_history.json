@@ -1251,5 +1251,32 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_fb_test_01",
+    "published_at": "2026-12-13T00:49:06+07:00",
+    "published_at_wib": "2026-12-13T00:49:06+07:00",
+    "title": "Tes Kimia FB",
+    "topic_slug": "tes-kimia-fb",
+    "source_url": null,
+    "keywords": [
+      "tes",
+      "kimia",
+      "fb"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "kimia",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/yt_vid_111",
+    "gdrive_folder_url": "https://drive.google.com/file/d/drive_fid_222/view",
+    "qa_score": null,
+    "duration_sec": 0.0,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "scheduled",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]

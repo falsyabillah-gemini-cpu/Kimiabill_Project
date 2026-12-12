@@ -12,7 +12,7 @@ import json
 import os
 import time
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, Optional
 
 import requests
 
@@ -280,6 +280,321 @@ def _publish_tiktok(
     )
 
 
+def facebook_enabled() -> bool:
+    return bool(
+        os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+        and os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    )
+
+
+def _redact_fb_token(text: str, token: str) -> str:
+    if token and text:
+        return text.replace(token, "***FB_TOKEN***")
+    return text
+
+
+def _build_fb_description(caption: str, hashtags: list[str] | None = None) -> str:
+    import re as _re
+
+    # Remove bare external youtube.com links from main FB feed text (link belongs in first comment for max reach)
+    clean_cap = _re.sub(
+        r"(?:Tonton versi lengkapnya[^\n]*:?\s*)?https?://(?:www\.)?(?:youtube\.com|youtu\.be)/\S+",
+        "",
+        caption or "",
+        flags=_re.IGNORECASE,
+    )
+    clean_cap = _re.sub(r"\n{3,}", "\n\n", clean_cap).strip()
+    tag_tokens: list[str] = []
+    for raw in hashtags or []:
+        t = str(raw).strip()
+        if not t:
+            continue
+        t = t if t.startswith("#") else f"#{''.join(t.split())}"
+        if t.lower() not in [x.lower() for x in tag_tokens]:
+            tag_tokens.append(t)
+    tags_str = " ".join(tag_tokens[:10])
+    return f"{clean_cap}\n\n{tags_str}".strip() if tags_str else clean_cap
+
+
+def post_facebook_comment(fb_video_id: str, comment_text: str) -> dict[str, Any]:
+    """Post a top-level engagement/CTA comment on a Facebook Page Reel or Video."""
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    vid = (fb_video_id or "").strip()
+    txt = (comment_text or "").strip()[:800]
+    if not (page_id and token and vid and txt):
+        return {"ok": False, "skipped": "missing_args_or_creds"}
+    try:
+        r = requests.post(
+            f"https://graph.facebook.com/v21.0/{vid}/comments",
+            data={"message": txt, "access_token": token},
+            timeout=25,
+        )
+        if r.status_code in (200, 201):
+            data = r.json()
+            return {"ok": True, "comment_id": data.get("id")}
+        return {"ok": False, "status": r.status_code, "error": _redact_fb_token(r.text[:250], token)}
+    except Exception as exc:
+        return {"ok": False, "error": _redact_fb_token(str(exc), token)}
+
+
+def publish_to_facebook_page(
+    video_path: Path | None = None,
+    *,
+    title: str,
+    description: str = "",
+    hashtags: list[str] | None = None,
+    is_reel: bool = True,
+    publish_at_iso: str | None = None,
+    first_comment: str | None = None,
+    mode: PublishMode = "public",
+    drive_file_id: str | None = None,
+) -> dict[str, Any]:
+    """Upload & publish/schedule a 9:16 Reel or 16:9 Page Video via Facebook Graph API v21.0 (binary upload)."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+
+    if mode == "dry_run":
+        return {"ok": True, "status": "packaged_only", "detail": "Dry-run Facebook Page dilewati."}
+
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    if not (page_id and token):
+        return {
+            "ok": False,
+            "status": "skipped_missing_creds",
+            "reason": "Isi FACEBOOK_PAGE_ID & FACEBOOK_PAGE_ACCESS_TOKEN di GitHub Secrets.",
+        }
+
+    cleanup_tmp: Path | None = None
+    local_mp4 = Path(video_path) if video_path else None
+    try:
+        if (local_mp4 is None or not local_mp4.exists()) and drive_file_id:
+            from src.tools.gdrive_sync import download_drive_file_by_id
+
+            tmp_dest = Path("/tmp") / f"fb_upload_{drive_file_id}.mp4"
+            dl = download_drive_file_by_id(str(drive_file_id), tmp_dest)
+            if dl and dl.exists():
+                local_mp4 = dl
+                cleanup_tmp = dl
+
+        if local_mp4 is None or not local_mp4.exists():
+            return {"ok": False, "status": "error", "error": "file_video_tidak_ditemukan"}
+
+        file_size = local_mp4.stat().st_size
+        full_desc = _build_fb_description(description or title, hashtags)
+        if title and title.lower() not in full_desc.lower():
+            full_desc = f"{title}\n\n{full_desc}".strip()
+
+        # Determine scheduling state (Meta requires >= 10m future; Reels max 29 days, Videos max 180 days)
+        now_ts = int(datetime.now(timezone.utc).timestamp())
+        sched_ts: int | None = None
+        if publish_at_iso:
+            try:
+                dt = datetime.fromisoformat(publish_at_iso)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=ZoneInfo("Asia/Jakarta"))
+                cand_ts = int(dt.astimezone(timezone.utc).timestamp())
+                delta = cand_ts - now_ts
+                max_window = 29 * 86400 if is_reel else 180 * 86400
+                if 660 <= delta <= max_window:
+                    sched_ts = cand_ts
+                elif delta > max_window:
+                    return {
+                        "ok": False,
+                        "status": "deferred_outside_window",
+                        "detail": f"Jadwal {publish_at_iso} masih > {max_window // 86400} hari ke depan (batas FB).",
+                    }
+            except Exception:
+                sched_ts = None
+
+        if is_reel:
+            start_resp = requests.post(
+                f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+                data={"upload_phase": "start", "access_token": token},
+                timeout=30,
+            )
+            if not start_resp.ok:
+                return {"ok": False, "status": "error", "error": _redact_fb_token(start_resp.text[:300], token)}
+            start_data = start_resp.json()
+            fb_vid = str(start_data.get("video_id") or "").strip()
+            upload_url = str(start_data.get("upload_url") or f"https://rupload.facebook.com/video-upload/v21.0/{fb_vid}")
+            if not fb_vid:
+                return {"ok": False, "status": "error", "error": _redact_fb_token(f"start gagal: {start_data}", token)}
+
+            with open(local_mp4, "rb") as vf:
+                up_resp = requests.post(
+                    upload_url,
+                    headers={
+                        "Authorization": f"OAuth {token}",
+                        "offset": "0",
+                        "file_size": str(file_size),
+                        "Content-Type": "application/octet-stream",
+                    },
+                    data=vf,
+                    timeout=300,
+                )
+            if not up_resp.ok:
+                return {"ok": False, "status": "error", "error": _redact_fb_token(up_resp.text[:300], token)}
+
+            if mode != "public" and sched_ts is None:
+                video_state = "DRAFT"
+            elif sched_ts is not None:
+                video_state = "SCHEDULED"
+            else:
+                video_state = "PUBLISHED"
+
+            finish_data: dict[str, Any] = {
+                "upload_phase": "finish",
+                "video_id": fb_vid,
+                "video_state": video_state,
+                "description": full_desc[:2200],
+                "title": (title or "Kimiabill Sains")[:100],
+                "access_token": token,
+            }
+            if video_state == "SCHEDULED" and sched_ts is not None:
+                finish_data["scheduled_publish_time"] = str(sched_ts)
+
+            fin_resp = requests.post(
+                f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+                data=finish_data,
+                timeout=60,
+            )
+            if not fin_resp.ok and video_state == "SCHEDULED":
+                # Fallback to DRAFT if Page hasn't enabled scheduled Reels via API
+                finish_data["video_state"] = "DRAFT"
+                finish_data.pop("scheduled_publish_time", None)
+                fin_resp = requests.post(
+                    f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+                    data=finish_data,
+                    timeout=60,
+                )
+                video_state = "DRAFT" if fin_resp.ok else video_state
+            if not fin_resp.ok:
+                return {"ok": False, "status": "error", "error": _redact_fb_token(fin_resp.text[:300], token)}
+
+            fb_url = f"https://www.facebook.com/reel/{fb_vid}"
+            cmt_ok = False
+            if video_state == "PUBLISHED" and first_comment:
+                time.sleep(3)
+                cmt_res = post_facebook_comment(fb_vid, first_comment)
+                cmt_ok = bool(cmt_res.get("ok"))
+
+            return {
+                "ok": True,
+                "status": "published" if video_state == "PUBLISHED" else ("scheduled" if video_state == "SCHEDULED" else "uploaded_draft"),
+                "video_state": video_state,
+                "facebook_video_id": fb_vid,
+                "facebook_url": fb_url,
+                "comment_posted": cmt_ok,
+            }
+
+        # Standard horizontal Page Video (Long-Form 16:9)
+        vid_data: dict[str, Any] = {
+            "title": (title or "Kimiabill Sains")[:100],
+            "description": full_desc[:5000],
+            "access_token": token,
+        }
+        if sched_ts is not None:
+            vid_data["published"] = "false"
+            vid_data["scheduled_publish_time"] = str(sched_ts)
+            fb_state = "SCHEDULED"
+        elif mode != "public":
+            vid_data["published"] = "false"
+            fb_state = "DRAFT"
+        else:
+            vid_data["published"] = "true"
+            fb_state = "PUBLISHED"
+
+        with open(local_mp4, "rb") as vf:
+            v_resp = requests.post(
+                f"https://graph-video.facebook.com/v21.0/{page_id}/videos",
+                data=vid_data,
+                files={"source": (local_mp4.name, vf, "video/mp4")},
+                timeout=360,
+            )
+        if not v_resp.ok:
+            return {"ok": False, "status": "error", "error": _redact_fb_token(v_resp.text[:300], token)}
+
+        fb_vid = str(v_resp.json().get("id") or "").strip()
+        fb_url = f"https://www.facebook.com/{page_id}/videos/{fb_vid}" if fb_vid else ""
+        cmt_ok = False
+        if fb_vid and fb_state == "PUBLISHED" and first_comment:
+            time.sleep(3)
+            cmt_ok = bool(post_facebook_comment(fb_vid, first_comment).get("ok"))
+        return {
+            "ok": True,
+            "status": "published" if fb_state == "PUBLISHED" else ("scheduled" if fb_state == "SCHEDULED" else "uploaded_draft"),
+            "video_state": fb_state,
+            "facebook_video_id": fb_vid,
+            "facebook_url": fb_url,
+            "comment_posted": cmt_ok,
+        }
+    except Exception as exc:
+        return {"ok": False, "status": "error", "error": _redact_fb_token(str(exc), token)}
+    finally:
+        if cleanup_tmp is not None:
+            cleanup_tmp.unlink(missing_ok=True)
+
+
+def sync_facebook_scheduled_backlog(max_per_run: int = 5) -> dict[str, Any]:
+    """Backfill/sync upcoming Drive-queued Shorts in data/related_shorts_uploaded.json onto Facebook Page Reels."""
+    from src.tools.related_shorts_queue import load_uploaded_related_registry, save_uploaded_related_registry
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds", "uploaded": []}
+
+    reg = load_uploaded_related_registry()
+    uploaded: list[dict[str, Any]] = []
+    errors: list[str] = []
+    dirty = False
+
+    # Sync upcoming scheduled items first (chronological), up to max_per_run
+    for row in reg:
+        if len(uploaded) >= max(1, max_per_run):
+            break
+        if not isinstance(row, dict) or row.get("facebook_video_id"):
+            continue
+        fid = str(row.get("file_id") or "").strip()
+        if not fid:
+            continue
+        title = str(row.get("title") or row.get("filename") or "Kimiabill Sains").strip()
+        lf = row.get("matched_longform") or {}
+        lf_desc = f"Seri {row.get('series', 'Sains')} — cek Video Terkait di @kimiabill untuk pembahasan penuh." if not lf else f"Pembahasan lengkap: {lf.get('title', '')}"
+        res = publish_to_facebook_page(
+            None,
+            title=title,
+            description=lf_desc,
+            hashtags=list(row.get("tags") or ["sains", "kimia", "kimiabill"]),
+            is_reel=True,
+            publish_at_iso=row.get("scheduled_publish_iso"),
+            first_comment=row.get("pinned_comment"),
+            mode="public",
+            drive_file_id=fid,
+        )
+        if res.get("ok"):
+            row["facebook_video_id"] = res.get("facebook_video_id")
+            row["facebook_url"] = res.get("facebook_url")
+            row["facebook_state"] = res.get("video_state")
+            row["fb_comment_posted"] = bool(res.get("comment_posted"))
+            dirty = True
+            uploaded.append(
+                {
+                    "title": title,
+                    "scheduled_date_wib": row.get("scheduled_date_wib"),
+                    "facebook_url": res.get("facebook_url"),
+                    "facebook_state": res.get("video_state"),
+                }
+            )
+        elif res.get("status") != "deferred_outside_window":
+            errors.append(f"{title}: {res.get('error') or res.get('reason')}")
+
+    if dirty:
+        save_uploaded_related_registry(reg[-200:])
+
+    return {"ok": len(errors) == 0, "uploaded_count": len(uploaded), "uploaded": uploaded, "errors": errors}
+
+
 def publish_to_all_platforms(
     video_path: Path,
     agent7_pkg: Agent7Output,
@@ -322,6 +637,26 @@ def publish_to_all_platforms(
                 results.append(_publish_instagram_reels(video_path, thumb, copy, mode))
             elif copy.platform == "tiktok":
                 results.append(_publish_tiktok(video_path, copy, mode))
+            elif copy.platform in ("facebook_reels", "facebook_video"):
+                fb_res = publish_to_facebook_page(
+                    video_path,
+                    title=copy.title,
+                    description=copy.caption,
+                    hashtags=list(copy.hashtags or []),
+                    is_reel=(copy.platform == "facebook_reels"),
+                    first_comment=copy.pinned_comment,
+                    mode=mode,
+                )
+                results.append(
+                    PlatformPublishResult(
+                        platform=copy.platform,
+                        mode=mode,
+                        status=fb_res.get("status", "error") if fb_res.get("status") in ("packaged_only", "uploaded_draft", "published", "skipped_missing_creds", "error") else "uploaded_draft",
+                        post_id=fb_res.get("facebook_video_id"),
+                        post_url=fb_res.get("facebook_url"),
+                        detail=str(fb_res.get("error") or fb_res.get("reason") or fb_res.get("video_state") or "OK"),
+                    )
+                )
         except Exception as exc:
             results.append(
                 PlatformPublishResult(
