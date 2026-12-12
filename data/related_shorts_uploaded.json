@@ -710,7 +710,11 @@
     "scheduled_publish_iso": "2026-12-25T12:00:00+07:00",
     "day_label": "Jumat",
     "uploaded_at_wib": "2026-12-08T00:15:00+07:00",
-    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00"
+    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00",
+    "facebook_video_id": "1455597889888057",
+    "facebook_url": "https://www.facebook.com/reel/1455597889888057",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1z96mEolWanOiyLeHZanqSvGuK-LI4m42",
@@ -752,7 +756,11 @@
     "scheduled_publish_iso": "2026-12-26T12:00:00+07:00",
     "day_label": "Sabtu",
     "uploaded_at_wib": "2026-12-08T00:15:00+07:00",
-    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00"
+    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00",
+    "facebook_video_id": "2675900066171467",
+    "facebook_url": "https://www.facebook.com/reel/2675900066171467",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1IaD3F_vyozTqu95VGf68916lUc3oj5jy",
@@ -794,7 +802,11 @@
     "scheduled_publish_iso": "2026-12-27T12:00:00+07:00",
     "day_label": "Minggu",
     "uploaded_at_wib": "2026-12-08T00:15:00+07:00",
-    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00"
+    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00",
+    "facebook_video_id": "985081047762067",
+    "facebook_url": "https://www.facebook.com/reel/985081047762067",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "144kSbBWeKBGFvxCqxJZvk5KICpmdVLCB",
@@ -836,7 +848,11 @@
     "scheduled_publish_iso": "2026-12-29T12:00:00+07:00",
     "day_label": "Selasa",
     "uploaded_at_wib": "2026-12-08T00:15:00+07:00",
-    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00"
+    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00",
+    "facebook_video_id": "1687306223121947",
+    "facebook_url": "https://www.facebook.com/reel/1687306223121947",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1RpFZibVBDJCLctpLQpocMmJAXr_tSR7L",
@@ -878,7 +894,11 @@
     "scheduled_publish_iso": "2026-12-30T12:00:00+07:00",
     "day_label": "Rabu",
     "uploaded_at_wib": "2026-12-08T00:15:00+07:00",
-    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00"
+    "rebalanced_at_wib": "2026-12-09T23:48:33+07:00",
+    "facebook_video_id": "2416033589248575",
+    "facebook_url": "https://www.facebook.com/reel/2416033589248575",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1zPrEzjHlNEuTnX_4Y_IFyMIb1jmPA1vp",
@@ -923,7 +943,11 @@
     "scheduled_date_wib": "2026-12-31",
     "scheduled_publish_iso": "2026-12-31T12:00:00+07:00",
     "day_label": "Kam",
-    "uploaded_at_wib": "2026-12-10T11:25:19+07:00"
+    "uploaded_at_wib": "2026-12-10T11:25:19+07:00",
+    "facebook_video_id": "29634101219535096",
+    "facebook_url": "https://www.facebook.com/reel/29634101219535096",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1IsiNhKRNsKbIfZbmCtTxluyDyduMRRwu",
@@ -968,7 +992,11 @@
     "scheduled_date_wib": "2027-01-02",
     "scheduled_publish_iso": "2027-01-02T12:00:00+07:00",
     "day_label": "Sab",
-    "uploaded_at_wib": "2026-12-10T11:26:13+07:00"
+    "uploaded_at_wib": "2026-12-10T11:26:13+07:00",
+    "facebook_video_id": "1167969879533924",
+    "facebook_url": "https://www.facebook.com/reel/1167969879533924",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1gEpYLVyDVOlDNDFsviu5ImHvnN1gwF3T",
@@ -1013,7 +1041,11 @@
     "scheduled_date_wib": "2027-01-05",
     "scheduled_publish_iso": "2027-01-05T12:00:00+07:00",
     "day_label": "Sel",
-    "uploaded_at_wib": "2026-12-10T11:26:56+07:00"
+    "uploaded_at_wib": "2026-12-10T11:26:56+07:00",
+    "facebook_video_id": "1190014987188063",
+    "facebook_url": "https://www.facebook.com/reel/1190014987188063",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1FODZn6mUVewhzZTUpbVFvC54GPo7TV2V",
@@ -1103,7 +1135,11 @@
     "scheduled_date_wib": "2027-01-01",
     "scheduled_publish_iso": "2027-01-01T12:00:00+07:00",
     "day_label": "Jum",
-    "uploaded_at_wib": "2026-12-10T11:29:18+07:00"
+    "uploaded_at_wib": "2026-12-10T11:29:18+07:00",
+    "facebook_video_id": "1851698256036540",
+    "facebook_url": "https://www.facebook.com/reel/1851698256036540",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "102aR9ZwpTYHVRuaAqloKREoXPJ2CET4g",
@@ -1148,6 +1184,10 @@
     "scheduled_date_wib": "2027-01-03",
     "scheduled_publish_iso": "2027-01-03T12:00:00+07:00",
     "day_label": "Min",
-    "uploaded_at_wib": "2026-12-11T11:19:14+07:00"
+    "uploaded_at_wib": "2026-12-11T11:19:14+07:00",
+    "facebook_video_id": "1019069087388153",
+    "facebook_url": "https://www.facebook.com/reel/1019069087388153",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   }
 ]
