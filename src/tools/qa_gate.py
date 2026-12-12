@@ -49,7 +49,7 @@ def run_pre_render_gate0_checks(state: EpisodeState) -> tuple[bool, list[str]]:
 
     if total_words < 72:
         issues.append(
-            f"Narration too short ({total_words} words < 72 words minimum; even with tempo cushion falls below 25s). Target 105-145 words (35-47s)."
+            f"Narration too short ({total_words} words < 72 words minimum; even with tempo cushion falls below 25s). Target 90-110 words total (~18-24 words per scene across 5 scenes, ~35-44s)."
         )
 
     if FOLLOW_CTA_RE.search(state.agent3.title or "") or FOLLOW_CTA_RE.search(state.agent3.caption_social or ""):

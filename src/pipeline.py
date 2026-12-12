@@ -578,7 +578,7 @@ def run_agent_1_to_3(
     else:
         lo_d, hi_d = 35, 42
     duration_rule = (
-        f"STRICTLY {lo_d}-{hi_d}s total spoken (90-105 Indonesian words sweet-spot — NEVER > 48s or > 115 words, NEVER below 85 words!)"
+        f"STRICTLY {lo_d}-{hi_d}s total spoken (TARGET 90-110 Indonesian words total across 4-5 scenes, ~18-24 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= 85 words, NEVER < 75 words and NEVER > 120 words!)"
     )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
@@ -618,7 +618,7 @@ def run_agent_1_to_3(
     )
 
     last_a3_errors: list[str] = []
-    for a3_try in range(3):
+    for a3_try in range(4):
         try:
             agent3_out = call_structured_agent(
                 provider=a3_cfg["provider"],
@@ -653,7 +653,7 @@ def run_agent_1_to_3(
         except Exception as exc:
             last_a3_errors = [str(exc)[:300]]
             print(f"[agent3] Schema validation gagal #{a3_try + 1}, retry Agent 3: {last_a3_errors}")
-            if a3_try >= 2:
+            if a3_try >= 3:
                 raise
 
     if state.agent3 is None:

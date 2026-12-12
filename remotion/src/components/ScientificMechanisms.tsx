@@ -382,18 +382,19 @@ export const ScientificMechanismCard: React.FC<Props> = ({
       case "math_geometry": {
         const sweep = interpolate(enter, [0, 1], [0, 1]);
         const topicBlob = `${mechanism.title} ${mechanism.actor_a} ${mechanism.actor_b} ${mechanism.result} ${mechanism.caption}`.toLowerCase();
-        const isPolygonTopic = /heksa|segi|sudut|sarang|lebah|poligon|geometri|120/.test(topicBlob);
-        if (isPolygonTopic) {
+        const isHexagonTopic = /heksa|sarang\s*lebah|honeycomb|120/.test(topicBlob);
+        if (isHexagonTopic) {
+          const hexLabel = mechanism.result || mechanism.actor_a || "Struktur Optimal";
           const hexPts = Array.from({ length: 6 }, (_, i) => {
             const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-            return `${cx + Math.cos(a) * 82 * sweep},${cy + Math.sin(a) * 82 * sweep}`;
+            return `${cx + Math.cos(a) * 90 * sweep},${cy + Math.sin(a) * 90 * sweep}`;
           }).join(" ");
           return (
             <g>
-              <line x1={140} y1={cy + 85} x2={720} y2={cy + 85} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
-              <line x1={170} y1={35} x2={170} y2={cy + 95} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
+              <line x1={140} y1={cy + 95} x2={720} y2={cy + 95} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
+              <line x1={170} y1={35} x2={170} y2={cy + 105} stroke="rgba(255,255,255,0.35)" strokeWidth={2.5} />
               <polygon points={hexPts} fill="rgba(139,92,246,0.26)" stroke="#FFD633" strokeWidth={4.5} />
-              <text x={cx} y={cy + 8} fill="#FFFFFF" fontSize={23} fontWeight={900} textAnchor="middle">120° Optimal</text>
+              <SvgText text={hexLabel} x={cx} y={cy + 4} fill="#FFFFFF" fontSize={22} maxChars={16} />
             </g>
           );
         }
