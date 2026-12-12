@@ -330,6 +330,7 @@ def post_scheduled_first_comments_if_live() -> list[dict[str, Any]]:
     registry_paths = [
         BASE_DIR / "data" / "related_shorts_uploaded.json",
         BASE_DIR / "data" / "longform_uploaded.json",
+        BASE_DIR / "data" / "viral_fb_morning.json",
     ]
     for path in registry_paths:
         if not path.exists():

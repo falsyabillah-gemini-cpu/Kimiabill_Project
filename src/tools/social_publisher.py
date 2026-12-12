@@ -1067,7 +1067,9 @@ def schedule_viral_shorts_to_facebook(
             lf = match_probable_longform(title, str(row.get("series") or "Sains"), episode_code=row["episode_code"]) or {}
         yt_short = str(v.get("youtube_url") or f"https://youtube.com/shorts/{vid}")
         comment = format_fb_comment_with_youtube(
-            row.get("pinned_comment"), full_video_url=str(lf.get("youtube_url") or ""), short_url=yt_short
+            row.get("pinned_comment") or "Suka sains seru kayak gini? Follow Kimiabill di sini & subscribe di YouTube ya! 🔬",
+            full_video_url=str(lf.get("youtube_url") or ""),
+            short_url=yt_short,
         )
         res = publish_to_facebook_page(
             None,
@@ -1090,6 +1092,10 @@ def schedule_viral_shorts_to_facebook(
                 "facebook_video_id": res.get("facebook_video_id"),
                 "facebook_url": res.get("facebook_url"),
                 "facebook_state": res.get("video_state"),
+                "pinned_comment": comment,
+                "matched_longform": lf,
+                "comment_posted": True,  # YT sudah publik; hanya komentar FB yang perlu diposting saat tayang
+                "fb_comment_posted": bool(res.get("comment_posted")),
             }
             done.append(rec)
             scheduled.append(rec)

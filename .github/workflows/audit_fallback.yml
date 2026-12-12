@@ -3,6 +3,8 @@ name: Kimiabill Audit Reminder & AI Chief Editor Fallback
 on:
   schedule:
     # Slot Siang (target tayang 12:00 WIB) — menit ganjil anti-antrean cron global:
+    # Slot Pagi (Reel Facebook viral 07:00 WIB)
+    - cron: "20 0 * * *"   # 07:20 WIB: Auto-post komentar pertama (link YouTube) Reel Facebook pagi
     - cron: "13 4 * * *"   # 11:13 WIB: Pengingat Audit jika belum direspons
     - cron: "37 4 * * *"   # 11:37 WIB: AI Chief Editor Blind Audit Fallback
     - cron: "20 5 * * *"   # 12:20 WIB: Auto-post komentar pertama CTA setelah slot siang tayang
@@ -121,7 +123,7 @@ jobs:
           manual_action = os.environ.get("DISPATCH_ACTION", "ai_audit")
           ep_id = os.environ.get("EPISODE_ID", "").strip()
 
-          if (ev == "schedule" and cron in ("20 5 * * *", "20 12 * * *")) or (ev == "workflow_dispatch" and manual_action == "post_comments_only"):
+          if (ev == "schedule" and cron in ("20 0 * * *", "20 5 * * *", "20 12 * * *")) or (ev == "workflow_dispatch" and manual_action == "post_comments_only"):
               res = {"ok": True, "action": "post_comments_only"}
           elif (ev == "schedule" and cron in ("13 4 * * *", "13 11 * * *")) or (ev == "repository_dispatch" and ev_action == "scheduled_reminder") or (ev == "workflow_dispatch" and manual_action == "reminder"):
               res = send_pending_review_reminder()
@@ -148,7 +150,7 @@ jobs:
         run: |
           git config user.name "Kimiabill Audit Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/viral_fb_morning.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update audit decision & published history [skip ci]"
