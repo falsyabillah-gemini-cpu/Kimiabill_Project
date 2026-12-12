@@ -141,9 +141,26 @@ jobs:
               if r_perm.status_code == 200:
                   perms = [f"{p.get('permission')}:{p.get('status')}" for p in (r_perm.json().get("data") or [])]
 
-              from src.tools.social_publisher import _resolve_fb_page_token
+              resolved_tok = fb_token
+              r_pt = requests.get(
+                  f"https://graph.facebook.com/v21.0/{fb_page_id}",
+                  params={"fields": "access_token", "access_token": fb_token},
+                  timeout=10,
+              )
+              if r_pt.status_code == 200 and (r_pt.json() or {}).get("access_token"):
+                  resolved_tok = str(r_pt.json()["access_token"]).strip()
+              else:
+                  r_acc = requests.get(
+                      "https://graph.facebook.com/v21.0/me/accounts",
+                      params={"fields": "id,access_token", "access_token": fb_token},
+                      timeout=10,
+                  )
+                  if r_acc.status_code == 200:
+                      for it in (r_acc.json() or {}).get("data") or []:
+                          if str(it.get("id") or "").strip() == str(fb_page_id) and it.get("access_token"):
+                              resolved_tok = str(it["access_token"]).strip()
+                              break
 
-              resolved_tok = _resolve_fb_page_token(fb_page_id, fb_token)
               r_me2 = requests.get(
                   "https://graph.facebook.com/v21.0/me",
                   params={"fields": "id,name", "access_token": resolved_tok},
