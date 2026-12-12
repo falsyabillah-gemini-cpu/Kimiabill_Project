@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -897,3 +898,134 @@ def publish_to_all_platforms(
                 )
             )
     return results
+
+
+VIRAL_FB_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "data" / "viral_fb_morning.json"
+
+
+def schedule_viral_shorts_to_facebook(
+    days: int = 7,
+    hour_wib: int = 7,
+    start_offset_days: int = 0,
+) -> dict[str, Any]:
+    """Jadwalkan Shorts YouTube terviral (views tertinggi) ke Facebook Reels, 1 per pagi jam `hour_wib` WIB."""
+    import json as _json
+    import os
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    import requests
+
+    from src.tools.related_shorts_queue import (
+        load_uploaded_related_registry,
+        match_probable_longform,
+        save_uploaded_related_registry,
+    )
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds", "scheduled": []}
+    url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    token = os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
+    if not url or not token:
+        return {"ok": False, "reason": "missing_webhook_creds", "scheduled": []}
+
+    WIB = ZoneInfo("Asia/Jakarta")
+    now = datetime.now(WIB)
+    try:
+        resp = requests.post(
+            url, json={"action": "get_youtube_stats", "token": token, "max_results": 50}, timeout=60
+        )
+        videos = (resp.json() or {}).get("videos") or []
+    except Exception as exc:
+        return {"ok": False, "reason": f"stats_error: {type(exc).__name__}", "scheduled": []}
+
+    reg = load_uploaded_related_registry()
+    by_vid: dict[str, dict[str, Any]] = {
+        str(r.get("youtube_video_id")): r for r in reg if isinstance(r, dict) and r.get("youtube_video_id")
+    }
+    try:
+        hist = _json.loads((VIRAL_FB_REGISTRY_PATH.parent / "published_history.json").read_text("utf-8"))
+    except Exception:
+        hist = []
+    hist_file: dict[str, str] = {}
+    for h in hist if isinstance(hist, list) else []:
+        yu = str(h.get("youtube_url") or "")
+        m = re.search(r"/d/([\w-]+)", str(h.get("gdrive_folder_url") or ""))
+        if yu and m:
+            hist_file[yu.rstrip("/").split("/")[-1]] = m.group(1)
+
+    try:
+        done = _json.loads(VIRAL_FB_REGISTRY_PATH.read_text("utf-8"))
+        done = done if isinstance(done, list) else []
+    except Exception:
+        done = []
+    done_ids = {str(d.get("youtube_video_id")) for d in done}
+    taken_dates = {str(d.get("scheduled_date_wib")) for d in done}
+
+    ranked = sorted(
+        (v for v in videos if isinstance(v, dict) and v.get("video_id")),
+        key=lambda v: int(v.get("views") or 0),
+        reverse=True,
+    )
+    scheduled: list[dict[str, Any]] = []
+    errors: list[str] = []
+    skipped: list[str] = []
+    day = (now + timedelta(days=start_offset_days)).replace(hour=hour_wib, minute=0, second=0, microsecond=0)
+    for v in ranked:
+        if len(scheduled) >= max(1, days):
+            break
+        vid = str(v["video_id"])
+        row = by_vid.get(vid) or {}
+        if vid in done_ids or row.get("facebook_video_id"):
+            skipped.append(f"{vid}: sudah di Facebook")
+            continue
+        fid = str(row.get("file_id") or hist_file.get(vid) or "").strip()
+        if not fid:
+            skipped.append(f"{vid}: file Drive tidak ditemukan")
+            continue
+        while day <= now + timedelta(minutes=15) or day.strftime("%Y-%m-%d") in taken_dates:
+            day += timedelta(days=1)
+        title = str(v.get("title") or row.get("title") or "Kimiabill Sains")
+        lf = row.get("matched_longform") or {}
+        if not lf.get("youtube_url") and row.get("episode_code"):
+            lf = match_probable_longform(title, str(row.get("series") or "Sains"), episode_code=row["episode_code"]) or {}
+        yt_short = str(v.get("youtube_url") or f"https://youtube.com/shorts/{vid}")
+        comment = format_fb_comment_with_youtube(
+            row.get("pinned_comment"), full_video_url=str(lf.get("youtube_url") or ""), short_url=yt_short
+        )
+        res = publish_to_facebook_page(
+            None,
+            title=title,
+            description=f"Salah satu Shorts terpopuler Kimiabill ({int(v.get('views') or 0):,} views di YouTube). Link YouTube ada di komentar pertama!",
+            hashtags=list(row.get("tags") or ["sains", "kimia", "kimiabill"]),
+            is_reel=True,
+            publish_at_iso=day.isoformat(),
+            first_comment=comment or None,
+            mode="public",
+            drive_file_id=fid,
+        )
+        if res.get("ok"):
+            rec = {
+                "youtube_video_id": vid,
+                "title": title,
+                "views": int(v.get("views") or 0),
+                "scheduled_date_wib": day.strftime("%Y-%m-%d"),
+                "scheduled_publish_iso": day.isoformat(),
+                "facebook_video_id": res.get("facebook_video_id"),
+                "facebook_url": res.get("facebook_url"),
+                "facebook_state": res.get("video_state"),
+            }
+            done.append(rec)
+            scheduled.append(rec)
+            taken_dates.add(rec["scheduled_date_wib"])
+            done_ids.add(vid)
+            day += timedelta(days=1)
+        else:
+            err = str(res.get("error") or res.get("reason") or res.get("status"))
+            errors.append(f"{title}: {err}")
+            if "OAuth" in err or "permission" in err.lower():
+                break
+    if scheduled:
+        VIRAL_FB_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+        VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(done, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": not errors, "scheduled": scheduled, "skipped": skipped, "errors": errors}

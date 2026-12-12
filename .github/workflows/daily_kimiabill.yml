@@ -39,6 +39,11 @@ on:
         required: false
         default: false
         type: boolean
+      schedule_viral_fb_morning:
+        description: "Jadwalkan Shorts YouTube terviral ke Facebook Reels setiap pagi 07:00 WIB (uji coba)"
+        required: false
+        default: false
+        type: boolean
       sync_facebook_page:
         description: "Sinkronkan backlog video/Shorts terjadwal ke Facebook Page (tanpa render video baru)"
         required: false
@@ -136,7 +141,7 @@ jobs:
           pip install -q -r requirements.txt
 
       - name: Setup Node.js 22 for Remotion (Cached)
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -144,7 +149,7 @@ jobs:
           cache-dependency-path: "remotion/package-lock.json"
 
       - name: Install Remotion Dependencies & Verify Chrome
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         run: |
           npm --prefix remotion ci --no-audit --no-fund
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
@@ -338,8 +343,19 @@ jobs:
           pip install -q -r requirements.txt
           python -c "import json; from src.tools.social_publisher import sync_facebook_scheduled_backlog; print(json.dumps(sync_facebook_scheduled_backlog(max_per_run=10, include_longform=True, max_longform_per_run=3), ensure_ascii=False))"
 
+      - name: Schedule Viral Shorts to Facebook 07:00 WIB
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.schedule_viral_fb_morning }}
+        env:
+          GDRIVE_WEBHOOK_URL: ${{ secrets.GDRIVE_WEBHOOK_URL }}
+          GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: |
+          pip install -q -r requirements.txt
+          python -c "import json; from src.tools.social_publisher import schedule_viral_shorts_to_facebook; print(json.dumps(schedule_viral_shorts_to_facebook(days=7, hour_wib=7), ensure_ascii=False))"
+
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -390,7 +406,7 @@ jobs:
         run: |
           git config user.name "Kimiabill Studio Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/published_history.json data/pending_review.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/viral_fb_morning.json data/longform_uploaded.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update pipeline state & audit queue [skip ci]"
