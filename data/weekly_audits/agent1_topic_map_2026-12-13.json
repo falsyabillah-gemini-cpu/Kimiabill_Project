@@ -1,0 +1,163 @@
+{
+  "next_week_topic_map": [
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Iris Bawang Bikin Menangis?",
+      "rationale": "Pilar dapur juara views, fenomena gas allinase sangat relatable."
+    },
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Kacamata Berembun Saat Minum Kopi?",
+      "rationale": "Isi gap disiplin fisika harian dengan prinsip kondensasi."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Garam Ubah Kopi Pahit Jadi Lembut",
+      "rationale": "Candidate dapur unggulan, blokir reseptor rasa pahit lidah."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Mata Berkedip Saat Kaget?",
+      "rationale": "Refleks pertahanan tubuh instan, relevan dan mudah dipahami."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Rahasia Wangi Sedap Gorengan Panas",
+      "rationale": "Reaksi Maillard gula pereduksi dan asam amino suhu 140°C."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "medisinal",
+      "planned_topic": "Kenapa Jari Kulit Keriput di Air?",
+      "rationale": "Respon sistem saraf otonom pada pembuluh darah ujung jari."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Ragi Bikin Roti Mengembang Berongga?",
+      "rationale": "Aktivitas jamur Saccharomyces cerevisiae melepaskan gas CO2."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Pola Fibonacci Cantik di Bunga Matahari",
+      "rationale": "Isi gap disiplin matematika dengan pola fraktal alami."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Teh Berubah Terang Ditetesi Jeruk?",
+      "rationale": "Polifenol teh sebagai indikator pH alami asam sitrat."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Langit Sore Berubah Warna Jingga?",
+      "rationale": "Hamburan Rayleigh cahaya matahari di atmosfer bumi."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Es Batu Rumah Keruh Putih?",
+      "rationale": "Perbedaan arah pembekuan air dan jebakan udara terlarut."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "biologi",
+      "planned_topic": "Biopolimer Alami Pelindung Sel Kulit Ekstrem",
+      "rationale": "Karat weekend directive: riset biopolimer alami sel tubuh."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "medisinal",
+      "planned_topic": "Kenapa Kopi Cepat Bikin Perut Mules?",
+      "rationale": "Asam klorogenat merangsang kontraksi peristaltik usus."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "medisinal",
+      "planned_topic": "Mekanisme Biologis Otak Saat Kurang Tidur",
+      "rationale": "Karat weekend directive: metabolisme tubuh dan suhu ekstrem."
+    }
+  ],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Iris Bawang Bikin Menangis?",
+      "suggested_filename": "irisan_bawang_gas_mata.mp4",
+      "why_flow_needed": "Visualisasi makro pelepasan gas syn-propanethial-S-oxide dari sel bawang.",
+      "flow_prompt_en": "Extreme macro shot 9:16 vertical, microscopic onion cell rupture releasing invisible chemical gas vapors reacting with moisture droplets, photorealistic laboratory lighting, vibrant green and translucent layers, cinematic focus, no text, no watermark",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Rabu 12:00 WIB (DAPUR)",
+      "topic_title": "Rahasia Wangi Sedap Gorengan Panas",
+      "suggested_filename": "reaksi_maillard_gorengan.mp4",
+      "why_flow_needed": "Close-up reaksi Maillard pembentukan senyawa aroma cokelat keemasan.",
+      "flow_prompt_en": "Macro close-up shot 9:16 vertical, oil bubbling around golden fried food surface, microscopic view of amino acids and reducing sugars reacting at high temperature, shimmering heat waves, photorealistic food science, cinematic lighting, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Kamis 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Ragi Bikin Roti Mengembang Berongga?",
+      "suggested_filename": "ragi_roti_gelembung_co2.mp4",
+      "why_flow_needed": "Visualisasi mikroskopis ragi memproduksi gelembung CO2 dalam gluten.",
+      "flow_prompt_en": "Microscopic macro shot 9:16 vertical, yeast cells Saccharomyces cerevisiae consuming sugar and releasing carbon dioxide gas bubbles inside elastic gluten matrix, scientific laboratory visualization, 4k resolution, cinematic lighting, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Es Batu Rumah Keruh Putih?",
+      "suggested_filename": "es_batu_gelembung_udara.mp4",
+      "why_flow_needed": "Visualisasi 3D pembekuan air dari segala arah yang menjebak udara.",
+      "flow_prompt_en": "Macro shot 9:16 vertical, ice freezing from all directions trapping microscopic air bubbles and minerals in the center, transparent crystal ice turning milky white, high contrast studio lighting, photorealistic physics experiment, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Pelindung Sel Kulit Ekstrem",
+      "suggested_filename": "biopolimer_sel_kulit.mp4",
+      "why_flow_needed": "Ilustrasi 3D biopolimer pelindung membran sel terhadap stres lingkungan.",
+      "flow_prompt_en": "Advanced scientific 3D animation 9:16 vertical, natural biopolymer chains folding and forming a protective shield around human cell membrane, glowing cellular biology, nanoscale microscopic view, cinematic blue and gold lighting, photorealistic, no text",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ]
+}
