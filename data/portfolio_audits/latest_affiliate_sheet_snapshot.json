@@ -1,12 +1,12 @@
 {
-  "captured_at_wib": "2026-12-06 21:23 WIB",
+  "captured_at_wib": "2026-12-13 21:44 WIB",
   "sheet_id": "1PZ024Tr8kONsIlKf68i2Y-YQLX3BFKhOmS3pvl2BRcc",
   "status_counts": {
     "CONTOH": 2,
-    "PUBLISHED": 12,
+    "PUBLISHED": 19,
     "DRAFT_ONLY": 2,
-    "ERROR": 1,
-    "PENDING": 39
+    "ERROR": 2,
+    "PENDING": 31
   },
   "category_counts": {
     "Meja Kerja": 1,
@@ -17,7 +17,7 @@
     "Aksesoris Meja": 9,
     "Rak & Organizer": 9
   },
-  "log_count": 37,
+  "log_count": 59,
   "live_logs": [
     {
       "tanggal_wib": "2026-11-24 21:20:28 WIB",
@@ -277,10 +277,164 @@
       "mode": "LIVE",
       "status": "PUBLISHED",
       "post_id": "18045950777639726"
+    },
+    {
+      "tanggal_wib": "2026-12-06 21:25:14 WIB",
+      "produk": "Tanya audiens soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18090741806312349"
+    },
+    {
+      "tanggal_wib": "2026-12-07 13:21:31 WIB",
+      "produk": "Checklist sebelum beli Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18135252730685257"
+    },
+    {
+      "tanggal_wib": "2026-12-07 18:31:56 WIB",
+      "produk": "Desk Organizer Kayu Rotan Japandi Meja Kerja Tempat Buku Tablet Stationery - Haneewood Ryo Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18069849311512122"
+    },
+    {
+      "tanggal_wib": "2026-12-07 21:37:04 WIB",
+      "produk": "Tanya audiens soal Aksesoris Meja",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18121854829789686"
+    },
+    {
+      "tanggal_wib": "2026-12-08 13:20:34 WIB",
+      "produk": "Kesalahan umum soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18118018157162818"
+    },
+    {
+      "tanggal_wib": "2026-12-08 18:16:14 WIB",
+      "produk": "Meja Belajar Alba I Meja Kerja Kantor Office I Meja Belajar Anak I Study Desk I Meja Tulis kayu Kios Kasir I Laptop Rak Kayu Minimalis Estetik",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18119416187037124"
+    },
+    {
+      "tanggal_wib": "2026-12-08 21:24:12 WIB",
+      "produk": "Pengalaman soal masalah: Butuh area kerja/belajar yang kokoh tapi tetap muat di kamar kos atau ruangan mi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18225059146356333"
+    },
+    {
+      "tanggal_wib": "2026-12-09 13:38:50 WIB",
+      "produk": "Tanya audiens soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18122624026777574"
+    },
+    {
+      "tanggal_wib": "2026-12-09 18:53:52 WIB",
+      "produk": "GTGAMING Meja Belajar Minimalis Serat karbon Meja Komputer Meja Gaming Laptop Kantor Putih",
+      "mode": "TELEGRAM_ONLY",
+      "status": "ERROR",
+      "post_id": ""
+    },
+    {
+      "tanggal_wib": "2026-12-09 22:11:13 WIB",
+      "produk": "ALIAN Rak Kotak Kosmetik Premium | Rak Organizer Make Up Pintu Sliding Storage Transparan | Box kotak aksesoris",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17953833036359872"
+    },
+    {
+      "tanggal_wib": "2026-12-10 13:49:12 WIB",
+      "produk": "Kesalahan umum soal Aksesoris Meja",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18080513744482726"
+    },
+    {
+      "tanggal_wib": "2026-12-10 19:05:07 WIB",
+      "produk": "Pengalaman soal masalah: Skincare & makeup sering berantakan di meja rias/kos; rak/laci organizer bikin b",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18379218646245499"
+    },
+    {
+      "tanggal_wib": "2026-12-10 22:04:58 WIB",
+      "produk": "DIY Desk Pegboard Kotak Penyimpanan Meja Aesthetic Desktop Storage Box Korea Style",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18366875809223638"
+    },
+    {
+      "tanggal_wib": "2026-12-11 13:48:22 WIB",
+      "produk": "Kesalahan umum soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18499283329129692"
+    },
+    {
+      "tanggal_wib": "2026-12-11 18:55:02 WIB",
+      "produk": "Tanya audiens soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18171719926469887"
+    },
+    {
+      "tanggal_wib": "2026-12-11 22:17:35 WIB",
+      "produk": "Rak Cermin Make Up 2 Susun / Rak Kosmetik Cermin Persegi Kinbar Putih PVC/Rak Laci Cermin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18171852898488790"
+    },
+    {
+      "tanggal_wib": "2026-12-12 13:31:17 WIB",
+      "produk": "Kesalahan umum soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17920373274554876"
+    },
+    {
+      "tanggal_wib": "2026-12-12 18:20:50 WIB",
+      "produk": "Pengalaman soal masalah: Butuh area kerja/belajar yang kokoh tapi tetap muat di kamar kos atau ruangan mi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18276933427305274"
+    },
+    {
+      "tanggal_wib": "2026-12-12 21:52:47 WIB",
+      "produk": "MEJA LIPAT BESI HOLLOW, MEJA BELAJAR, MEJA KUALITAS PREMIUM HARGA MURAH",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17959772481301195"
+    },
+    {
+      "tanggal_wib": "2026-12-13 14:17:31 WIB",
+      "produk": "Checklist sebelum beli Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18355124695280996"
+    },
+    {
+      "tanggal_wib": "2026-12-13 18:42:04 WIB",
+      "produk": "Pengalaman soal masalah: Alat tulis, dokumen, atau printilan kecil sering tercecer; organizer minimalis i",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18459284077180627"
+    },
+    {
+      "tanggal_wib": "2026-12-13 21:35:35 WIB",
+      "produk": "Huicome Rak Dokumen Rak Plastik 3 Tingkat - Mudah Dibersihkan, Tahan Lama, Desain Elegan",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18097035164194941"
     }
   ],
   "comments_count": 1,
-  "audit_riset_count": 4,
+  "audit_riset_count": 7,
   "settings": {
     "Niche_Utama": "Gadget Meja Kerja & Perlengkapan Kos/Rumah Tangga",
     "Gaya_Bahasa_Threads": "Santai, jujur, conversational, seperti teman merekomendasikan barang (bukan bahasa iklan kaku)",
