@@ -608,7 +608,7 @@ def publish_to_facebook_page(
 def sync_facebook_scheduled_backlog(
     max_per_run: int = 10,
     *,
-    include_longform: bool = True,
+    include_longform: bool = False,
     max_longform_per_run: int = 3,
     include_past: bool = False,
 ) -> dict[str, Any]:

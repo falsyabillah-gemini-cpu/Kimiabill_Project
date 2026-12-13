@@ -427,7 +427,8 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                     copy_pkg["pinned_comment"],
                     full_video_url=watch_url,
                 )
-                if facebook_enabled():
+                # Facebook fokus ke Reels saja: long-form tidak diunggah ke FB (set FACEBOOK_LONGFORM=1 untuk mengaktifkan)
+                if facebook_enabled() and os.environ.get("FACEBOOK_LONGFORM", "").strip() == "1":
                     fb_res = publish_to_facebook_page(
                         None,
                         title=copy_pkg["title"],
