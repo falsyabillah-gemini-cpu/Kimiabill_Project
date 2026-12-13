@@ -37,11 +37,11 @@
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 1x",
     "target_publish_iso": "2026-12-13T19:00:00+07:00",
     "telegram_message_id": 312,
-    "status": "awaiting_review",
+    "status": "held_by_ai",
     "reminder_sent": true,
     "created_at": "2026-12-13T18:20:10+07:00",
-    "updated_at": "2026-12-13T19:09:15+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-13T19:39:26+07:00",
+    "decision_note": "HOLD AI Chief Editor (6.5/10): Template green screen subscribe bumper used at the end (Gate 2 failure); Cluttered or awkward CTA phrasing ('lipatan untuk melipat', 'subscribe sebelum video')"
   },
   "history": [
     {
@@ -1180,11 +1180,11 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 1x",
       "target_publish_iso": "2026-12-13T19:00:00+07:00",
       "telegram_message_id": 312,
-      "status": "awaiting_review",
+      "status": "held_by_ai",
       "reminder_sent": true,
       "created_at": "2026-12-13T18:20:10+07:00",
-      "updated_at": "2026-12-13T19:09:15+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-13T19:39:26+07:00",
+      "decision_note": "HOLD AI Chief Editor (6.5/10): Template green screen subscribe bumper used at the end (Gate 2 failure); Cluttered or awkward CTA phrasing ('lipatan untuk melipat', 'subscribe sebelum video')"
     }
   ]
 }
