@@ -685,11 +685,7 @@ def sync_facebook_scheduled_backlog(
             dirty = True
 
         lf_title = str(lf.get("title") or "").strip()
-        lf_desc = (
-            f"Pembahasan penuh: {lf_title} — tonton video lengkapnya lewat link YouTube di kolom komentar pertama!"
-            if lf_title
-            else f"Seri {series_name} — link YouTube video lengkap tersedia di kolom komentar pertama (@kimiabill)."
-        )
+        lf_desc = build_curiosity_caption(title, lf_title or None)
         res = publish_to_facebook_page(
             None,
             title=title,
@@ -903,6 +899,66 @@ def publish_to_all_platforms(
 VIRAL_FB_REGISTRY_PATH = Path(__file__).resolve().parents[2] / "data" / "viral_fb_morning.json"
 
 
+_CURIOSITY_TEMPLATES = [
+    "Pernah kepikiran soal ini? 🤔 Jawabannya ternyata nggak sesederhana yang kita kira...",
+    "Banyak yang salah kaprah soal ini. Tonton sampai habis, ada fakta yang bikin geleng-geleng 👀",
+    "Fakta sains ini kelihatannya sepele, tapi di baliknya seru banget. Kamu sudah tahu belum?",
+    "Satu detail kecil yang jarang dibahas, tapi bikin kita lihat hal ini dengan cara beda 🔬",
+    "Coba tebak dulu sebelum nonton: kenapa ini bisa terjadi? Jawabannya ada di video 👇",
+]
+
+
+def build_curiosity_caption(title: str, longform_title: str | None = None) -> str:
+    """Caption FB rendah hati (tanpa pamer views): judul + pemancing penasaran + CTA ringan."""
+    import hashlib
+
+    idx = int(hashlib.md5((title or "").encode("utf-8")).hexdigest(), 16) % len(_CURIOSITY_TEMPLATES)
+    parts = [str(title or "").strip(), _CURIOSITY_TEMPLATES[idx]]
+    if longform_title:
+        parts.append(f"Versi lengkap: \"{longform_title}\" — link YouTube ada di komentar pertama 👇")
+    else:
+        parts.append("Link YouTube ada di komentar pertama 👇")
+    parts.append("💬 Menurutmu gimana? Tulis di komentar, dan follow Kimiabill biar nggak ketinggalan sains seru lainnya!")
+    return "\n\n".join(p for p in parts if p)
+
+
+def refresh_viral_fb_captions() -> dict[str, Any]:
+    """Perbarui caption Reel viral yang sudah terjadwal (hapus info views, ganti caption pemancing penasaran)."""
+    import json as _json
+    import os
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds"}
+    try:
+        rows = _json.loads(VIRAL_FB_REGISTRY_PATH.read_text("utf-8"))
+    except Exception:
+        return {"ok": False, "reason": "no_registry"}
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    ptoken = _resolve_fb_page_token(page_id, os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip())
+    updated, errors = 0, []
+    for r in rows:
+        if r.get("caption_refreshed") or not r.get("facebook_video_id"):
+            continue
+        desc = _build_fb_description(
+            build_curiosity_caption(str(r.get("title") or "")), ["sains", "kimia", "kimiabill", "faktasains"]
+        )
+        try:
+            resp = requests.post(
+                f"https://graph.facebook.com/v21.0/{r['facebook_video_id']}",
+                data={"description": desc, "access_token": ptoken},
+                timeout=60,
+            )
+            if resp.status_code == 200:
+                r["caption_refreshed"] = True
+                updated += 1
+            else:
+                errors.append(f"{r.get('title')}: {_redact_fb_token(resp.text[:200], ptoken)}")
+        except Exception as exc:
+            errors.append(f"{r.get('title')}: {type(exc).__name__}")
+    VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": not errors, "updated": updated, "errors": errors[:5]}
+
+
 def _fetch_public_shorts_views(channel_url: str = "https://www.youtube.com/@kimiabill/shorts") -> list[dict[str, Any]]:
     """Ambil SEMUA Shorts channel + view count all-time dari halaman publik YouTube (yt-dlp, tanpa API key)."""
     import subprocess
@@ -1074,7 +1130,7 @@ def schedule_viral_shorts_to_facebook(
         res = publish_to_facebook_page(
             None,
             title=title,
-            description=f"Salah satu Shorts terpopuler Kimiabill ({int(v.get('views') or 0):,} views di YouTube). Link YouTube ada di komentar pertama!",
+            description=build_curiosity_caption(title, str(lf.get("title") or "") or None),
             hashtags=list(row.get("tags") or ["sains", "kimia", "kimiabill"]),
             is_reel=True,
             publish_at_iso=day.isoformat(),
