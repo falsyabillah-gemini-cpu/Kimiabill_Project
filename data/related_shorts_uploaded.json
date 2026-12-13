@@ -245,7 +245,7 @@
       "rekayasa material"
     ],
     "pinned_comment": "Keren banget kan logam Nitinol ini? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=VQn7OiNbgjs",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-13",
     "scheduled_publish_iso": "2026-12-13T12:00:00+07:00",
     "day_label": "Minggu",
@@ -254,8 +254,10 @@
     "facebook_video_id": "1139364419002740",
     "facebook_url": "https://www.facebook.com/reel/1139364419002740",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
-    "fb_caption_refreshed": true
+    "fb_comment_posted": true,
+    "fb_caption_refreshed": true,
+    "comment_posted_at_wib": "2026-12-13T13:16:02+07:00",
+    "fb_comment_posted_at_wib": "2026-12-13T13:16:02+07:00"
   },
   {
     "file_id": "1obSMGs49jQwGSEdMUj_dWcHf3RqVjNef",
