@@ -922,6 +922,43 @@ def build_curiosity_caption(title: str, longform_title: str | None = None) -> st
     return "\n\n".join(p for p in parts if p)
 
 
+def refresh_series_fb_captions() -> dict[str, Any]:
+    """Seragamkan caption Reel seri (related_shorts_uploaded) yang sudah terjadwal di Facebook."""
+    import os
+
+    from src.tools.related_shorts_queue import load_uploaded_related_registry, save_uploaded_related_registry
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds"}
+    rows = load_uploaded_related_registry()
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    ptoken = _resolve_fb_page_token(page_id, os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip())
+    updated, errors = 0, []
+    for r in rows:
+        if not isinstance(r, dict) or r.get("fb_caption_refreshed") or not r.get("facebook_video_id"):
+            continue
+        lf = r.get("matched_longform") or {}
+        desc = _build_fb_description(
+            build_curiosity_caption(str(r.get("title") or ""), str(lf.get("title") or "") or None),
+            list(r.get("tags") or ["sains", "kimia", "kimiabill"]),
+        )
+        try:
+            resp = requests.post(
+                f"https://graph.facebook.com/v21.0/{r['facebook_video_id']}",
+                data={"description": desc, "access_token": ptoken},
+                timeout=60,
+            )
+            if resp.status_code == 200:
+                r["fb_caption_refreshed"] = True
+                updated += 1
+            else:
+                errors.append(f"{r.get('title')}: {_redact_fb_token(resp.text[:200], ptoken)}")
+        except Exception as exc:
+            errors.append(f"{r.get('title')}: {type(exc).__name__}")
+    save_uploaded_related_registry(rows)
+    return {"ok": not errors, "updated": updated, "errors": errors[:5]}
+
+
 def refresh_viral_fb_captions() -> dict[str, Any]:
     """Perbarui caption Reel viral yang sudah terjadwal (hapus info views, ganti caption pemancing penasaran)."""
     import json as _json
