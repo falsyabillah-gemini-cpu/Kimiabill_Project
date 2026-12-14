@@ -169,6 +169,22 @@ jobs:
               me2_payload = r_me2.json() if r_me2.headers.get("content-type", "").startswith("application/json") else {}
               resolved_is_page = str(me2_payload.get("id") or "") == str(fb_payload.get("id") or fb_page_id)
 
+              fb_details = {}
+              for key, ep, params in [
+                  ("settings", f"{fb_page_id}/settings", {}),
+                  ("posts", f"{fb_page_id}/posts", {"fields": "id,created_time,message,story,status_type,is_published", "limit": 10}),
+                  ("video_reels", f"{fb_page_id}/video_reels", {"fields": "id,created_time,description,status", "limit": 10}),
+              ]:
+                  try:
+                      rr = requests.get(
+                          f"https://graph.facebook.com/v21.0/{ep}",
+                          params={**params, "access_token": resolved_tok},
+                          timeout=15,
+                      )
+                      fb_details[key] = {"status": rr.status_code, "body": rr.json() if rr.headers.get("content-type", "").startswith("application/json") else rr.text[:300]}
+                  except Exception as exc:
+                      fb_details[key] = {"error": str(exc)}
+
               fb_ok = (r_fb.status_code == 200) and bool(fb_payload.get("id")) and resolved_is_page
               print(
                   "5. Facebook Graph API check:",
@@ -181,6 +197,7 @@ jobs:
                           "resolved_me": me2_payload,
                           "page": fb_payload,
                           "permissions": perms,
+                          "details": fb_details,
                       },
                       ensure_ascii=False,
                   ),
