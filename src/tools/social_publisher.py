@@ -405,9 +405,19 @@ def sanitize_fb_teen_safe_text(text: str) -> str:
         urls.append(m.group(0))
         return f"__FB_URL_{len(urls) - 1}__"
 
+    def _match_case(m: Any, repl: str) -> str:
+        s = m.group(0)
+        if s.isupper():
+            return repl.upper()
+        if s.istitle():
+            return repl.title()
+        if s[:1].isupper():
+            return repl[0].upper() + repl[1:]
+        return repl
+
     out = _re.sub(r"https?://\S+", _stash_url, str(text or ""))
     for pat, repl in _FB_TEEN_SAFE_REPLACEMENTS:
-        out = _re.sub(pat, lambda m, r=repl: r.capitalize() if m.group(0)[:1].isupper() else r, out, flags=_re.IGNORECASE)
+        out = _re.sub(pat, lambda m, r=repl: _match_case(m, r), out, flags=_re.IGNORECASE)
     for idx, u in enumerate(urls):
         out = out.replace(f"__FB_URL_{idx}__", u)
     return _re.sub(r"[ \t]{2,}", " ", out).strip()
@@ -1003,8 +1013,118 @@ def build_curiosity_caption(title: str, longform_title: str | None = None) -> st
     return "\n\n".join(p for p in parts if p)
 
 
+def _post_fb_video_update(
+    fb_video_id: str,
+    ptoken: str,
+    *,
+    description: str | None = None,
+    title: str | None = None,
+) -> tuple[bool, bool, str]:
+    """Update Facebook video/Reel description and attempt updating title (fallback if title edit rejected)."""
+    payload: dict[str, Any] = {"access_token": ptoken}
+    if description is not None:
+        payload["description"] = description
+    if title:
+        payload["title"] = title[:100]
+    resp = requests.post(f"https://graph.facebook.com/v21.0/{fb_video_id}", data=payload, timeout=60)
+    if resp.status_code == 200:
+        return True, bool(title), ""
+    err_first = _redact_fb_token(resp.text[:200], ptoken)
+    if title and description is not None:
+        resp2 = requests.post(
+            f"https://graph.facebook.com/v21.0/{fb_video_id}",
+            data={"description": description, "access_token": ptoken},
+            timeout=60,
+        )
+        if resp2.status_code == 200:
+            return True, False, err_first
+    return False, False, err_first
+
+
+def update_fb_reel_title_and_thumbnail(
+    fb_video_id: str,
+    *,
+    new_title: str,
+    preferred_thumb_id: str | None = None,
+    description: str | None = None,
+) -> dict[str, Any]:
+    """Edit judul & thumbnail (memilih frame aman dari thumbnails atau unggah ulang) Reel Facebook via Graph API."""
+    import os
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds"}
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    raw_token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    ptoken = _resolve_fb_page_token(page_id, raw_token)
+    safe_title = sanitize_fb_teen_safe_text(new_title)
+
+    ok_meta, title_updated, meta_err = _post_fb_video_update(
+        fb_video_id,
+        ptoken,
+        description=description,
+        title=safe_title,
+    )
+
+    thumb_updated = False
+    thumb_err = ""
+    if preferred_thumb_id:
+        try:
+            g = requests.get(
+                f"https://graph.facebook.com/v21.0/{fb_video_id}/thumbnails",
+                params={"fields": "id,uri,is_preferred", "access_token": ptoken},
+                timeout=20,
+            )
+            thumbs = (g.json() or {}).get("data") or [] if g.ok else []
+            target = next((t for t in thumbs if str(t.get("id")) == str(preferred_thumb_id)), None)
+            if target and target.get("uri"):
+                img_bytes = requests.get(target["uri"], timeout=20).content
+                up = requests.post(
+                    f"https://graph.facebook.com/v21.0/{fb_video_id}/thumbnails",
+                    data={"is_preferred": "true", "access_token": ptoken},
+                    files={"source": ("thumb.jpg", img_bytes, "image/jpeg")},
+                    timeout=60,
+                )
+                if up.ok:
+                    thumb_updated = True
+                else:
+                    thumb_err = _redact_fb_token(up.text[:250], ptoken, raw_token)
+            else:
+                thumb_err = f"thumbnail {preferred_thumb_id} tidak ditemukan"
+        except Exception as exc:
+            thumb_err = _redact_fb_token(str(exc), ptoken, raw_token)
+
+    verified: dict[str, Any] = {}
+    try:
+        vr = requests.get(
+            f"https://graph.facebook.com/v21.0/{fb_video_id}",
+            params={"fields": "id,title,description,thumbnails{id,is_preferred}", "access_token": ptoken},
+            timeout=20,
+        )
+        if vr.ok:
+            vd = vr.json() or {}
+            pref = [t.get("id") for t in ((vd.get("thumbnails") or {}).get("data") or []) if t.get("is_preferred")]
+            verified = {
+                "title": vd.get("title"),
+                "description_first_line": str(vd.get("description") or "").splitlines()[0] if vd.get("description") else "",
+                "preferred_thumbnail_ids": pref,
+            }
+    except Exception:
+        pass
+
+    return {
+        "ok": ok_meta or thumb_updated,
+        "fb_video_id": fb_video_id,
+        "requested_title": safe_title,
+        "title_updated": title_updated,
+        "meta_error": meta_err,
+        "thumb_updated": thumb_updated,
+        "thumb_error": thumb_err,
+        "verified": verified,
+    }
+
+
 def refresh_series_fb_captions() -> dict[str, Any]:
-    """Seragamkan caption Reel seri (related_shorts_uploaded) di Facebook agar aman filter usia 13+."""
+    """Seragamkan caption & judul Reel seri (related_shorts_uploaded) di Facebook agar aman filter usia 13+."""
     import os
 
     from src.tools.related_shorts_queue import load_uploaded_related_registry, save_uploaded_related_registry
@@ -1014,35 +1134,40 @@ def refresh_series_fb_captions() -> dict[str, Any]:
     rows = load_uploaded_related_registry()
     page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
     ptoken = _resolve_fb_page_token(page_id, os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip())
-    updated, errors = 0, []
+    updated, titles_updated, errors = 0, 0, []
     for r in rows:
-        if not isinstance(r, dict) or (r.get("fb_caption_refreshed") and r.get("fb_teen_safe_v1")) or not r.get("facebook_video_id"):
+        if not isinstance(r, dict) or (r.get("fb_caption_refreshed") and r.get("fb_teen_safe_v2")) or not r.get("facebook_video_id"):
             continue
         lf = r.get("matched_longform") or {}
+        safe_title = sanitize_fb_teen_safe_text(str(r.get("title") or ""))
         desc = _build_fb_description(
             build_curiosity_caption(str(r.get("title") or ""), str(lf.get("title") or "") or None),
             list(r.get("tags") or ["sains", "kimia", "kimiabill"]),
         )
         try:
-            resp = requests.post(
-                f"https://graph.facebook.com/v21.0/{r['facebook_video_id']}",
-                data={"description": desc, "access_token": ptoken},
-                timeout=60,
+            ok_upd, ok_title, err_msg = _post_fb_video_update(
+                str(r["facebook_video_id"]),
+                ptoken,
+                description=desc,
+                title=safe_title,
             )
-            if resp.status_code == 200:
+            if ok_upd:
                 r["fb_caption_refreshed"] = True
                 r["fb_teen_safe_v1"] = True
+                r["fb_teen_safe_v2"] = True
                 updated += 1
+                if ok_title:
+                    titles_updated += 1
             else:
-                errors.append(f"{r.get('title')}: {_redact_fb_token(resp.text[:200], ptoken)}")
+                errors.append(f"{r.get('title')}: {err_msg}")
         except Exception as exc:
             errors.append(f"{r.get('title')}: {type(exc).__name__}")
     save_uploaded_related_registry(rows)
-    return {"ok": not errors, "updated": updated, "errors": errors[:5]}
+    return {"ok": not errors, "updated": updated, "titles_updated": titles_updated, "errors": errors[:5]}
 
 
 def refresh_viral_fb_captions() -> dict[str, Any]:
-    """Perbarui caption Reel viral di Facebook (tanpa views, pemancing penasaran, & aman filter usia 13+)."""
+    """Perbarui caption & judul Reel viral di Facebook (tanpa views, pemancing penasaran, & aman filter usia 13+)."""
     import json as _json
     import os
 
@@ -1054,29 +1179,47 @@ def refresh_viral_fb_captions() -> dict[str, Any]:
         return {"ok": False, "reason": "no_registry"}
     page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
     ptoken = _resolve_fb_page_token(page_id, os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip())
-    updated, errors = 0, []
+    updated, titles_updated, errors = 0, 0, []
+    thumb_patch: dict[str, Any] | None = None
     for r in rows:
-        if (r.get("caption_refreshed") and r.get("fb_teen_safe_v1")) or not r.get("facebook_video_id"):
+        if not r.get("facebook_video_id"):
             continue
+        fb_id = str(r["facebook_video_id"])
+        safe_title = sanitize_fb_teen_safe_text(str(r.get("title") or ""))
         desc = _build_fb_description(
             build_curiosity_caption(str(r.get("title") or "")), ["sains", "kimia", "kimiabill", "faktasains"]
         )
-        try:
-            resp = requests.post(
-                f"https://graph.facebook.com/v21.0/{r['facebook_video_id']}",
-                data={"description": desc, "access_token": ptoken},
-                timeout=60,
+        if fb_id == "2401065770667678" and not r.get("thumb_updated_v1"):
+            thumb_patch = update_fb_reel_title_and_thumbnail(
+                fb_id,
+                new_title=safe_title,
+                preferred_thumb_id="1531757288829147",
+                description=desc,
             )
-            if resp.status_code == 200:
+            if thumb_patch.get("thumb_updated"):
+                r["thumb_updated_v1"] = True
+        if r.get("caption_refreshed") and r.get("fb_teen_safe_v2"):
+            continue
+        try:
+            ok_upd, ok_title, err_msg = _post_fb_video_update(
+                fb_id,
+                ptoken,
+                description=desc,
+                title=safe_title,
+            )
+            if ok_upd:
                 r["caption_refreshed"] = True
                 r["fb_teen_safe_v1"] = True
+                r["fb_teen_safe_v2"] = True
                 updated += 1
+                if ok_title:
+                    titles_updated += 1
             else:
-                errors.append(f"{r.get('title')}: {_redact_fb_token(resp.text[:200], ptoken)}")
+                errors.append(f"{r.get('title')}: {err_msg}")
         except Exception as exc:
             errors.append(f"{r.get('title')}: {type(exc).__name__}")
     VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ok": not errors, "updated": updated, "errors": errors[:5]}
+    return {"ok": not errors, "updated": updated, "titles_updated": titles_updated, "thumb_patch_13des": thumb_patch, "errors": errors[:5]}
 
 
 def _fetch_public_shorts_views(channel_url: str = "https://www.youtube.com/@kimiabill/shorts") -> list[dict[str, Any]]:
