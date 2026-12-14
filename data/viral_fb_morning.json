@@ -5,9 +5,9 @@
     "views": 1470,
     "scheduled_date_wib": "2026-12-13",
     "scheduled_publish_iso": "2026-12-13T07:00:00+07:00",
-    "facebook_video_id": "2401065770667678",
-    "facebook_url": "https://www.facebook.com/reel/2401065770667678",
-    "facebook_state": "SCHEDULED",
+    "facebook_video_id": null,
+    "facebook_url": null,
+    "facebook_state": "DELETED",
     "pinned_comment": "Suka sains seru kayak gini? Follow Kimiabill di sini & subscribe di YouTube ya! 🔬\n\n▶️ Tonton juga di YouTube Shorts: https://youtube.com/shorts/c9hcmwyugjc",
     "comment_posted": true,
     "fb_comment_posted": true,
@@ -15,7 +15,9 @@
     "caption_refreshed": true,
     "fb_teen_safe_v1": true,
     "thumb_updated_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "deleted_fb_video_id": "2401065770667678",
+    "deleted_at_wib": "2026-12-14T20:31:50+07:00"
   },
   {
     "youtube_video_id": "QfTbL7vPiKQ",
