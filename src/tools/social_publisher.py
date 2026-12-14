@@ -1123,6 +1123,89 @@ def update_fb_reel_title_and_thumbnail(
     }
 
 
+def delete_fb_video(fb_video_id: str) -> dict[str, Any]:
+    """Hapus video/Reel dari Facebook Page via Graph API dan tandai DELETED di registry lokal."""
+    import json as _json
+    import os
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    vid = str(fb_video_id or "").strip()
+    if not vid:
+        return {"ok": False, "reason": "missing_fb_video_id"}
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds"}
+
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    raw_token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    ptoken = _resolve_fb_page_token(page_id, raw_token)
+
+    try:
+        resp = requests.delete(
+            f"https://graph.facebook.com/v21.0/{vid}",
+            params={"access_token": ptoken},
+            timeout=60,
+        )
+        ok_del = resp.status_code == 200
+        err_msg = "" if ok_del else _redact_fb_token(resp.text[:250], ptoken, raw_token)
+    except Exception as exc:
+        return {"ok": False, "fb_video_id": vid, "error": _redact_fb_token(str(exc), ptoken, raw_token)}
+
+    still_exists = None
+    try:
+        vr = requests.get(f"https://graph.facebook.com/v21.0/{vid}", params={"fields": "id", "access_token": ptoken}, timeout=15)
+        still_exists = vr.status_code == 200
+    except Exception:
+        pass
+
+    now_iso = datetime.now(ZoneInfo("Asia/Jakarta")).isoformat(timespec="seconds")
+    updated_registries: list[str] = []
+    if ok_del or still_exists is False:
+        try:
+            if VIRAL_FB_REGISTRY_PATH.exists():
+                vrows = _json.loads(VIRAL_FB_REGISTRY_PATH.read_text("utf-8"))
+                changed = False
+                for r in vrows:
+                    if isinstance(r, dict) and str(r.get("facebook_video_id") or "") == vid:
+                        r["deleted_fb_video_id"] = vid
+                        r["facebook_video_id"] = None
+                        r["facebook_url"] = None
+                        r["facebook_state"] = "DELETED"
+                        r["deleted_at_wib"] = now_iso
+                        changed = True
+                if changed:
+                    VIRAL_FB_REGISTRY_PATH.write_text(_json.dumps(vrows, ensure_ascii=False, indent=2), encoding="utf-8")
+                    updated_registries.append("viral_fb_morning.json")
+        except Exception:
+            pass
+        try:
+            from src.tools.related_shorts_queue import load_uploaded_related_registry, save_uploaded_related_registry
+
+            rrows = load_uploaded_related_registry()
+            changed = False
+            for r in rrows:
+                if isinstance(r, dict) and str(r.get("facebook_video_id") or "") == vid:
+                    r["deleted_fb_video_id"] = vid
+                    r["facebook_video_id"] = None
+                    r["facebook_url"] = None
+                    r["facebook_state"] = "DELETED"
+                    r["deleted_at_wib"] = now_iso
+                    changed = True
+            if changed:
+                save_uploaded_related_registry(rrows)
+                updated_registries.append("related_shorts_uploaded.json")
+        except Exception:
+            pass
+
+    return {
+        "ok": ok_del,
+        "fb_video_id": vid,
+        "still_exists": still_exists,
+        "updated_registries": updated_registries,
+        "error": err_msg,
+    }
+
+
 def refresh_series_fb_captions() -> dict[str, Any]:
     """Seragamkan caption & judul Reel seri (related_shorts_uploaded) di Facebook agar aman filter usia 13+."""
     import os

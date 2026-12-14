@@ -44,6 +44,11 @@ on:
         required: false
         default: false
         type: boolean
+      delete_fb_video_id:
+        description: "Opsional: ID Reel/Video Facebook yang ingin dihapus dari Page"
+        required: false
+        default: ""
+        type: string
       sync_facebook_page:
         description: "Sinkronkan backlog video/Shorts terjadwal ke Facebook Page (tanpa render video baru)"
         required: false
@@ -141,7 +146,7 @@ jobs:
           pip install -q -r requirements.txt
 
       - name: Setup Node.js 22 for Remotion (Cached)
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -149,7 +154,7 @@ jobs:
           cache-dependency-path: "remotion/package-lock.json"
 
       - name: Install Remotion Dependencies & Verify Chrome
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         run: |
           npm --prefix remotion ci --no-audit --no-fund
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
@@ -354,8 +359,18 @@ jobs:
           pip install -q -r requirements.txt yt-dlp
           python -c "import json; from src.tools.social_publisher import schedule_viral_shorts_to_facebook, refresh_viral_fb_captions, refresh_series_fb_captions; print(json.dumps(refresh_series_fb_captions(), ensure_ascii=False)); print(json.dumps(refresh_viral_fb_captions(), ensure_ascii=False)); print(json.dumps(schedule_viral_shorts_to_facebook(days=40, hour_wib=7, reset=False, min_views=1000), ensure_ascii=False))"
 
+      - name: Delete Facebook Video/Reel
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.delete_fb_video_id != '' }}
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          FB_VID_TO_DELETE: ${{ inputs.delete_fb_video_id }}
+        run: |
+          pip install -q -r requirements.txt
+          python -c "import json, os; from src.tools.social_publisher import delete_fb_video; print(json.dumps(delete_fb_video(os.environ['FB_VID_TO_DELETE']), ensure_ascii=False))"
+
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
