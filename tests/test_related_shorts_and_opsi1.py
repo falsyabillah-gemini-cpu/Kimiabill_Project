@@ -633,6 +633,35 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
             self.assertIsNone(saved_rel[0].get("facebook_video_id"))
             self.assertIn("https://www.youtube.com/watch?v=ZLM6SufjocI", saved_rel[2]["pinned_comment"])
 
+    def test_facebook_teen_safe_caption_and_hashtag_sanitizer(self) -> None:
+        from src.tools import social_publisher as sp
+
+        cap = sp.build_curiosity_caption(
+            "Tanaman Tembakau Jadi Pabrik Obat Kanker Langka!",
+            "Penyelamat Dunia Sekaligus Pembunuh Massal",
+        )
+        self.assertNotIn("tembakau", cap.lower())
+        self.assertNotIn("kanker", cap.lower())
+        self.assertNotIn("pembunuh", cap.lower())
+        self.assertIn("komentar pertama", cap.lower())
+
+        desc = sp._build_fb_description(
+            "Rahasia Dapur Panas Meledak & Plastik Racun",
+            ["kimiabill", "racun", "meledak", "sains", "tembakau"],
+        )
+        self.assertNotIn("meledak", desc.lower())
+        self.assertNotIn("racun", desc.lower())
+        self.assertNotIn("#racun", desc.lower())
+        self.assertNotIn("#tembakau", desc.lower())
+        self.assertIn("#kimiabill", desc.lower())
+        self.assertIn("#sains", desc.lower())
+
+        url_kept = sp.sanitize_fb_teen_safe_text(
+            "Pembunuh Massal — cek https://www.youtube.com/watch?v=racun123456"
+        )
+        self.assertIn("https://www.youtube.com/watch?v=racun123456", url_kept)
+        self.assertNotIn("pembunuh massal", url_kept.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
