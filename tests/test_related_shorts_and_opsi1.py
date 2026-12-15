@@ -733,9 +733,8 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                 )
                 pr_path.write_text(json.dumps({"current": rec.model_dump(), "history": []}), encoding="utf-8")
 
-                (td_p / "data").mkdir(parents=True, exist_ok=True)
                 with (
-                    mock.patch("src.tools.backup_queue.BASE_DIR", td_p),
+                    mock.patch("src.tools.backup_queue._queue_path", return_value=bak_path),
                     mock.patch.object(rm, "send_telegram_message"),
                     mock.patch.object(rm, "clear_audit_buttons_on_telegram"),
                     mock.patch.object(rm, "update_youtube_publish_status") as upd_mock,
@@ -744,7 +743,7 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
 
                 self.assertTrue(res.get("collision_diverted"), msg=res)
                 upd_mock.assert_not_called()
-                bak_items = json.loads((td_p / "data" / "backup_queue.json").read_text(encoding="utf-8"))
+                bak_items = json.loads(bak_path.read_text(encoding="utf-8"))
                 self.assertEqual(bak_items[0]["episode_id"], "ep_collide_01")
 
     def test_audit_and_resolve_youtube_conflicts_moves_colliding_legacy_longform(self) -> None:
