@@ -395,5 +395,45 @@
     "scheduled_date_wib": "2026-12-25",
     "scheduled_publish_iso": "2026-12-25T19:00:00+07:00",
     "uploaded_at_wib": "2026-12-15T12:44:16+07:00"
+  },
+  {
+    "file_id": "1jAOdY2cFVA6JrI0OMMqzuVXgn7gjkYuS",
+    "filename": "BM07__Cairan_Lembek_Ini_Mengeras_Seketika_Saat_Dihantam_Palu.mp4",
+    "series": "Bedah Material",
+    "episode_code": "BM07",
+    "title": "Cairan Lembek Ini Kebal Dihantam Palu!",
+    "youtube_video_id": "7SDSdXhJN0o",
+    "youtube_url": "https://www.youtube.com/watch?v=7SDSdXhJN0o",
+    "facebook_video_id": null,
+    "facebook_url": null,
+    "facebook_state": null,
+    "fb_comment_posted": false,
+    "tags": [
+      "Sains",
+      "Fisika",
+      "Edukasi",
+      "EksperimenSains",
+      "BedahMaterial",
+      "Physics",
+      "ScienceFacts",
+      "Kimiabill",
+      "bedah material",
+      "cairan",
+      "lembek",
+      "mengeras",
+      "seketika",
+      "teknologi material",
+      "inovasi teknologi"
+    ],
+    "pinned_comment": "Pernah pukul cairan? Coba tebak, bahan dapur apa lagi yang punya sifat mirip air ajaib ini?\n\n🎬 Tonton video lengkapnya di YouTube: https://www.youtube.com/watch?v=7SDSdXhJN0o",
+    "comment_posted": false,
+    "seo_enriched": true,
+    "playlist_sync": {
+      "ok": false,
+      "reason": "no_youtube_oauth"
+    },
+    "scheduled_date_wib": "2027-01-06",
+    "scheduled_publish_iso": "2027-01-06T19:00:00+07:00",
+    "uploaded_at_wib": "2026-12-15T13:03:13+07:00"
   }
 ]

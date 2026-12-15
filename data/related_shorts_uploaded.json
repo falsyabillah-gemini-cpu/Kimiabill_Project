@@ -1148,7 +1148,11 @@
     "scheduled_date_wib": "2027-01-07",
     "scheduled_publish_iso": "2027-01-07T12:00:00+07:00",
     "day_label": "Kam",
-    "uploaded_at_wib": "2026-12-10T11:28:11+07:00"
+    "uploaded_at_wib": "2026-12-10T11:28:11+07:00",
+    "facebook_video_id": "2956574971408855",
+    "facebook_url": "https://www.facebook.com/reel/2956574971408855",
+    "facebook_state": "SCHEDULED",
+    "fb_comment_posted": false
   },
   {
     "file_id": "1F0__g7TkKSfgvLpfhsdttEaIUTm76R2b",
