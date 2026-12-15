@@ -40,11 +40,11 @@
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 1x",
     "target_publish_iso": "2026-12-15T19:00:00+07:00",
     "telegram_message_id": 345,
-    "status": "awaiting_review",
+    "status": "held_by_ai",
     "reminder_sent": false,
     "created_at": "2026-12-15T19:54:08+07:00",
-    "updated_at": "2026-12-15T19:54:13+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-15T20:03:02+07:00",
+    "decision_note": "HOLD AI Chief Editor (5.5/10): B-roll visual (mesin tenis dan laboratorium kimia) tidak relevan dengan topik mekanika kurva brakistokron."
   },
   "history": [
     {
@@ -1329,11 +1329,11 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.2/10 | Visual: 9.5 | Subtitle: 9.0 | Audio: 9.0 | Revisi: 1x",
       "target_publish_iso": "2026-12-15T19:00:00+07:00",
       "telegram_message_id": 345,
-      "status": "awaiting_review",
+      "status": "held_by_ai",
       "reminder_sent": false,
       "created_at": "2026-12-15T19:54:08+07:00",
-      "updated_at": "2026-12-15T19:54:13+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-15T20:03:02+07:00",
+      "decision_note": "HOLD AI Chief Editor (5.5/10): B-roll visual (mesin tenis dan laboratorium kimia) tidak relevan dengan topik mekanika kurva brakistokron."
     }
   ]
 }
