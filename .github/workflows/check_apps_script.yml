@@ -214,10 +214,12 @@ jobs:
               for v in (p_sched.get("videos") or [])
               if v.get("privacy_status") == "private"
           ]
-          from src.tools.longform_queue import list_pending_longforms
-          from src.tools.related_shorts_queue import list_pending_related_shorts
-          pend_lf = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in list_pending_longforms()]
-          pend_rs = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in list_pending_related_shorts()]
+          lf_done = {str(r.get("file_id") or "") for r in json.load(open("data/longform_uploaded.json", encoding="utf-8"))}
+          rs_done = {str(r.get("file_id") or "") for r in json.load(open("data/related_shorts_uploaded.json", encoding="utf-8"))}
+          r_lf = requests.post(url, json={"action": "list_flow_clips", "token": token, "root_folder": "Kimiabill_Studio", "folder_name": "Long_Form_Ready", "folder_id": "1scdfc8MLQQZn1RqUbLElc1EPoFqf27Ja", "max_size_bytes": 512 * 1024 * 1024}, timeout=25).json()
+          r_rs = requests.post(url, json={"action": "list_flow_clips", "token": token, "root_folder": "Kimiabill_Studio", "folder_name": "Related_Shorts_Queue", "folder_id": "1kDl-GQf0HwpLwWqcWRHXb6lgF6GXCmTE"}, timeout=25).json()
+          pend_lf = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in (r_lf.get("clips") or []) if str(x.get("file_id") or "") not in lf_done]
+          pend_rs = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in (r_rs.get("clips") or []) if str(x.get("file_id") or "") not in rs_done]
           print("6. Schedule & Drive queue check:", json.dumps({
               "list_youtube_schedule_deployed": sched_deployed,
               "live_count": len(p_sched.get("videos") or []),
