@@ -35,9 +35,10 @@ LONGFORM_QUEUE_FOLDER_NAME = "Long_Form_Ready"
 LONGFORM_QUEUE_FOLDER_URL = f"https://drive.google.com/drive/folders/{LONGFORM_QUEUE_FOLDER_ID}"
 
 SERIES_WEEKDAY_MAP: dict[str, int] = {
-    "Daily Science": 0,   # Senin
-    "Bedah Material": 2,  # Rabu
-    "Sejarah Sains": 4,   # Jumat
+    "Daily Science": 0,      # Senin
+    "Bedah Material": 2,     # Rabu
+    "Sejarah Sains": 4,      # Jumat
+    "Sisi Gelap Sains": 4,   # Jumat (sub-pilar Sejarah Sains)
 }
 
 WEEKDAY_NAMES_ID = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
@@ -68,12 +69,12 @@ def parse_longform_filename(filename: str) -> dict[str, Any]:
     ep_code = ""
     ep_num = 999
 
-    code_m = re.search(r"(?:^|(?<=[_\W]))(DS|BM|SJ)[_\s-]*0*(\d+)(?:(?=[_\W])|$)", stem, flags=re.IGNORECASE)
+    code_m = re.search(r"(?:^|(?<=[_\W]))(DS|BM|SJ|SG)[_\s-]*0*(\d+)(?:(?=[_\W])|$)", stem, flags=re.IGNORECASE)
     if code_m:
         prefix = code_m.group(1).upper()
         ep_num = int(code_m.group(2))
         ep_code = f"{prefix}{ep_num:02d}"
-        series = {"DS": "Daily Science", "BM": "Bedah Material", "SJ": "Sejarah Sains"}[prefix]
+        series = {"DS": "Daily Science", "BM": "Bedah Material", "SJ": "Sejarah Sains", "SG": "Sisi Gelap Sains"}[prefix]
         stem = (stem[:code_m.start()] + " " + stem[code_m.end():]).strip(" _-")
     else:
         low = stem.lower()
@@ -81,6 +82,7 @@ def parse_longform_filename(filename: str) -> dict[str, Any]:
             (r"daily[\s_-]*science[\s_-]*#?(\d*)", "Daily Science", "DS"),
             (r"bedah[\s_-]*material[\s_-]*#?(\d*)", "Bedah Material", "BM"),
             (r"sejarah[\s_-]*sains[\s_-]*#?(\d*)", "Sejarah Sains", "SJ"),
+            (r"sisi[\s_-]*gelap(?:[\s_-]*sains)?[\s_-]*#?(\d*)", "Sisi Gelap Sains", "SG"),
         ):
             m = re.search(pat, low)
             if m:

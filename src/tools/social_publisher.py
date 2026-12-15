@@ -368,6 +368,9 @@ _FB_TEEN_SAFE_REPLACEMENTS: list[tuple[str, str]] = [
     (r"\bnarkoba\b", "zat kimia khusus"),
     (r"\bganja\b", "senyawa botani"),
     (r"\balkohol\b", "senyawa etanol"),
+    (r"\bdipenggal\b", "dihukum berat"),
+    (r"\bkorupsi\b", "tuduhan besar"),
+    (r"\bnuklir\b", "energi atom"),
 ]
 
 _FB_UNSAFE_TAG_TERMS = (
@@ -392,6 +395,9 @@ _FB_UNSAFE_TAG_TERMS = (
     "penghancur",
     "lumpuh",
     "rumahsakitjiwa",
+    "dipenggal",
+    "nuklir",
+    "korupsi",
 )
 
 
