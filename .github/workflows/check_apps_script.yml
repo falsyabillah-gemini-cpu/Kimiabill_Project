@@ -206,6 +206,26 @@ jobs:
           else:
               print("5. Facebook Graph API check: skipped (FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN not configured)")
 
+          # 6. Check live YouTube schedule (list_youtube_schedule) & pending Drive queues
+          p_sched = requests.post(url, json={"action": "list_youtube_schedule", "token": token, "max_results": 200}, timeout=45).json()
+          sched_deployed = "Unknown action" not in str(p_sched.get("error", ""))
+          priv_sched = [
+              {"id": v.get("video_id"), "pub_at": v.get("publish_at"), "dur": v.get("duration_sec"), "title": v.get("title")}
+              for v in (p_sched.get("videos") or [])
+              if v.get("privacy_status") == "private"
+          ]
+          from src.tools.longform_queue import list_pending_longforms
+          from src.tools.related_shorts_queue import list_pending_related_shorts
+          pend_lf = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in list_pending_longforms()]
+          pend_rs = [{"file_id": x.get("file_id"), "filename": x.get("filename"), "size_bytes": x.get("size_bytes")} for x in list_pending_related_shorts()]
+          print("6. Schedule & Drive queue check:", json.dumps({
+              "list_youtube_schedule_deployed": sched_deployed,
+              "live_count": len(p_sched.get("videos") or []),
+              "private_or_scheduled_videos": priv_sched,
+              "pending_longforms": pend_lf,
+              "pending_related_shorts": pend_rs,
+          }, ensure_ascii=False))
+
           if not p_yt.get("ok") or not cmt_deployed or not th_deployed or not fb_ok:
               sys.exit(1)
           print("ALL APPS SCRIPT & SOCIAL CHECKS PASSED!")
