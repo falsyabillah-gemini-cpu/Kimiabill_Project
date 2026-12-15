@@ -424,8 +424,8 @@ def handle_telegram_approve(
             )
             if occupied:
                 rec.status = "held_by_ai"
-                rec.ai_audit_note = f"Anti-bentrok: slot sudah terisi ({occ_reason})"
-                rec.resolved_at_wib = now_wib.isoformat(timespec="seconds")
+                rec.decision_note = f"Anti-bentrok: slot sudah terisi ({occ_reason})"
+                rec.updated_at = now_wib.isoformat(timespec="seconds")
                 push_backup_video(rec.model_dump(), reason="anti_collision_hold")
                 store = load_pending_review_store()
                 if (store.get("current") or {}).get("episode_id") == rec.episode_id:
