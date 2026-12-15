@@ -11,5 +11,28 @@
     ],
     "reason": "Ditolak via tombol audit Telegram",
     "rejected_at": "2026-12-08T17:58:05+07:00"
+  },
+  {
+    "episode_id": "ep_20261215_1834_r1t2",
+    "title": "Kenapa Angka 1 Paling Sering Muncul?",
+    "topic_slug": "hukum-benford-angka-satu",
+    "source_url": null,
+    "keywords": [
+      "angka",
+      "sering",
+      "muncul",
+      "distribusi",
+      "logaritmik",
+      "digit",
+      "pertama",
+      "benford",
+      "law",
+      "mendeteksi",
+      "kecurangan",
+      "data",
+      "finansial"
+    ],
+    "reason": "Ditolak via tombol audit Telegram",
+    "rejected_at": "2026-12-15T19:38:21+07:00"
   }
 ]
