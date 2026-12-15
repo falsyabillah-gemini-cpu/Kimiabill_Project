@@ -40,9 +40,9 @@
     "target_publish_iso": "2026-12-15T19:00:00+07:00",
     "telegram_message_id": 339,
     "status": "awaiting_review",
-    "reminder_sent": false,
+    "reminder_sent": true,
     "created_at": "2026-12-15T18:41:14+07:00",
-    "updated_at": "2026-12-15T18:41:20+07:00",
+    "updated_at": "2026-12-15T19:36:02+07:00",
     "decision_note": ""
   },
   "history": [
@@ -1282,9 +1282,9 @@
       "target_publish_iso": "2026-12-15T19:00:00+07:00",
       "telegram_message_id": 339,
       "status": "awaiting_review",
-      "reminder_sent": false,
+      "reminder_sent": true,
       "created_at": "2026-12-15T18:41:14+07:00",
-      "updated_at": "2026-12-15T18:41:20+07:00",
+      "updated_at": "2026-12-15T19:36:02+07:00",
       "decision_note": ""
     }
   ]
