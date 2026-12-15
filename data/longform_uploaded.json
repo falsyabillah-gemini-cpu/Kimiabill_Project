@@ -19,9 +19,10 @@
     "title": "Baru 3 Teguk Kopi Langsung Sakit Perut? Ini yang Terjadi di Ususmu! | Daily Science #2",
     "youtube_video_id": "a9pG-Z8J3YE",
     "youtube_url": "https://www.youtube.com/watch?v=a9pG-Z8J3YE",
-    "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "is_public": true,
+    "scheduled_date_wib": "2026-12-07",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2026-12-07T19:30:38+07:00"
   },
   {
     "file_id": "1rKQ-kRH5YBiG-rhjg0pQ0u2SKgl-vqZd",
@@ -31,9 +32,10 @@
     "title": "Kenapa Waktu Terasa Makin Cepat Saat Dewasa? (Bukan Jamnya yang Rusak!) | Daily Science #3",
     "youtube_video_id": "qN6LWJaO_q4",
     "youtube_url": "https://www.youtube.com/watch?v=qN6LWJaO_q4",
-    "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "is_public": true,
+    "scheduled_date_wib": "2026-12-14",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2026-12-14T19:30:29+07:00"
   },
   {
     "file_id": "1n0LylBuaWeiL3HTuhh-80Eon1FFxBsw-",
@@ -44,8 +46,9 @@
     "youtube_video_id": "EcxYe5JycaY",
     "youtube_url": "https://www.youtube.com/watch?v=EcxYe5JycaY",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2027-01-11",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2027-01-11T19:00:00+07:00"
   },
   {
     "file_id": "1Q6r3HHXm4Ej-WdHYL4YXNsL2L2fY0Tzi",
@@ -56,8 +59,9 @@
     "youtube_video_id": "qUMCpS8EHiU",
     "youtube_url": "https://www.youtube.com/watch?v=qUMCpS8EHiU",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2026-12-28",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2026-12-28T19:30:00+07:00"
   },
   {
     "file_id": "1QLm8X1dJKkXUjGKZuytiuqhBRHbM9XE2",
@@ -68,8 +72,9 @@
     "youtube_video_id": "-KZh9fccvxM",
     "youtube_url": "https://www.youtube.com/watch?v=-KZh9fccvxM",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2027-01-04",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2027-01-04T19:30:00+07:00"
   },
   {
     "file_id": "1K5ftXWqXY-WjWcGILR5m1AxzjG7ecGfz",
@@ -91,9 +96,10 @@
     "title": "Kaca Kebal Peluru Ini Meledak Cuma Gara-Gara Dicubit?! | Bedah Material #1",
     "youtube_video_id": "dmyQFPxDGAQ",
     "youtube_url": "https://www.youtube.com/watch?v=dmyQFPxDGAQ",
-    "is_public": false,
-    "scheduled_date_wib": "2026-12-01",
-    "status": "existing_on_youtube"
+    "is_public": true,
+    "scheduled_date_wib": "2026-12-09",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2026-12-09T20:00:03+07:00"
   },
   {
     "file_id": "16L1nrcZUEz6nwW8VRE6ykXa4T2Vfg9u6",
@@ -115,9 +121,10 @@
     "title": "Pemberi Makan Dunia Ini Bikin Senjata Mematikan! | Sejarah Sains #2",
     "youtube_video_id": "onW3Xc1Chf4",
     "youtube_url": "https://www.youtube.com/watch?v=onW3Xc1Chf4",
-    "is_public": false,
-    "scheduled_date_wib": "2026-12-02",
-    "status": "existing_on_youtube"
+    "is_public": true,
+    "scheduled_date_wib": "2026-12-11",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2026-12-11T20:00:35+07:00"
   },
   {
     "file_id": "1hVy2WybqyBgFgvEEp3apbEpr4aOvYUBA",
@@ -164,8 +171,9 @@
     "youtube_video_id": "VQn7OiNbgjs",
     "youtube_url": "https://www.youtube.com/watch?v=VQn7OiNbgjs",
     "scheduled_date_wib": "2026-12-09",
-    "scheduled_publish_iso": "2026-12-09T19:00:00+07:00",
-    "uploaded_at_wib": "2026-12-07T17:59:51+07:00"
+    "scheduled_publish_iso": "2026-12-09T19:00:28+07:00",
+    "uploaded_at_wib": "2026-12-07T17:59:51+07:00",
+    "is_public": true
   },
   {
     "file_id": "11XyLMg1mrJ2wlkmZHKr559uBfTGSueyP",
@@ -228,9 +236,10 @@
       "reason": "no_youtube_oauth"
     },
     "scheduled_date_wib": "2026-12-14",
-    "scheduled_publish_iso": "2026-12-14T19:00:00+07:00",
+    "scheduled_publish_iso": "2026-12-14T19:00:15+07:00",
     "uploaded_at_wib": "2026-12-09T18:31:22+07:00",
-    "comment_posted_at_wib": "2026-12-14T19:47:58+07:00"
+    "comment_posted_at_wib": "2026-12-14T19:47:58+07:00",
+    "is_public": true
   },
   {
     "file_id": "1qdqRIBcOEX_DYoO4PTdF924JnxcFTRWy",
