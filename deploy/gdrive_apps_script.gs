@@ -1091,6 +1091,64 @@ function doPost(e) {
       });
     }
 
+    if (action === "list_youtube_schedule") {
+      if (typeof YouTube === "undefined") {
+        return _jsonResponse({ ok: false, error: "YouTube Data API v3 belum ditambahkan di Services (+)." });
+      }
+      const chResp = YouTube.Channels.list("contentDetails", { mine: true });
+      const ch = (chResp.items && chResp.items[0]) || null;
+      const uploadsId = ch && ch.contentDetails && ch.contentDetails.relatedPlaylists && ch.contentDetails.relatedPlaylists.uploads;
+      if (!uploadsId) {
+        return _jsonResponse({ ok: false, error: "Uploads playlist channel tidak ditemukan." });
+      }
+      const targetMax = Math.min(Number(payload.max_results || 200), 250);
+      const videoIds = [];
+      let pageToken = "";
+      while (videoIds.length < targetMax) {
+        const reqOpts = { playlistId: uploadsId, maxResults: Math.min(50, targetMax - videoIds.length) };
+        if (pageToken) reqOpts.pageToken = pageToken;
+        const pl = YouTube.PlaylistItems.list("contentDetails", reqOpts);
+        (pl.items || []).forEach(function (it) {
+          if (it.contentDetails && it.contentDetails.videoId) {
+            videoIds.push(it.contentDetails.videoId);
+          }
+        });
+        if (!pl.nextPageToken || (pl.items || []).length === 0) break;
+        pageToken = pl.nextPageToken;
+      }
+
+      const parseDurSec = function (isoDur) {
+        const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i.exec(String(isoDur || ""));
+        if (!m) return 0;
+        return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+      };
+
+      const videos = [];
+      for (let i = 0; i < videoIds.length; i += 50) {
+        const chunk = videoIds.slice(i, i + 50);
+        const vResp = YouTube.Videos.list("snippet,status,contentDetails", { id: chunk.join(",") });
+        (vResp.items || []).forEach(function (v) {
+          const sn = v.snippet || {};
+          const st = v.status || {};
+          const cd = v.contentDetails || {};
+          videos.push({
+            video_id: v.id,
+            title: sn.title || "",
+            published_at: sn.publishedAt || "",
+            privacy_status: st.privacyStatus || "",
+            publish_at: st.publishAt || "",
+            duration_sec: parseDurSec(cd.duration),
+          });
+        });
+      }
+
+      return _jsonResponse({
+        ok: true,
+        count: videos.length,
+        videos: videos,
+      });
+    }
+
     if (action === "list_flow_clips") {
       const rootName = payload.root_folder || DEFAULT_ROOT_FOLDER;
       const bankName = payload.folder_name || "Flow_Clip_Bank";

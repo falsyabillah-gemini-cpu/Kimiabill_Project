@@ -142,6 +142,24 @@ def collect_taken_longform_dates() -> set[str]:
                                 taken.add(ts[:10])
         except Exception:
             pass
+
+    try:
+        from src.tools.youtube_seo import _parse_wib_dt, fetch_live_youtube_schedule
+
+        today_str = datetime.now(WIB).strftime("%Y-%m-%d")
+        reg_ids = {str(r.get("youtube_video_id") or "") for r in load_uploaded_longform_registry() if isinstance(r, dict)}
+        for v in fetch_live_youtube_schedule(max_results=200):
+            vid = str(v.get("video_id") or "")
+            dur = int(v.get("duration_sec") or 0)
+            title = str(v.get("title") or "")
+            if not (vid in reg_ids or dur > 90 or ("|" in title and dur == 0)):
+                continue
+            priv = str(v.get("privacy_status") or "").lower()
+            dt = _parse_wib_dt(str(v.get("publish_at") or "")) if priv == "private" else _parse_wib_dt(str(v.get("published_at") or ""))
+            if dt and dt.strftime("%Y-%m-%d") >= today_str and (priv == "private" or priv == "public"):
+                taken.add(dt.strftime("%Y-%m-%d"))
+    except Exception:
+        pass
     return taken
 
 

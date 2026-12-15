@@ -801,9 +801,9 @@ def collect_taken_short_dates() -> set[str]:
         try:
             hist = json.loads(hist_path.read_text(encoding="utf-8"))
             for row in hist if isinstance(hist, list) else []:
-                if not isinstance(row, dict) or row.get("publish_mode", "public") != "public":
+                if not isinstance(row, dict) or row.get("publish_mode", "public") not in ("public", "scheduled"):
                     continue
-                pub_at = str(row.get("published_at_wib") or "").strip()
+                pub_at = str(row.get("target_publish_iso") or row.get("scheduled_publish_iso") or row.get("published_at_wib") or "").strip()
                 if len(pub_at) >= 10:
                     try:
                         dt = datetime.fromisoformat(pub_at)
@@ -813,6 +813,22 @@ def collect_taken_short_dates() -> set[str]:
                         pass
         except Exception:
             pass
+
+    try:
+        from src.tools.youtube_seo import _parse_wib_dt, fetch_live_youtube_schedule
+
+        now_wib = datetime.now(WIB)
+        for v in fetch_live_youtube_schedule(max_results=200):
+            if str(v.get("privacy_status") or "").lower() != "private":
+                continue
+            dur = int(v.get("duration_sec") or 0)
+            if dur > 90:
+                continue
+            dt = _parse_wib_dt(str(v.get("publish_at") or ""))
+            if dt and dt > now_wib and dt.hour < 16:
+                taken.add(dt.strftime("%Y-%m-%d"))
+    except Exception:
+        pass
     return taken
 
 

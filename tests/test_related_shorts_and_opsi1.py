@@ -662,6 +662,167 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("https://www.youtube.com/watch?v=racun123456", url_kept)
         self.assertNotIn("pembunuh massal", url_kept.lower())
 
+    def test_slot_occupancy_guard_and_ai_approve_collision_diversion(self) -> None:
+        from src import scheduler as sched
+        from src.state import PendingReviewRecord
+        from src.tools import longform_queue as lfq
+        from src.tools import related_shorts_queue as rsq
+        from src.tools import review_manager as rm
+        from src.tools import weekly_growth_auditor as wga
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            pr_path = td_p / "pending_review.json"
+            hist_path = td_p / "published_history.json"
+            rel_path = td_p / "related_shorts_uploaded.json"
+            lf_path = td_p / "longform_uploaded.json"
+            bak_path = td_p / "backup_queue.json"
+
+            pr_path.write_text(json.dumps({"current": None, "history": []}), encoding="utf-8")
+            hist_path.write_text(
+                json.dumps([
+                    {
+                        "episode_id": "ep_sched_1",
+                        "publish_mode": "scheduled",
+                        "published_at_wib": "2026-12-14T18:00:00+07:00",
+                        "target_publish_iso": "2026-12-15T19:00:00+07:00",
+                        "youtube_url": "https://youtube.com/shorts/abc123",
+                    }
+                ]),
+                encoding="utf-8",
+            )
+            rel_path.write_text(
+                json.dumps([{"youtube_video_id": "rs_noon_1", "scheduled_date_wib": "2026-12-16"}]),
+                encoding="utf-8",
+            )
+            lf_path.write_text(
+                json.dumps([{"episode_code": "BM04", "youtube_video_id": "lf_eve_1", "scheduled_date_wib": "2026-12-16"}]),
+                encoding="utf-8",
+            )
+
+            with (
+                mock.patch.object(rm, "PENDING_REVIEW_PATH", pr_path),
+                mock.patch.object(wga, "HISTORY_PATH", hist_path),
+                mock.patch.object(rsq, "UPLOADED_REGISTRY_PATH", rel_path),
+                mock.patch.object(lfq, "LONGFORM_UPLOADED_PATH", lf_path),
+                mock.patch("src.tools.youtube_seo.fetch_live_youtube_schedule", return_value=[]),
+            ):
+                # Scheduled history item blocks 2026-12-15 evening slot
+                occ, reason = sched.is_slot_already_occupied("2026-12-15", True)
+                self.assertTrue(occ, msg=reason)
+                # Related short blocks 2026-12-16 noon slot
+                occ_noon, _ = sched.is_slot_already_occupied("2026-12-16", False)
+                self.assertTrue(occ_noon)
+                # Longform blocks 2026-12-16 evening slot
+                occ_eve, _ = sched.is_slot_already_occupied("2026-12-16", True)
+                self.assertTrue(occ_eve)
+                # Open day returns False
+                occ_open, _ = sched.is_slot_already_occupied("2026-12-20", True)
+                self.assertFalse(occ_open)
+
+                # AI blind approve on already-occupied 2026-12-16 noon slot diverts to backup instead of double-posting
+                rec = PendingReviewRecord(
+                    episode_id="ep_collide_01",
+                    topic_title="Topik Bentrok Siang",
+                    topic_slug="topik-bentrok-siang",
+                    status="awaiting_review",
+                    youtube_video_id="yt_collide_01",
+                    youtube_url="https://youtube.com/shorts/yt_collide_01",
+                    target_publish_iso="2026-12-16T12:00:00+07:00",
+                )
+                pr_path.write_text(json.dumps({"current": rec.model_dump(), "history": []}), encoding="utf-8")
+
+                with (
+                    mock.patch("src.tools.backup_queue.BACKUP_QUEUE_PATH", bak_path),
+                    mock.patch.object(rm, "send_telegram_message"),
+                    mock.patch.object(rm, "clear_audit_buttons_on_telegram"),
+                    mock.patch.object(rm, "update_youtube_publish_status") as upd_mock,
+                ):
+                    res = rm.handle_telegram_approve("ep_collide_01", by_ai=True)
+
+                self.assertTrue(res.get("collision_diverted"), msg=res)
+                upd_mock.assert_not_called()
+                bak_items = json.loads(bak_path.read_text(encoding="utf-8"))
+                self.assertEqual(bak_items[0]["episode_id"], "ep_collide_01")
+
+    def test_audit_and_resolve_youtube_conflicts_moves_colliding_legacy_longform(self) -> None:
+        from src.tools import youtube_seo as ys
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            data_dir = td_p / "data"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            lf_path = data_dir / "longform_uploaded.json"
+            rs_path = data_dir / "related_shorts_uploaded.json"
+            vf_path = data_dir / "viral_fb_morning.json"
+
+            lf_rows = [
+                {
+                    "episode_code": "DS04",
+                    "title": "DS04 Lama",
+                    "youtube_video_id": "EcxYe5JycaY",
+                    "is_public": False,
+                    "scheduled_date_wib": "2026-12-01",
+                    "status": "existing_on_youtube",
+                },
+                {
+                    "episode_code": "DS08",
+                    "title": "DS08 Baru",
+                    "youtube_video_id": "qvMC22c_NuU",
+                    "scheduled_date_wib": "2026-12-21",
+                    "scheduled_publish_iso": "2026-12-21T19:00:00+07:00",
+                },
+            ]
+            lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False), encoding="utf-8")
+            rs_path.write_text("[]", encoding="utf-8")
+            vf_path.write_text("[]", encoding="utf-8")
+
+            live_mock = [
+                {
+                    "video_id": "EcxYe5JycaY",
+                    "title": "DS04 Lama",
+                    "privacy_status": "private",
+                    "publish_at": "2026-12-21T12:30:00Z",  # 2026-12-21 19:30 WIB (hidden collision!)
+                    "published_at": "2026-12-01T05:00:00Z",
+                    "duration_sec": 310,
+                },
+                {
+                    "video_id": "qvMC22c_NuU",
+                    "title": "DS08 Baru",
+                    "privacy_status": "private",
+                    "publish_at": "2026-12-21T12:00:00Z",  # 2026-12-21 19:00 WIB
+                    "published_at": "2026-12-10T05:00:00Z",
+                    "duration_sec": 320,
+                },
+            ]
+
+            moved_calls: list[dict] = []
+
+            def _fake_upd(vid, **kw):
+                moved_calls.append({"vid": vid, **kw})
+                return {"ok": True, "video_id": vid, **kw}
+
+            fake_now = datetime(2026, 12, 15, 9, 0, 0, tzinfo=WIB)
+            with (
+                mock.patch.object(ys, "BASE_DIR", td_p),
+                mock.patch.object(ys, "fetch_live_youtube_schedule", return_value=live_mock),
+                mock.patch("src.tools.gdrive_sync.update_youtube_publish_status", side_effect=_fake_upd),
+                mock.patch.object(ys, "datetime") as dt_mock,
+            ):
+                dt_mock.now.return_value = fake_now
+                dt_mock.fromisoformat.side_effect = datetime.fromisoformat
+                dt_mock.side_effect = lambda *a, **kw: datetime(*a, **kw)
+                out = ys.audit_and_resolve_youtube_conflicts(fix_conflicts=True)
+
+            self.assertTrue(out["ok"], msg=out)
+            self.assertIn("2026-12-21", out["longform_conflicts"])
+            self.assertEqual(len(moved_calls), 1)
+            # DS04 moved cleanly off 2026-12-21 to next open Monday 2026-12-28 19:00 WIB
+            self.assertEqual(moved_calls[0]["vid"], "EcxYe5JycaY")
+            self.assertEqual(moved_calls[0]["publish_at_iso"], "2026-12-28T19:00:00+07:00")
+            saved_lf = json.loads(lf_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved_lf[0]["scheduled_date_wib"], "2026-12-28")
+
 
 if __name__ == "__main__":
     unittest.main()

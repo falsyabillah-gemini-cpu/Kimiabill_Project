@@ -412,6 +412,41 @@ def handle_telegram_approve(
     if target_dt.tzinfo is None:
         target_dt = target_dt.replace(tzinfo=WIB)
 
+    if by_ai:
+        try:
+            from src.scheduler import is_slot_already_occupied
+
+            occupied, occ_reason = is_slot_already_occupied(
+                target_dt.strftime("%Y-%m-%d"),
+                target_dt.hour >= 16,
+                exclude_episode_id=rec.episode_id,
+                exclude_youtube_video_id=str(rec.youtube_video_id or ""),
+            )
+            if occupied:
+                rec.status = "held_by_ai"
+                rec.ai_audit_note = f"Anti-bentrok: slot sudah terisi ({occ_reason})"
+                rec.resolved_at_wib = now_wib.isoformat(timespec="seconds")
+                push_backup_video(rec.model_dump(), reason="anti_collision_hold")
+                store = load_pending_review_store()
+                if (store.get("current") or {}).get("episode_id") == rec.episode_id:
+                    store["current"] = None
+                hist = [h for h in (store.get("history") or []) if h.get("episode_id") != rec.episode_id]
+                hist.append(rec.model_dump())
+                store["history"] = hist[-120:]
+                save_pending_review_store(store)
+                send_telegram_message(
+                    f"🛡️ [ANTI-BENTROK] `{rec.topic_title}` dialihkan ke Bank Cadangan karena slot "
+                    f"{target_dt.strftime('%Y-%m-%d %H:%M WIB')} sudah terisi ({occ_reason})."
+                )
+                return {
+                    "ok": True,
+                    "collision_diverted": True,
+                    "reason": occ_reason,
+                    "episode_id": rec.episode_id,
+                }
+        except Exception:
+            pass
+
     ep_dir = BASE_DIR / "episodes" / rec.episode_id
     first_cmt: Optional[str] = rec.pinned_comment
     a7_p = ep_dir / "handoffs" / "agent7_package.json"

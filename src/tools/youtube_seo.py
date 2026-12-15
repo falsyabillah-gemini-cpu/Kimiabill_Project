@@ -465,3 +465,326 @@ def post_scheduled_first_comments_if_live() -> list[dict[str, Any]]:
             path.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     return results
+
+
+def fetch_live_youtube_schedule(max_results: int = 200) -> list[dict[str, Any]]:
+    """Fetch live privacyStatus & publishAt across channel uploads via Apps Script or YouTube OAuth."""
+    webhook_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    if webhook_url:
+        try:
+            from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+
+            yt_url, yt_tok = _resolve_youtube_webhook(webhook_url)
+            res = _post_webhook(
+                yt_url,
+                {"action": "list_youtube_schedule", "max_results": max_results},
+                timeout=45,
+                token_override=yt_tok,
+            )
+            if isinstance(res, dict) and res.get("ok") and isinstance(res.get("videos"), list):
+                return list(res["videos"])
+        except Exception:
+            pass
+
+    token = _get_youtube_access_token()
+    if not token:
+        return []
+    try:
+        headers = {"Authorization": f"Bearer {token}"}
+        ch_r = requests.get(
+            "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true",
+            headers=headers,
+            timeout=15,
+        )
+        ch_items = (ch_r.json() or {}).get("items") or [] if ch_r.ok else []
+        uploads_id = (((ch_items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads") if ch_items else None)
+        if not uploads_id:
+            return []
+        video_ids: list[str] = []
+        page_tok = ""
+        while len(video_ids) < max_results:
+            params: dict[str, Any] = {"part": "contentDetails", "playlistId": uploads_id, "maxResults": min(50, max_results - len(video_ids))}
+            if page_tok:
+                params["pageToken"] = page_tok
+            pl_r = requests.get("https://www.googleapis.com/youtube/v3/playlistItems", headers=headers, params=params, timeout=15)
+            if not pl_r.ok:
+                break
+            pl_d = pl_r.json() or {}
+            items = pl_d.get("items") or []
+            for it in items:
+                vid = (it.get("contentDetails") or {}).get("videoId")
+                if vid:
+                    video_ids.append(vid)
+            page_tok = str(pl_d.get("nextPageToken") or "")
+            if not page_tok or not items:
+                break
+        out: list[dict[str, Any]] = []
+        for i in range(0, len(video_ids), 50):
+            chunk = video_ids[i : i + 50]
+            vr = requests.get(
+                "https://www.googleapis.com/youtube/v3/videos",
+                headers=headers,
+                params={"part": "snippet,status,contentDetails", "id": ",".join(chunk)},
+                timeout=20,
+            )
+            if not vr.ok:
+                continue
+            for v in (vr.json() or {}).get("items") or []:
+                sn = v.get("snippet") or {}
+                st = v.get("status") or {}
+                cd = v.get("contentDetails") or {}
+                dur_m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", str(cd.get("duration") or ""), flags=re.I)
+                dur_sec = (
+                    (int(dur_m.group(1) or 0) * 3600 + int(dur_m.group(2) or 0) * 60 + int(dur_m.group(3) or 0))
+                    if dur_m
+                    else 0
+                )
+                out.append(
+                    {
+                        "video_id": v.get("id"),
+                        "title": sn.get("title") or "",
+                        "published_at": sn.get("publishedAt") or "",
+                        "privacy_status": st.get("privacyStatus") or "",
+                        "publish_at": st.get("publishAt") or "",
+                        "duration_sec": dur_sec,
+                    }
+                )
+        return out
+    except Exception:
+        return []
+
+
+def _parse_wib_dt(iso_str: str) -> Optional[datetime]:
+    raw = str(iso_str or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=WIB) if dt.tzinfo is None else dt.astimezone(WIB)
+    except Exception:
+        return None
+
+
+def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[str, Any]:
+    """Audit live YouTube Studio + local registries for schedule collisions and optionally move colliding slots."""
+    from datetime import timedelta
+
+    now_wib = datetime.now(WIB)
+    live_videos = fetch_live_youtube_schedule(max_results=200)
+    live_available = len(live_videos) > 0
+
+    lf_path = BASE_DIR / "data" / "longform_uploaded.json"
+    rs_path = BASE_DIR / "data" / "related_shorts_uploaded.json"
+    vf_path = BASE_DIR / "data" / "viral_fb_morning.json"
+
+    lf_rows: list[dict[str, Any]] = json.loads(lf_path.read_text("utf-8")) if lf_path.exists() else []
+    rs_rows: list[dict[str, Any]] = json.loads(rs_path.read_text("utf-8")) if rs_path.exists() else []
+    vf_rows: list[dict[str, Any]] = json.loads(vf_path.read_text("utf-8")) if vf_path.exists() else []
+
+    lf_by_vid = {str(r.get("youtube_video_id") or ""): r for r in lf_rows if isinstance(r, dict) and r.get("youtube_video_id")}
+    rs_by_vid = {str(r.get("youtube_video_id") or ""): r for r in rs_rows if isinstance(r, dict) and r.get("youtube_video_id")}
+
+    synced_legacy = 0
+    lf_dirty = False
+    rs_dirty = False
+
+    # 1. Sync live YouTube Studio status & hidden legacy publishAt into longform_uploaded.json
+    future_lf: list[dict[str, Any]] = []
+    future_shorts: list[dict[str, Any]] = []
+    taken_lf_dates: set[str] = set()
+    taken_short_noon_dates: set[str] = set()
+    taken_short_eve_dates: set[str] = set()
+
+    for v in live_videos:
+        vid = str(v.get("video_id") or "").strip()
+        if not vid:
+            continue
+        priv = str(v.get("privacy_status") or "").lower()
+        dur = int(v.get("duration_sec") or 0)
+        title = str(v.get("title") or "")
+        is_lf = (vid in lf_by_vid) or dur > 90 or ("|" in title and dur == 0)
+
+        pub_at_dt = _parse_wib_dt(str(v.get("publish_at") or ""))
+        published_dt = _parse_wib_dt(str(v.get("published_at") or ""))
+
+        if vid in lf_by_vid:
+            row = lf_by_vid[vid]
+            if priv == "public" and row.get("is_public") is not True:
+                row["is_public"] = True
+                if published_dt:
+                    row["scheduled_date_wib"] = published_dt.strftime("%Y-%m-%d")
+                    row["scheduled_publish_iso"] = published_dt.isoformat(timespec="seconds")
+                lf_dirty = True
+                synced_legacy += 1
+            elif priv == "private" and pub_at_dt and pub_at_dt > now_wib:
+                new_d = pub_at_dt.strftime("%Y-%m-%d")
+                new_iso = pub_at_dt.isoformat(timespec="seconds")
+                if row.get("scheduled_publish_iso") != new_iso or row.get("scheduled_date_wib") != new_d:
+                    row["scheduled_date_wib"] = new_d
+                    row["scheduled_publish_iso"] = new_iso
+                    lf_dirty = True
+                    synced_legacy += 1
+
+        if priv == "private" and pub_at_dt and pub_at_dt > now_wib:
+            d_str = pub_at_dt.strftime("%Y-%m-%d")
+            item = {"video_id": vid, "title": title, "dt": pub_at_dt, "date": d_str, "iso": pub_at_dt.isoformat(timespec="seconds")}
+            if is_lf:
+                future_lf.append(item)
+                taken_lf_dates.add(d_str)
+            else:
+                future_shorts.append(item)
+                if pub_at_dt.hour >= 16:
+                    taken_short_eve_dates.add(d_str)
+                else:
+                    taken_short_noon_dates.add(d_str)
+        elif priv == "public" and published_dt and published_dt >= (now_wib - timedelta(days=2)):
+            d_str = published_dt.strftime("%Y-%m-%d")
+            if is_lf:
+                taken_lf_dates.add(d_str)
+            elif published_dt.hour >= 16:
+                taken_short_eve_dates.add(d_str)
+            else:
+                taken_short_noon_dates.add(d_str)
+
+    # Also fold local registries into taken dates if live wasn't available
+    for r in lf_rows:
+        if isinstance(r, dict):
+            sd = str(r.get("scheduled_date_wib") or "")[:10]
+            if sd >= now_wib.strftime("%Y-%m-%d"):
+                taken_lf_dates.add(sd)
+    for r in rs_rows:
+        if isinstance(r, dict):
+            sd = str(r.get("scheduled_date_wib") or "")[:10]
+            if sd >= now_wib.strftime("%Y-%m-%d"):
+                taken_short_noon_dates.add(sd)
+
+    # 2. Detect YouTube Studio collisions
+    lf_by_date: dict[str, list[dict[str, Any]]] = {}
+    for it in future_lf:
+        lf_by_date.setdefault(it["date"], []).append(it)
+
+    short_by_slot: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for it in future_shorts:
+        slot_lbl = "malam" if it["dt"].hour >= 16 else "siang"
+        short_by_slot.setdefault((it["date"], slot_lbl), []).append(it)
+
+    lf_conflicts = {d: items for d, items in lf_by_date.items() if len(items) > 1}
+    short_conflicts = {f"{d}_{sl}": items for (d, sl), items in short_by_slot.items() if len(items) > 1}
+
+    # 3. Local Facebook slot overlap audit (within 07:00 viral or 12:00 series)
+    fb_viral_dates: dict[str, list[str]] = {}
+    for r in vf_rows:
+        if isinstance(r, dict) and r.get("facebook_video_id"):
+            fb_viral_dates.setdefault(str(r.get("scheduled_date_wib") or ""), []).append(str(r.get("facebook_video_id")))
+    fb_series_dates: dict[str, list[str]] = {}
+    for r in rs_rows:
+        if isinstance(r, dict) and r.get("facebook_video_id"):
+            fb_series_dates.setdefault(str(r.get("scheduled_date_wib") or ""), []).append(str(r.get("facebook_video_id")))
+    fb_conflicts = {
+        **{f"fb_07_{d}": v for d, v in fb_viral_dates.items() if d and len(v) > 1},
+        **{f"fb_12_{d}": v for d, v in fb_series_dates.items() if d and len(v) > 1},
+    }
+
+    moved: list[dict[str, Any]] = []
+    errors: list[str] = []
+
+    if fix_conflicts and (lf_conflicts or short_conflicts):
+        from src.tools.gdrive_sync import update_youtube_publish_status
+
+        # Resolve Long-Form collisions: keep newly scheduled queue entries (`status != existing_on_youtube`) first
+        for d_str, items in sorted(lf_conflicts.items()):
+            items_sorted = sorted(
+                items,
+                key=lambda it: (
+                    0 if (lf_by_vid.get(it["video_id"], {}).get("status") != "existing_on_youtube") else 1,
+                    it["dt"],
+                ),
+            )
+            for loser in items_sorted[1:]:
+                vid = loser["video_id"]
+                row = lf_by_vid.get(vid, {})
+                ep_code = str(row.get("episode_code") or "").upper()
+                pref_wd = 0 if ep_code.startswith("DS") else (2 if ep_code.startswith("BM") else (4 if ep_code.startswith("SJ") else -1))
+                chosen_dt: Optional[datetime] = None
+                for allow_any_mwf in (False, True):
+                    for offset in range(1, 120):
+                        cand_d = (now_wib + timedelta(days=offset)).date()
+                        wd = cand_d.weekday()
+                        if wd not in (0, 2, 4):
+                            continue
+                        if not allow_any_mwf and pref_wd in (0, 2, 4) and wd != pref_wd:
+                            continue
+                        cand_str = cand_d.strftime("%Y-%m-%d")
+                        if cand_str not in taken_lf_dates:
+                            chosen_dt = datetime(cand_d.year, cand_d.month, cand_d.day, 19, 0, 0, tzinfo=WIB)
+                            break
+                    if chosen_dt is not None:
+                        break
+                if chosen_dt is None:
+                    errors.append(f"Tidak ditemukan slot Long-Form kosong untuk {vid}")
+                    continue
+                new_iso = chosen_dt.isoformat(timespec="seconds")
+                new_d = chosen_dt.strftime("%Y-%m-%d")
+                res = update_youtube_publish_status(vid, privacy_status="private", publish_at_iso=new_iso)
+                if res.get("ok"):
+                    taken_lf_dates.add(new_d)
+                    if vid in lf_by_vid:
+                        lf_by_vid[vid]["scheduled_date_wib"] = new_d
+                        lf_by_vid[vid]["scheduled_publish_iso"] = new_iso
+                        lf_dirty = True
+                    moved.append({"type": "longform", "video_id": vid, "title": loser["title"], "from": d_str, "to": new_iso})
+                else:
+                    errors.append(f"Gagal geser Long-Form {vid}: {res}")
+
+        # Resolve Short collisions: keep registered `related_shorts_uploaded.json` item first
+        for key, items in sorted(short_conflicts.items()):
+            items_sorted = sorted(
+                items,
+                key=lambda it: (0 if it["video_id"] in rs_by_vid else 1, it["dt"]),
+            )
+            for loser in items_sorted[1:]:
+                vid = loser["video_id"]
+                chosen_dt = None
+                for offset in range(1, 150):
+                    cand_d = (now_wib + timedelta(days=offset)).date()
+                    if cand_d.weekday() == 0:
+                        continue
+                    cand_str = cand_d.strftime("%Y-%m-%d")
+                    if cand_str not in taken_short_noon_dates:
+                        chosen_dt = datetime(cand_d.year, cand_d.month, cand_d.day, 12, 0, 0, tzinfo=WIB)
+                        break
+                if chosen_dt is None:
+                    errors.append(f"Tidak ditemukan slot Short kosong untuk {vid}")
+                    continue
+                new_iso = chosen_dt.isoformat(timespec="seconds")
+                new_d = chosen_dt.strftime("%Y-%m-%d")
+                res = update_youtube_publish_status(vid, privacy_status="private", publish_at_iso=new_iso)
+                if res.get("ok"):
+                    taken_short_noon_dates.add(new_d)
+                    if vid in rs_by_vid:
+                        rs_by_vid[vid]["scheduled_date_wib"] = new_d
+                        rs_by_vid[vid]["scheduled_publish_iso"] = new_iso
+                        rs_dirty = True
+                    moved.append({"type": "short", "video_id": vid, "title": loser["title"], "from": key, "to": new_iso})
+                else:
+                    errors.append(f"Gagal geser Short {vid}: {res}")
+
+    if lf_dirty:
+        lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if rs_dirty:
+        rs_path.write_text(json.dumps(rs_rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    return {
+        "ok": not errors,
+        "live_available": live_available,
+        "live_videos_scanned": len(live_videos),
+        "synced_legacy_records": synced_legacy,
+        "future_longform_count": len(future_lf),
+        "future_shorts_count": len(future_shorts),
+        "longform_conflicts": {k: [x["video_id"] for x in v] for k, v in lf_conflicts.items()},
+        "short_conflicts": {k: [x["video_id"] for x in v] for k, v in short_conflicts.items()},
+        "fb_conflicts": fb_conflicts,
+        "moved": moved,
+        "errors": errors,
+    }
+

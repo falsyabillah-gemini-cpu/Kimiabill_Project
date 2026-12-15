@@ -49,6 +49,11 @@ on:
         required: false
         default: ""
         type: string
+      audit_youtube_conflicts:
+        description: "Audit & rapikan bentrok jadwal di YouTube Studio + registry lokal (anti double-post)"
+        required: false
+        default: false
+        type: boolean
       sync_facebook_page:
         description: "Sinkronkan backlog video/Shorts terjadwal ke Facebook Page (tanpa render video baru)"
         required: false
@@ -146,7 +151,7 @@ jobs:
           pip install -q -r requirements.txt
 
       - name: Setup Node.js 22 for Remotion (Cached)
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !inputs.audit_youtube_conflicts && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -154,7 +159,7 @@ jobs:
           cache-dependency-path: "remotion/package-lock.json"
 
       - name: Install Remotion Dependencies & Verify Chrome
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !inputs.audit_youtube_conflicts && !(github.event_name == 'repository_dispatch' && github.event.action == 'telegram_feedback') }}
         run: |
           npm --prefix remotion ci --no-audit --no-fund
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
@@ -369,8 +374,20 @@ jobs:
           pip install -q -r requirements.txt
           python -c "import json, os; from src.tools.social_publisher import delete_fb_video; print(json.dumps(delete_fb_video(os.environ['FB_VID_TO_DELETE']), ensure_ascii=False))"
 
+      - name: Audit & Resolve YouTube Schedule Conflicts
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.audit_youtube_conflicts }}
+        env:
+          GDRIVE_WEBHOOK_URL: ${{ secrets.GDRIVE_WEBHOOK_URL }}
+          GDRIVE_WEBHOOK_TOKEN: ${{ secrets.GDRIVE_WEBHOOK_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          pip install -q -r requirements.txt
+          python -c "import json; from src.tools.youtube_seo import audit_and_resolve_youtube_conflicts; print(json.dumps(audit_and_resolve_youtube_conflicts(fix_conflicts=True), ensure_ascii=False))"
+
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !inputs.audit_youtube_conflicts && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

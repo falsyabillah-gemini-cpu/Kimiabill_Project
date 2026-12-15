@@ -66,6 +66,119 @@ def _redact_url_secrets(msg: str) -> str:
     return re.sub(r"([?&](?:key|token)=)[^&\s'\"]+", r"\1***", msg)
 
 
+def is_slot_already_occupied(
+    today_str: str,
+    slot_evening: bool,
+    *,
+    exclude_episode_id: str = "",
+    exclude_youtube_video_id: str = "",
+) -> tuple[bool, str]:
+    """Return (True, reason) if date `today_str` (YYYY-MM-DD) & slot (siang/malam) already has a video."""
+    import json as _json
+
+    try:
+        from src.tools.review_manager import load_pending_review_store
+
+        pr_state = load_pending_review_store()
+        items = [pr_state.get("current")] + list(pr_state.get("history") or [])
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            if it.get("status") not in ("awaiting_review", "approved", "approved_by_ai"):
+                continue
+            if exclude_episode_id and str(it.get("episode_id") or "") == exclude_episode_id:
+                continue
+            if exclude_youtube_video_id and str(it.get("youtube_video_id") or "") == exclude_youtube_video_id:
+                continue
+            ref_ts = str(it.get("target_publish_iso") or it.get("created_at") or "").strip()
+            if not ref_ts.startswith(today_str):
+                continue
+            try:
+                it_evening = datetime.fromisoformat(ref_ts).hour >= 16
+            except Exception:
+                it_evening = slot_evening
+            if it_evening == slot_evening:
+                return True, f"pending_review ({it.get('episode_id')} status={it.get('status')})"
+    except Exception:
+        pass
+
+    try:
+        from src.tools.weekly_growth_auditor import HISTORY_PATH
+
+        if HISTORY_PATH.exists():
+            hist_items = _json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+            for row in reversed(hist_items if isinstance(hist_items, list) else []):
+                if not isinstance(row, dict):
+                    continue
+                if exclude_episode_id and str(row.get("episode_id") or "") == exclude_episode_id:
+                    continue
+                if exclude_youtube_video_id and exclude_youtube_video_id in str(row.get("youtube_url") or ""):
+                    continue
+                if row.get("publish_mode", "public") not in ("public", "scheduled"):
+                    continue
+                has_slot_proof = (
+                    bool(row.get("youtube_url"))
+                    if row.get("publish_mode", "public") != "dry_run"
+                    else bool(row.get("gdrive_folder_url"))
+                )
+                if not has_slot_proof:
+                    continue
+                ref_ts = str(row.get("target_publish_iso") or row.get("scheduled_publish_iso") or row.get("published_at_wib") or "").strip()
+                if not ref_ts.startswith(today_str):
+                    continue
+                try:
+                    pub_evening = datetime.fromisoformat(ref_ts).hour >= 16
+                except Exception:
+                    pub_evening = slot_evening
+                if pub_evening == slot_evening:
+                    return True, f"published_history ({row.get('youtube_url') or row.get('episode_id')})"
+    except Exception:
+        pass
+
+    if not slot_evening:
+        try:
+            from src.tools.related_shorts_queue import load_uploaded_related_registry
+
+            for r in load_uploaded_related_registry():
+                if not isinstance(r, dict):
+                    continue
+                if exclude_youtube_video_id and str(r.get("youtube_video_id") or "") == exclude_youtube_video_id:
+                    continue
+                if str(r.get("scheduled_date_wib") or "")[:10] == today_str:
+                    return True, f"related_shorts_uploaded ({r.get('youtube_video_id') or r.get('title')})"
+        except Exception:
+            pass
+    else:
+        try:
+            from src.tools.longform_queue import load_uploaded_longform_registry
+
+            for r in load_uploaded_longform_registry():
+                if not isinstance(r, dict):
+                    continue
+                if exclude_youtube_video_id and str(r.get("youtube_video_id") or "") == exclude_youtube_video_id:
+                    continue
+                if str(r.get("scheduled_date_wib") or "")[:10] == today_str:
+                    return True, f"longform_uploaded ({r.get('episode_code') or r.get('youtube_video_id')})"
+        except Exception:
+            pass
+
+    try:
+        from src.tools.youtube_seo import _parse_wib_dt, fetch_live_youtube_schedule
+
+        for v in fetch_live_youtube_schedule(max_results=200):
+            vid = str(v.get("video_id") or "")
+            if not vid or (exclude_youtube_video_id and vid == exclude_youtube_video_id):
+                continue
+            priv = str(v.get("privacy_status") or "").lower()
+            dt = _parse_wib_dt(str(v.get("publish_at") or "")) if priv == "private" else _parse_wib_dt(str(v.get("published_at") or ""))
+            if priv in ("private", "public") and dt and dt.strftime("%Y-%m-%d") == today_str and (dt.hour >= 16) == slot_evening:
+                return True, f"youtube_live ({vid}: {v.get('title')})"
+    except Exception:
+        pass
+
+    return False, ""
+
+
 def evaluate_opsi1_slot(now_dt: datetime, target_pub: str, respect: bool) -> str:
     """Return Opsi 1 routing decision: 'longform_queue_or_skip', 'related_queue_or_dapur', or 'auto_produce'."""
     is_eve = (
@@ -120,7 +233,6 @@ def run_one_automated_episode() -> None:
 
     try:
         from src.tools.weekly_growth_auditor import HISTORY_PATH
-        from src.tools.review_manager import load_pending_review_store
         import json as _json
 
         now_wib = datetime.now(WIB)
@@ -135,53 +247,30 @@ def run_one_automated_episode() -> None:
             else now_wib.hour >= 16
         )
 
-        if os.environ.get("SKIP_IF_SLOT_PUBLISHED", "").lower() == "true":
-            pr_state = load_pending_review_store()
-            curr = pr_state.get("current")
-            if isinstance(curr, dict) and curr.get("status") in ("awaiting_review", "approved", "approved_by_ai"):
-                created_at = str(curr.get("created_at") or "")
-                ref_ts = str(curr.get("target_publish_iso") or created_at)
-                if created_at.startswith(today_str):
-                    try:
-                        curr_evening = datetime.fromisoformat(ref_ts).hour >= 16
-                    except Exception:
-                        curr_evening = slot_evening
-                    if curr_evening == slot_evening:
-                        print(
-                            f"[scheduler] Slot hari ini ({'malam' if slot_evening else 'siang'}) sudah memiliki draft audit aktif "
-                            f"({curr.get('episode_id')} | status={curr.get('status')}) — melewati duplikasi cron."
-                        )
-                        return
-
         if HISTORY_PATH.exists():
             hist_items = _json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
             for row in hist_items[-16:]:
                 t = (row.get("title") or "").strip()
                 if t and t not in avoid_titles:
                     avoid_titles.append(t)
-            if os.environ.get("SKIP_IF_SLOT_PUBLISHED", "").lower() == "true":
-                for row in reversed(hist_items):
-                    pub_at = row.get("published_at_wib") or ""
-                    has_slot_proof = (
-                        bool(row.get("youtube_url"))
-                        if row.get("publish_mode", "public") != "dry_run"
-                        else bool(row.get("gdrive_folder_url"))
-                    )
-                    if (
-                        pub_at.startswith(today_str)
-                        and row.get("publish_mode", "public") == "public"
-                        and has_slot_proof
-                    ):
-                        try:
-                            pub_hour = datetime.fromisoformat(pub_at).hour
-                            if (pub_hour >= 16) == slot_evening:
-                                print(
-                                    f"[scheduler] Slot hari ini ({'malam' if slot_evening else 'siang'}) "
-                                    f"sudah terbit ({row.get('youtube_url') or row.get('gdrive_folder_url')}) — melewati duplikasi cron."
-                                )
-                                return
-                        except Exception:
-                            pass
+
+        if os.environ.get("SKIP_IF_SLOT_PUBLISHED", "").lower() == "true":
+            if os.environ.get("GDRIVE_WEBHOOK_URL") or os.environ.get("YOUTUBE_REFRESH_TOKEN"):
+                try:
+                    from src.tools.youtube_seo import audit_and_resolve_youtube_conflicts
+
+                    conf_res = audit_and_resolve_youtube_conflicts(fix_conflicts=True)
+                    if conf_res.get("moved"):
+                        print(f"[scheduler] Auto-rapikan {len(conf_res['moved'])} bentrok jadwal YouTube Studio.")
+                except Exception as exc:
+                    print(f"[scheduler] Peringatan cek konflik live YouTube: {exc}")
+            occupied, reason = is_slot_already_occupied(today_str, slot_evening)
+            if occupied:
+                print(
+                    f"[scheduler] Slot hari ini ({'malam' if slot_evening else 'siang'}) "
+                    f"sudah terisi ({reason}) — melewati duplikasi cron."
+                )
+                return
     except Exception:
         pass
 
@@ -607,13 +696,15 @@ def sync_all_queues_and_seo() -> dict[str, Any]:
     load_dotenv()
     from src.tools.longform_queue import enrich_scheduled_longforms_metadata, schedule_queued_longforms
     from src.tools.related_shorts_queue import schedule_queued_related_shorts
-    from src.tools.youtube_seo import post_scheduled_first_comments_if_live
+    from src.tools.youtube_seo import audit_and_resolve_youtube_conflicts, post_scheduled_first_comments_if_live
 
+    conflict_audit = audit_and_resolve_youtube_conflicts(fix_conflicts=True)
     enriched = enrich_scheduled_longforms_metadata()
     lf_sched = schedule_queued_longforms(max_per_run=10)
     shorts_res = schedule_queued_related_shorts(max_per_run=25)
     posted_cmts = post_scheduled_first_comments_if_live()
     summary = {
+        "conflict_audit": conflict_audit,
         "enriched_longforms": enriched,
         "scheduled_longforms": [
             {"episode_code": r.get("episode_code"), "title": r.get("title"), "scheduled_date_wib": r.get("scheduled_date_wib"), "youtube_url": r.get("youtube_url")}
