@@ -135,8 +135,9 @@
     "youtube_video_id": "pWhdSVGDUYY",
     "youtube_url": "https://www.youtube.com/watch?v=pWhdSVGDUYY",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-03",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2027-01-08",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2027-01-08T19:00:00+07:00"
   },
   {
     "file_id": "1FR8cxwiL3N6GeFn3-0QtT0AqnNFMboli",
@@ -147,8 +148,9 @@
     "youtube_video_id": "5LLnf8EpMwo",
     "youtube_url": "https://www.youtube.com/watch?v=5LLnf8EpMwo",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-03",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2027-01-15",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2027-01-15T19:00:00+07:00"
   },
   {
     "file_id": "1JDybi9scLYt9hcaoB74UQwU3kxClVTSK",
@@ -159,8 +161,9 @@
     "youtube_video_id": "p8Y6N8Q9hS8",
     "youtube_url": "https://www.youtube.com/watch?v=p8Y6N8Q9hS8",
     "is_public": false,
-    "scheduled_date_wib": "2026-12-03",
-    "status": "existing_on_youtube"
+    "scheduled_date_wib": "2027-01-01",
+    "status": "existing_on_youtube",
+    "scheduled_publish_iso": "2027-01-01T20:00:00+07:00"
   },
   {
     "file_id": "1DtYm4MVP4uQLDhr7TRTMdciXt8z1X01Y",
