@@ -125,6 +125,7 @@ def _post_webhook(
     payload: dict[str, Any],
     timeout: int = 180,
     token_override: Optional[str] = None,
+    max_retries: int = 3,
 ) -> dict[str, Any]:
     import time
 
@@ -132,8 +133,9 @@ def _post_webhook(
     token = token_override if token_override is not None else os.environ.get("GDRIVE_WEBHOOK_TOKEN", "").strip()
     if token:
         payload = {**payload, "token": token}
+    retries = max(1, int(max_retries))
     last_exc: Optional[Exception] = None
-    for attempt in range(1, 4):
+    for attempt in range(1, retries + 1):
         try:
             resp = requests.post(webhook_url, json=payload, timeout=timeout, allow_redirects=True)
             if resp.status_code in (429, 500, 502, 503, 504):
@@ -145,9 +147,9 @@ def _post_webhook(
             return data
         except (requests.RequestException, ValueError) as exc:
             last_exc = exc
-            if attempt < 3:
+            if attempt < retries:
                 wait_s = attempt * 8
-                print(f"[gdrive] Webhook transient error ({_redact_url_secrets(str(exc))}); retry {attempt}/2 dalam {wait_s}s...")
+                print(f"[gdrive] Webhook transient error ({_redact_url_secrets(str(exc))}); retry {attempt}/{retries - 1} dalam {wait_s}s...")
                 time.sleep(wait_s)
             else:
                 raise

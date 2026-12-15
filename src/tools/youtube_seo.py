@@ -584,6 +584,12 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
     lf_by_vid = {str(r.get("youtube_video_id") or ""): r for r in lf_rows if isinstance(r, dict) and r.get("youtube_video_id")}
     rs_by_vid = {str(r.get("youtube_video_id") or ""): r for r in rs_rows if isinstance(r, dict) and r.get("youtube_video_id")}
 
+    def _norm_title(t: str) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
+
+    lf_norm_titles = {_norm_title(r.get("title") or "") for r in lf_rows if isinstance(r, dict) and r.get("title")}
+    lf_norm_titles.discard("")
+
     synced_legacy = 0
     lf_dirty = False
     rs_dirty = False
@@ -602,7 +608,8 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
         priv = str(v.get("privacy_status") or "").lower()
         dur = int(v.get("duration_sec") or 0)
         title = str(v.get("title") or "")
-        is_lf = (vid in lf_by_vid) or dur > 90 or ("|" in title and dur == 0)
+        norm_t = _norm_title(title)
+        is_lf = (vid in lf_by_vid) or dur > 90 or ("|" in title and dur == 0) or (bool(norm_t) and norm_t in lf_norm_titles)
 
         pub_at_dt = _parse_wib_dt(str(v.get("publish_at") or ""))
         published_dt = _parse_wib_dt(str(v.get("published_at") or ""))
@@ -685,14 +692,21 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
         **{f"fb_12_{d}": v for d, v in fb_series_dates.items() if d and len(v) > 1},
     }
 
+    # Detect exact normalized-title duplicates anywhere across future_lf + future_shorts (even across buckets/dates)
+    all_future_by_title: dict[str, list[dict[str, Any]]] = {}
+    for bucket_lbl, lst in (("longform", future_lf), ("short", future_shorts)):
+        for it in lst:
+            nt = _norm_title(it["title"])
+            if nt:
+                all_future_by_title.setdefault(nt, []).append({**it, "_bucket": bucket_lbl})
+    cross_title_dups = {nt: items for nt, items in all_future_by_title.items() if len(items) > 1}
+
     moved: list[dict[str, Any]] = []
     errors: list[str] = []
+    unscheduled_vids: set[str] = set()
 
-    if fix_conflicts and (lf_conflicts or short_conflicts):
+    if fix_conflicts and (lf_conflicts or short_conflicts or cross_title_dups):
         from src.tools.gdrive_sync import update_youtube_publish_status
-
-        def _norm_title(t: str) -> str:
-            return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
 
         def _unschedule_duplicate(vid_id: str) -> dict[str, Any]:
             # Setting unlisted clears any YouTube Studio publishAt; returning to private keeps it an unscheduled private draft
@@ -719,6 +733,7 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                 if norm_t and norm_t in seen_titles:
                     res = _unschedule_duplicate(vid)
                     if res.get("ok"):
+                        unscheduled_vids.add(vid)
                         moved.append({"type": "longform", "action": "unscheduled_duplicate", "video_id": vid, "title": loser["title"], "from": d_str, "to": None})
                     else:
                         errors.append(f"Gagal nonaktifkan duplikat Long-Form {vid}: {res}")
@@ -771,6 +786,7 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                 if norm_t and norm_t in seen_titles:
                     res = _unschedule_duplicate(vid)
                     if res.get("ok"):
+                        unscheduled_vids.add(vid)
                         moved.append({"type": "short", "action": "unscheduled_duplicate", "video_id": vid, "title": loser["title"], "from": key, "to": None})
                     else:
                         errors.append(f"Gagal nonaktifkan duplikat Short {vid}: {res}")
@@ -800,6 +816,28 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                     moved.append({"type": "short", "action": "rescheduled", "video_id": vid, "title": loser["title"], "from": key, "to": new_iso})
                 else:
                     errors.append(f"Gagal geser Short {vid}: {res}")
+
+        # Sweep any remaining cross-bucket / cross-date exact-title duplicates
+        for nt, items in sorted(cross_title_dups.items()):
+            active = [it for it in items if it["video_id"] not in unscheduled_vids]
+            if len(active) <= 1:
+                continue
+            active_sorted = sorted(
+                active,
+                key=lambda it: (
+                    0 if (it["video_id"] in lf_by_vid and lf_by_vid[it["video_id"]].get("status") != "existing_on_youtube")
+                    else (1 if (it["video_id"] in lf_by_vid or it["video_id"] in rs_by_vid) else 2),
+                    it["dt"],
+                ),
+            )
+            for loser in active_sorted[1:]:
+                vid = loser["video_id"]
+                res = _unschedule_duplicate(vid)
+                if res.get("ok"):
+                    unscheduled_vids.add(vid)
+                    moved.append({"type": loser.get("_bucket", "video"), "action": "unscheduled_duplicate", "video_id": vid, "title": loser["title"], "from": loser["date"], "to": None})
+                else:
+                    errors.append(f"Gagal nonaktifkan duplikat lintas-slot {vid}: {res}")
 
     if lf_dirty:
         lf_path.write_text(json.dumps(lf_rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -387,7 +387,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
     """Auto-upload & schedule queued Long-Form videos from Drive to Mon (DS) / Wed (BM) / Fri (SJ) 19:00 WIB."""
     from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
     from src.tools.telegram_notify import send_telegram_message, telegram_enabled
-    from src.tools.youtube_seo import ensure_series_playlist_and_add
+    from src.tools.youtube_seo import ensure_series_playlist_and_add, fetch_live_youtube_schedule
 
     raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
     if not raw_url:
@@ -401,8 +401,13 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
     yt_url, yt_tok = _resolve_youtube_webhook(raw_url)
     taken_dates = collect_taken_longform_dates()
     reg = load_uploaded_longform_registry()
+    live_videos = fetch_live_youtube_schedule(max_results=200)
+    registered_vids = {str(r.get("youtube_video_id") or "") for r in reg if isinstance(r, dict) and r.get("youtube_video_id")}
     now_wib = datetime.now(WIB)
     results: list[dict[str, Any]] = []
+
+    def _norm_words(txt: str) -> set[str]:
+        return {w for w in re.sub(r"[^a-z0-9]+", " ", str(txt or "").lower()).split() if len(w) >= 4}
 
     for item in pending[: max(1, max_per_run)]:
         fid = str(item["file_id"])
@@ -414,24 +419,69 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
         day_name = WEEKDAY_NAMES_ID[slot_dt.weekday()]
 
         copy_pkg = _package_longform_copy(meta["topic_hint"], meta["series"], episode_code=meta["episode_code"])
+        copy_norm = re.sub(r"[^a-z0-9]+", " ", copy_pkg["title"].lower()).strip()
+        hint_words = _norm_words(meta["topic_hint"])
+
+        adopted_live: Optional[dict[str, Any]] = None
+        for lv in live_videos:
+            lvid = str(lv.get("video_id") or "").strip()
+            if not lvid or lvid in registered_vids:
+                continue
+            if str(lv.get("privacy_status") or "").lower() != "private":
+                continue
+            pub_raw = str(lv.get("publish_at") or "").strip()
+            if not pub_raw:
+                continue
+            try:
+                pub_dt = datetime.fromisoformat(pub_raw.replace("Z", "+00:00")).astimezone(WIB)
+            except Exception:
+                continue
+            if pub_dt <= now_wib:
+                continue
+            dur_s = int(lv.get("duration_sec") or 0)
+            if dur_s <= 90 and pub_dt.hour != 19:
+                continue
+            l_title = str(lv.get("title") or "")
+            l_norm = re.sub(r"[^a-z0-9]+", " ", l_title.lower()).strip()
+            l_words = _norm_words(l_title)
+            shared = len(hint_words & l_words)
+            min_len = min(len(hint_words), len(l_words))
+            if (copy_norm and l_norm == copy_norm) or (shared >= 3 and min_len > 0 and shared / min_len >= 0.5):
+                adopted_live = {"video_id": lvid, "title": l_title, "pub_dt": pub_dt}
+                break
+
         try:
-            yt_res = _post_webhook(
-                yt_url,
-                {
-                    "action": "upload_youtube",
-                    "video_file_id": fid,
-                    "title": copy_pkg["title"],
-                    "description": copy_pkg["description"],
-                    "tags": copy_pkg["tags"],
-                    "privacy": "private",
-                    "publish_at": slot_iso,
-                    "is_longform": True,
-                },
-                timeout=300,
-                token_override=yt_tok,
-            )
-            vid = str(yt_res.get("video_id") or "")
-            watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else str(yt_res.get("youtube_url") or "")
+            if adopted_live:
+                vid = adopted_live["video_id"]
+                actual_dt = adopted_live["pub_dt"]
+                slot_date = actual_dt.strftime("%Y-%m-%d")
+                slot_iso = actual_dt.isoformat(timespec="seconds")
+                day_name = WEEKDAY_NAMES_ID[actual_dt.weekday()]
+                final_title = adopted_live["title"] or copy_pkg["title"]
+                print(f"[longform_queue] Mengadopsi upload YouTube yang sudah terjadwal untuk '{fname}': {vid} -> {slot_date}")
+            else:
+                yt_res = _post_webhook(
+                    yt_url,
+                    {
+                        "action": "upload_youtube",
+                        "video_file_id": fid,
+                        "title": copy_pkg["title"],
+                        "description": copy_pkg["description"],
+                        "tags": copy_pkg["tags"],
+                        "privacy": "private",
+                        "publish_at": slot_iso,
+                        "is_longform": True,
+                    },
+                    timeout=400,
+                    token_override=yt_tok,
+                    max_retries=1,
+                )
+                vid = str(yt_res.get("video_id") or "")
+                final_title = copy_pkg["title"]
+
+            if vid:
+                registered_vids.add(vid)
+            watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else ""
             pl_res = ensure_series_playlist_and_add(vid, meta["series"]) if vid else {"ok": False}
 
             fb_res: dict[str, Any] = {}
@@ -451,7 +501,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 if facebook_enabled() and os.environ.get("FACEBOOK_LONGFORM", "").strip() == "1":
                     fb_res = publish_to_facebook_page(
                         None,
-                        title=copy_pkg["title"],
+                        title=final_title,
                         description=copy_pkg["description"],
                         hashtags=[f"#{t}" for t in copy_pkg["tags"][:8]],
                         is_reel=False,
@@ -461,7 +511,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                         drive_file_id=fid,
                     )
                     if fb_res.get("ok"):
-                        print(f"[facebook] Terjadwal/Upload Long-Form '{copy_pkg['title']}': {fb_res.get('facebook_url')} ({fb_res.get('video_state')})")
+                        print(f"[facebook] Terjadwal/Upload Long-Form '{final_title}': {fb_res.get('facebook_url')} ({fb_res.get('video_state')})")
             except Exception as fb_exc:
                 print(f"[facebook] Peringatan gagal upload Long-Form '{fname}': {fb_exc}")
 
@@ -471,7 +521,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 "filename": fname,
                 "series": meta["series"],
                 "episode_code": meta["episode_code"],
-                "title": copy_pkg["title"],
+                "title": final_title,
                 "youtube_video_id": vid or None,
                 "youtube_url": watch_url,
                 "facebook_video_id": fb_res.get("facebook_video_id"),
@@ -491,7 +541,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
             save_uploaded_longform_registry(reg[-200:])
             results.append(rec)
             print(
-                f"[longform_queue] Terjadwal {meta['series']} '{copy_pkg['title']}' "
+                f"[longform_queue] Terjadwal {meta['series']} '{final_title}' "
                 f"-> {day_name} {slot_date} 19:00 WIB ({watch_url})"
             )
             if telegram_enabled():
@@ -499,7 +549,7 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 send_telegram_message(
                     "\n".join(
                         [
-                            f"🎬 [LONG-FORM TERJADWAL] `{copy_pkg['title']}`",
+                            f"🎬 [LONG-FORM TERJADWAL] `{final_title}`",
                             f"• Seri: {meta['series']}" + (f" ({meta['episode_code']})" if meta["episode_code"] else ""),
                             f"• Tayang Otomatis: {day_name}, {slot_date} pukul 19:00 WIB",
                             f"• SEO Tags: {len(copy_pkg['tags'])} tag (high-RPM & bilingual)",
