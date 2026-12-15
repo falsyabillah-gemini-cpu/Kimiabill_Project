@@ -691,17 +691,39 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
     if fix_conflicts and (lf_conflicts or short_conflicts):
         from src.tools.gdrive_sync import update_youtube_publish_status
 
-        # Resolve Long-Form collisions: keep newly scheduled queue entries (`status != existing_on_youtube`) first
+        def _norm_title(t: str) -> str:
+            return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
+
+        def _unschedule_duplicate(vid_id: str) -> dict[str, Any]:
+            # Setting unlisted clears any YouTube Studio publishAt; returning to private keeps it an unscheduled private draft
+            r1 = update_youtube_publish_status(vid_id, privacy_status="unlisted")
+            if r1.get("ok"):
+                r2 = update_youtube_publish_status(vid_id, privacy_status="private")
+                return r2 if r2.get("ok") else r1
+            return r1
+
+        # Resolve Long-Form collisions: keep newly scheduled queue entries, then legacy mapped, then unmapped
         for d_str, items in sorted(lf_conflicts.items()):
             items_sorted = sorted(
                 items,
                 key=lambda it: (
-                    0 if (lf_by_vid.get(it["video_id"], {}).get("status") != "existing_on_youtube") else 1,
+                    0 if (it["video_id"] in lf_by_vid and lf_by_vid[it["video_id"]].get("status") != "existing_on_youtube")
+                    else (1 if it["video_id"] in lf_by_vid else 2),
                     it["dt"],
                 ),
             )
+            seen_titles = {_norm_title(items_sorted[0]["title"])}
             for loser in items_sorted[1:]:
                 vid = loser["video_id"]
+                norm_t = _norm_title(loser["title"])
+                if norm_t and norm_t in seen_titles:
+                    res = _unschedule_duplicate(vid)
+                    if res.get("ok"):
+                        moved.append({"type": "longform", "action": "unscheduled_duplicate", "video_id": vid, "title": loser["title"], "from": d_str, "to": None})
+                    else:
+                        errors.append(f"Gagal nonaktifkan duplikat Long-Form {vid}: {res}")
+                    continue
+                seen_titles.add(norm_t)
                 row = lf_by_vid.get(vid, {})
                 ep_code = str(row.get("episode_code") or "").upper()
                 pref_wd = 0 if ep_code.startswith("DS") else (2 if ep_code.startswith("BM") else (4 if ep_code.startswith("SJ") else -1))
@@ -732,7 +754,7 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                         lf_by_vid[vid]["scheduled_date_wib"] = new_d
                         lf_by_vid[vid]["scheduled_publish_iso"] = new_iso
                         lf_dirty = True
-                    moved.append({"type": "longform", "video_id": vid, "title": loser["title"], "from": d_str, "to": new_iso})
+                    moved.append({"type": "longform", "action": "rescheduled", "video_id": vid, "title": loser["title"], "from": d_str, "to": new_iso})
                 else:
                     errors.append(f"Gagal geser Long-Form {vid}: {res}")
 
@@ -742,8 +764,18 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                 items,
                 key=lambda it: (0 if it["video_id"] in rs_by_vid else 1, it["dt"]),
             )
+            seen_titles = {_norm_title(items_sorted[0]["title"])}
             for loser in items_sorted[1:]:
                 vid = loser["video_id"]
+                norm_t = _norm_title(loser["title"])
+                if norm_t and norm_t in seen_titles:
+                    res = _unschedule_duplicate(vid)
+                    if res.get("ok"):
+                        moved.append({"type": "short", "action": "unscheduled_duplicate", "video_id": vid, "title": loser["title"], "from": key, "to": None})
+                    else:
+                        errors.append(f"Gagal nonaktifkan duplikat Short {vid}: {res}")
+                    continue
+                seen_titles.add(norm_t)
                 chosen_dt = None
                 for offset in range(1, 150):
                     cand_d = (now_wib + timedelta(days=offset)).date()
@@ -765,7 +797,7 @@ def audit_and_resolve_youtube_conflicts(*, fix_conflicts: bool = False) -> dict[
                         rs_by_vid[vid]["scheduled_date_wib"] = new_d
                         rs_by_vid[vid]["scheduled_publish_iso"] = new_iso
                         rs_dirty = True
-                    moved.append({"type": "short", "video_id": vid, "title": loser["title"], "from": key, "to": new_iso})
+                    moved.append({"type": "short", "action": "rescheduled", "video_id": vid, "title": loser["title"], "from": key, "to": new_iso})
                 else:
                     errors.append(f"Gagal geser Short {vid}: {res}")
 
