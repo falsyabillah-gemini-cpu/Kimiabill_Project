@@ -45,10 +45,15 @@ on:
         default: false
         type: boolean
       delete_fb_video_id:
-        description: "Opsional: ID Reel/Video Facebook yang ingin dihapus dari Page"
+        description: "Opsional: ID Reel/Video/Foto Facebook yang ingin dihapus dari Page"
         required: false
         default: ""
         type: string
+      audit_facebook_page:
+        description: "Inspeksi daftar foto, feed, dan video/Reel live di Facebook Page"
+        required: false
+        default: false
+        type: boolean
       audit_youtube_conflicts:
         description: "Audit & rapikan bentrok jadwal di YouTube Studio + registry lokal (anti double-post)"
         required: false
