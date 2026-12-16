@@ -29,7 +29,14 @@ from src.tools.telegram_notify import send_telegram_message
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-CHIEF_EDITOR_SYSTEM_PROMPT = """You are the Independent AI Chief Editor for YouTube Shorts channel @kimiabill.
+def _build_chief_editor_prompt() -> str:
+    from src.tools.qa_gate import get_shorts_duration_profile
+
+    prof = get_shorts_duration_profile()
+    lo_d, hi_d = prof["target_duration_sec"]
+    min_d = int(prof["min_duration_sec"])
+    max_d = int(prof["max_duration_sec"])
+    return f"""You are the Independent AI Chief Editor for YouTube Shorts channel @kimiabill.
 Conduct a RUTHLESS blind 5-Gate audit of this rendered Indonesian Pure-Science Short.
 
 ZERO-TOLERANCE FAIL CONDITIONS (if ANY occurs -> `decision` MUST BE `"REVISE"` or `"HOLD"`, NEVER `"APPROVE"`):
@@ -37,7 +44,7 @@ ZERO-TOLERANCE FAIL CONDITIONS (if ANY occurs -> `decision` MUST BE `"REVISE"` o
 2. `no_placeholder_or_clipping` (GATE 2 Layout): Any raw template placeholder (`Molekul A/B`, `SOLUSI:`, `REAKSI`, `TODO`), cluttered screen stacking multiple badges/stage banners/mascots/boxes in one frame (max 1 clean primary visual + contrast subtitle), or clipped labels.
 3. `broll_relevance_and_no_foreign_bumper` (GATE 2 Sync): Any B-roll mismatched to the spoken object, foreign university/lab intro/logo, PowerPoint slide, small 16:9 inside blur box, or watermark.
 4. `audio_consistency_and_pronunciation` (GATE 3 TTS): Any voice shift away from `id-ID-ArdiNeural`, raw unadapted English/units spoken weirdly (`styrofoam`, `Knudsen`, `W/m·K`, `decaf`), repeated stuttering words, filler laugh (`hehe`), or dead silence >0.6s.
-5. `shorts_pacing_and_youtube_cta` (GATE 4 & 5): Total duration >50s or <25s (ideal 35-48s), sluggish greeting hook, cliffhanger ending without satisfying 1-fact payoff, long closing CTA (>8 words), series suffix in title (`| Bedah Material #X`), typo (`terringan`), or forbidden `"follow"` CTA.
+5. `shorts_pacing_and_youtube_cta` (GATE 4 & 5): Total duration >{max_d}s or <{min_d}s (ideal {lo_d}-{hi_d}s), sluggish greeting/cliché hook ('Halo'/'Tahukah kamu'/'Pernahkah') or spoiler in first 3s (0-3s MUST open with immediate concrete paradox/stake/mystery), cliffhanger ending without satisfying 1-fact payoff, long closing CTA (>8 words), series suffix in title (`| Bedah Material #X`), typo (`terringan`), or forbidden `"follow"` CTA.
 
 Decision policy:
 - `"APPROVE"`: ONLY if ALL 5 checks are `"PASS"`, `fatal_flaws` is empty `[]`, and `overall_score >= 8.0`.
@@ -45,6 +52,9 @@ Decision policy:
 - `"HOLD"`: Severe conceptual/safety flaw or repeated failure requiring human CEO review.
 
 Output STRICT JSON matching the exact schema."""
+
+
+CHIEF_EDITOR_SYSTEM_PROMPT = _build_chief_editor_prompt()
 
 
 def _find_or_fetch_video_for_episode(episode_id: str, rec_artifact: Optional[str] = None) -> Optional[Path]:
@@ -155,7 +165,7 @@ def _audit_native_mp4_gemini(mp4_path: Path, episode_meta: dict[str, Any], api_k
     file_uri, file_name = _upload_gemini_file_and_wait(mp4_path, api_key)
     try:
         body = {
-            "system_instruction": {"parts": [{"text": CHIEF_EDITOR_SYSTEM_PROMPT}]},
+            "system_instruction": {"parts": [{"text": _build_chief_editor_prompt()}]},
             "contents": [
                 {
                     "role": "user",
@@ -223,7 +233,7 @@ def _audit_keyframes_fallback(mp4_path: Path, episode_meta: dict[str, Any]) -> C
         return call_structured_agent(
             provider="auto",
             model=os.environ.get("CHIEF_EDITOR_FALLBACK_MODEL", "google/gemini-3.8-flash"),
-            system_prompt=CHIEF_EDITOR_SYSTEM_PROMPT,
+            system_prompt=_build_chief_editor_prompt(),
             user_payload={
                 "audit_mode": "keyframes_plus_transcript_fallback",
                 "episode_metadata": episode_meta,

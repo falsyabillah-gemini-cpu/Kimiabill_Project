@@ -467,7 +467,10 @@ def run_agent_1_to_3(
             "STRICT DEDUPLICATION RULE (ZERO TOLERANCE):\n"
             "- NEVER pick or rephrase ANY topic, source_url, or core scientific concept already present in "
             "`avoid_titles`, `trend_brief.recent_published_titles`, or `trend_brief.rejected_topics_blacklist`!\n"
-            "- Every candidate MUST have a punchy **3 to 6 word concrete Indonesian title** (<= 45 chars, naming real objects/sensations) and 2-4 concrete real-footage keywords."
+            "- Every candidate MUST have a punchy **3 to 6 word concrete Indonesian title** (<= 45 chars, naming real objects/sensations) and 2-4 concrete real-footage keywords.\n"
+            "PERMANENT 0-3s RETENTION HOOK RULE (MANDATORY FOR ALL FUTURE SHORTS):\n"
+            "- `hook_3s` MUST be <= 12-15 Indonesian words using 1 of 4 patterns: (a) Counter-intuitive paradox, (b) Immediate physical stake/warning, (c) Relatable everyday/body mystery, or (d) Shocking quantified fact.\n"
+            "- NEVER start `hook_3s` with greetings ('Halo', 'Hai'), textbook trivia ('Tahukah kamu', 'Pernahkah', 'X adalah...'), or spoil the scientific answer inside `hook_3s`."
         ),
         user_payload={
             "brand": brand["brand"],
@@ -532,9 +535,9 @@ def run_agent_1_to_3(
         system_prompt=(
             "You are Agent 2 (Editorial & 90%+ Retention Hook Auditor) for Kimiabill. Score all candidates strictly on:\n"
             "(1) EVERYDAY HUMAN RELATABILITY & 70/30 + DISCIPLINE BALANCE: Favor relatable life-science / biochemical paradoxes and underrepresented disciplines (especially `matematika` when 0 videos).\n"
-            "(2) HIGH-RETENTION 0-3s HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate counterintuitive conflict, physical stakes/threat, or sharp rhetorical paradox — reject slow greetings, textbook definitions, or remakes of recent topics.\n"
+            "(2) HIGH-RETENTION 0-3s HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate counterintuitive conflict, physical stakes/threat, or sharp rhetorical paradox in <= 12-15 spoken words (viewed before second 3!) — strictly REJECT/penalize slow greetings ('Halo'/'Tahukah kamu'/'Pernahkah'), textbook definitions ('X adalah...'), spoilers in the hook, or vague teasers ('Benda Ini...').\n"
             "(3) REAL FILMABLE FOOTAGE: Must work with clean real-world camera footage from Pixabay/Coverr/Unsplash (no reliance on cartoons or obscure equipment).\n"
-            "Pick the #1 winner and give up to 4 sharp improvement notes (including exact 0-3s hook angle & interactive question CTA) for Agent 3. "
+            "Pick the #1 winner and give up to 4 sharp improvement notes (including the exact 0-3s anti-swipe hook line, Frame-1 visual trigger, & tight loop/payoff) for Agent 3. "
             f"{req_a2_note}"
         ),
         user_payload={
@@ -551,7 +554,10 @@ def run_agent_1_to_3(
     state.status = "audited_idea"
     save_state(state)
 
-    # Agent 3: Script & Shot-List Reviser (optimal 35-47s, interactive debate CTA + Subscribe/Loop, mechanism_bank precision)
+    # Agent 3: Script & Shot-List Reviser (honors active 7-day short retention experiment + permanent 0-3s hook rules)
+    from src.tools.mechanism_bank import format_mechanism_catalog_for_agent3
+    from src.tools.qa_gate import evaluate_5_gate_qc, get_shorts_duration_profile, run_pre_render_gate0_checks
+
     a3_cfg = agents_cfg["agents"]["agent_3_script_reviser"]
     winner = next(
         (c for c in scoring_candidates if c.id == state.agent2.winner_id),
@@ -559,27 +565,59 @@ def run_agent_1_to_3(
     )
     if winner.source_mode == "idea_bank":
         memory.mark_idea_used(winner.id, episode_id)
+
+    dur_prof = get_shorts_duration_profile(brand)
+    custom_dur = owner_ro.get("target_duration_sec")
+    has_custom_dur = isinstance(custom_dur, list) and len(custom_dur) == 2
+    if has_custom_dur:
+        lo_d = max(16, int(custom_dur[0]))
+        hi_d = min(50, int(custom_dur[1]))
+        lo_w = max(38, int(round(lo_d * 2.45)))
+        hi_w = min(120, int(round(hi_d * 2.55)))
+        min_w_gate = max(35, lo_w - 8)
+        max_w_gate = min(125, hi_w + 10)
+        max_d_gate = float(min(50, hi_d + 4))
+    else:
+        lo_d, hi_d = dur_prof["target_duration_sec"]
+        lo_w, hi_w = dur_prof["target_words_shorts"]
+        min_w_gate = int(dur_prof["min_words_shorts"])
+        max_w_gate = int(dur_prof["max_words_shorts"])
+        max_d_gate = float(dur_prof["max_duration_sec"])
+
+    is_short_exp = (not has_custom_dur) and bool(dur_prof["is_experiment_active"])
     karat_a3_note = (
-        "THIS IS A 'KARAT — Kabar Riset Terkini' EPISODE (STILL STRICT 35-47s TOTAL): "
+        f"THIS IS A 'KARAT — Kabar Riset Terkini' EPISODE (STILL STRICT {lo_d}-{hi_d}s TOTAL): "
         "Open scene_1 (0-3s) IMMEDIATELY with an everyday hook without greeting; weave the recent research finding & institution cleanly into scene 2-3! "
         "In `references`, put real peer-reviewed journal/institution name + year + working URL/DOI (do NOT invent URLs). "
         if is_karat
         else ""
     )
     kitchen_a3_note = (
-        "THIS IS A 'KIMIA DAPUR' EPISODE (STRICT 35-47s TOTAL): keep every explanation grounded in relatable Indonesian food/home moments! "
+        f"THIS IS A 'KIMIA DAPUR' EPISODE (STRICT {lo_d}-{hi_d}s TOTAL): keep every explanation grounded in relatable Indonesian food/home moments! "
         if is_kitchen
         else ""
     )
-    custom_dur = owner_ro.get("target_duration_sec")
-    if isinstance(custom_dur, list) and len(custom_dur) == 2:
-        lo_d = max(35, int(custom_dur[0]))
-        hi_d = min(48, int(custom_dur[1]))
+    if is_short_exp or (hi_d <= 26):
+        duration_rule = (
+            f"STRICTLY {lo_d}-{hi_d}s total spoken (~20s RETENTION EXPERIMENT: TARGET {lo_w}-{hi_w} Indonesian words total across 4 scenes, "
+            f"~11-16 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
+        )
+        flow_rules = (
+            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 8–13 kata! Langsung ke konflik fisik, paradoks nyata, atau taruhan bahaya + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...'). Frame 1 wajib visual konkret yang memicu penasaran instan.\n"
+            "- **[3–15 dtk] Mekanisme Kilat + 1 Analogi Tajam (scenes 2–3)**: Ritme super padat (~11-16 kata per scene), bebas basa-basi & typo KBBI, jelaskan 1 mekanisme inti dengan 1 analogi sehari-hari. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
+            "- **[15–22 dtk] Payoff Tuntas + Seamless Loop (scene_4)**: Tutup tuntas & memuaskan tanpa cliffhanger (atau soft bridge <= 6 kata); buat akhir kalimat mengalir mulus kembali ke hook awal agar memicu rewatch >100%."
+        )
     else:
-        lo_d, hi_d = 35, 42
-    duration_rule = (
-        f"STRICTLY {lo_d}-{hi_d}s total spoken (TARGET 90-110 Indonesian words total across 4-5 scenes, ~18-24 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= 85 words, NEVER < 75 words and NEVER > 120 words!)"
-    )
+        duration_rule = (
+            f"STRICTLY {lo_d}-{hi_d}s total spoken (TARGET {lo_w}-{hi_w} Indonesian words total across 4-5 scenes, "
+            f"~18-24 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
+        )
+        flow_rules = (
+            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 10–15 kata! Langsung ke konflik fisik, paradoks nyata, atau taruhan bahaya + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...'). Frame 1 wajib visual konkret yang memicu penasaran instan.\n"
+            "- **[3–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
+            "- **[28–40 dtk] Payoff Tuntas**: Jawaban tuntas & memuaskan.\n"
+            "- **[40–43 dtk] Soft Bridge Opsional (MAX 8 KATA / <= 2 dtk)**: DILARANG CTA panjang ('tulis di komentar lalu klik subscribe sekarang', apalagi kata 'follow'). Jika menautkan long-form cukup 1 kalimat bonus <= 8 kata (misal: 'Trik aman lengkapnya ada di Video Terkait.') atau tutup langsung di payoff tuntas."
+        )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
     req_a3_note = (
@@ -587,20 +625,15 @@ def run_agent_1_to_3(
         if requested_by
         else ""
     )
-    from src.tools.mechanism_bank import format_mechanism_catalog_for_agent3
-    from src.tools.qa_gate import evaluate_5_gate_qc, run_pre_render_gate0_checks
 
     mech_catalog = format_mechanism_catalog_for_agent3()
     animator_dirs = weekly_dir.get("agent_4_animator_directives", []) + get_agent_specific_owner_directives("agent_4")
 
     a3_system_prompt = (
         "You are Agent 3 (High-Retention Indonesian Science Shorts Scriptwriter & Storyboarder) for @kimiabill (YouTube Shorts).\n"
-        f"STRICT DURATION, WORD COUNT & 4-PART RETENTION FLOW ({duration_rule}):\n"
+        f"STRICT DURATION, WORD COUNT & RETENTION FLOW ({duration_rule}):\n"
         "- **ANTI-POTONG MENTAH & ANTI-CLIFFHANGER**: NEVER paste raw long-form segments, slow pauses, greetings, or filler laughs ('hehe'/'wkwk'). Every Short MUST fully resolve **1 concrete science mechanism/fact** so viewers feel satisfied & hit Like — NEVER leave an unanswered cliffhanger!\n"
-        "- **[0–3 dtk] Hook Konkret / Paradoks (scene_1)**: 12–18 kata langsung ke konflik fisik/paradoks nyata + zero spoiler.\n"
-        "- **[3–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
-        "- **[28–40 dtk] Payoff Tuntas**: Jawaban tuntas & memuaskan.\n"
-        "- **[40–43 dtk] Soft Bridge Opsional (MAX 8 KATA / <= 2 dtk)**: DILARANG CTA panjang ('tulis di komentar lalu klik subscribe sekarang', apalagi kata 'follow'). Jika menautkan long-form cukup 1 kalimat bonus <= 8 kata (misal: 'Trik aman lengkapnya ada di Video Terkait.') atau tutup langsung di payoff tuntas.\n"
+        f"{flow_rules}\n"
         "- **TITLE RULE**: `title` MUST be **<= 45 chars** using concrete contrast / natural Indonesian search diction, ZERO series suffix (`| Bedah Material #X` / `| Daily Science #X`).\n"
         "- **DUAL-SCRIPT & VISUAL SYNC PER SCENE**:\n"
         "  - `narration`: Clean baku Indonesian text for subtitles.\n"
@@ -640,15 +673,23 @@ def run_agent_1_to_3(
             )
             agent3_out = _sanitize_agent3_output(agent3_out)
             state.agent3 = agent3_out
-            ok_pre, pre_issues = run_pre_render_gate0_checks(state)
+            ok_pre, pre_issues = run_pre_render_gate0_checks(state, min_words=min_w_gate)
             qc5 = evaluate_5_gate_qc(
                 content_type="shorts",
                 state=state,
                 anti_clutter_use_mascot=bool(brand.get("video", {}).get("mascot", {}).get("enabled", False)),
+                max_duration_sec_shorts=max_d_gate,
+                max_words_shorts=max_w_gate,
             )
-            if ok_pre and qc5["passed"]:
+            hook_words = len((agent3_out.scenes[0].narration or "").split()) if agent3_out.scenes else 0
+            hook_issues = (
+                [f"scene_1 hook terlalu panjang ({hook_words} kata > 16 kata max untuk 0-3s anti-swipe). Ringkas agar tuntas di 3 detik pertama!"]
+                if hook_words > 16
+                else []
+            )
+            if ok_pre and qc5["passed"] and not hook_issues:
                 break
-            last_a3_errors = list(dict.fromkeys([*pre_issues, *list(qc5.get("revisions") or [])]))
+            last_a3_errors = list(dict.fromkeys([*pre_issues, *list(qc5.get("revisions") or []), *hook_issues]))
             print(f"[agent3] 5-Gate QC / Gate 0 menolak draft #{a3_try + 1}, retry Agent 3: {last_a3_errors}")
         except Exception as exc:
             last_a3_errors = [str(exc)[:300]]
@@ -852,7 +893,8 @@ def run_agent_5_video_qa(
     version: int = 1,
 ) -> tuple[EpisodeState, Agent5AuditOutput]:
     """Strict multimodal Video QA Audit inspecting keyframes + script-vs-diagram science consistency + Gate 0."""
-    from src.tools.qa_gate import run_pre_render_gate0_checks
+    from src.tools.qa_gate import evaluate_5_gate_qc, get_shorts_duration_profile, run_pre_render_gate0_checks
+    from src.tools.telegram_notify import get_owner_runtime_overrides
 
     brand, agents_cfg = load_configs()
     paths = episode_paths(episode_id)
@@ -860,7 +902,25 @@ def run_agent_5_video_qa(
     if state.agent3 is None or state.render_plan is None or state.gate0 is None:
         raise RuntimeError("Render proxy and Gate 0 before running Agent 5 QA.")
 
-    ok_pre, pre_issues = run_pre_render_gate0_checks(state)
+    dur_prof = get_shorts_duration_profile(brand)
+    owner_ro = get_owner_runtime_overrides()
+    custom_dur = owner_ro.get("target_duration_sec")
+    has_custom_dur = isinstance(custom_dur, list) and len(custom_dur) == 2
+    if has_custom_dur:
+        lo_d = max(16, int(custom_dur[0]))
+        hi_d = min(50, int(custom_dur[1]))
+        min_d_a5 = float(max(15, lo_d - 2))
+        max_d_a5 = float(min(52, hi_d + 4))
+        min_w_a5 = max(35, int(round(lo_d * 2.45)) - 8)
+        max_w_a5 = min(125, int(round(hi_d * 2.55)) + 10)
+    else:
+        lo_d, hi_d = dur_prof["target_duration_sec"]
+        min_d_a5 = float(dur_prof["min_duration_sec"])
+        max_d_a5 = float(dur_prof["max_duration_sec"])
+        min_w_a5 = int(dur_prof["min_words_shorts"])
+        max_w_a5 = int(dur_prof["max_words_shorts"])
+
+    ok_pre, pre_issues = run_pre_render_gate0_checks(state, min_words=min_w_a5)
     min_qa = float(brand.get("guardrails", {}).get("min_qa_score", 8.0))
     a5_cfg = agents_cfg["agents"]["agent_5_video_qa"]
 
@@ -874,13 +934,13 @@ def run_agent_5_video_qa(
             "0. SAFETY FIRST: Any nudity, suggestive, violent, or inappropriate frame = automatic FAIL (`revision_target: 'asset_scout'`).\n"
             "1. FIRST-FRAME EMOTIONAL HOOK (0-3s) & 9:16 B-Roll Cleanliness: Frame 1 MUST grab immediate attention and fill 9:16 cleanly (NO small 16:9 box over static blur, "
             "NO university/channel bumpers like PennState or LIFE IN THE LAB, NO lecture slides, NO Arduino LCDs in biology topics, "
-            "NO unrelated animals, NO watermarks/UI). Flag mismatched clips with `revision_target: 'asset_scout'` & exact `affected_scenes`.\n"
+            "NO unrelated animals, NO watermarks/UI). Scene_1 MUST open with a ruthless <=15-word paradox/stake/mystery (ZERO slow greetings/'Tahukah kamu' or spoilers). Flag mismatched clips with `revision_target: 'asset_scout'` & exact `affected_scenes`.\n"
             "2. Science & Mechanistic Engine Precision (Script vs Diagram JSON): Explicitly verify EVERY scene's narration matches its diagram (`mechanism.kind`, "
             "`actor_a`, `actor_b`, `result`). REJECT ANY scientific contradiction (e.g. nonpolar capsaicin reacting/dissolving in plain water, "
             "`mechanical_stress` in non-mechanics topics, `redox_reaction` without redox), generic placeholder (`Molekul A`, `Molekul B`, `SOLUSI:`, `REAKSI`), or lazy generic diagram when a clear mechanistic engine (`receptor_binding`, `phase_transition`, `osmosis_membrane`, `protein_cleavage`, etc.) applies.\n"
             "3. Zero Text Clipping & Contrast: Confirm 0% clipped/truncated labels (`diasi U`, `npone`, `...`), sharp subtitles in safe zone, "
             "and mascots never blocking subtitles or diagram text.\n"
-            "4. Shorts Pacing (26-52s valid; ideal 30-48s), SFX/VO Sync & Interactive YouTube Closing: Confirm duration <=58s (ANY video between 26.0s and 52.0s PASSES duration — DO NOT reject a 27-34s video for duration alone if narration & visuals are complete!), Gate 0 silent gaps <=0.6s, NO static reference end-card "
+            f"4. Shorts Pacing ({min_d_a5:.0f}-{max_d_a5:.0f}s valid; ideal {lo_d}-{hi_d}s), SFX/VO Sync & Interactive YouTube Closing: Confirm duration within [{min_d_a5:.0f}s, {max_d_a5:.0f}s] (ANY video in that range PASSES duration — DO NOT reject an {lo_d}-{hi_d}s video for being brief if narration & visuals are complete!), Gate 0 silent gaps <=0.6s, NO static reference end-card "
             "or 'Thank you for watching', and NO TikTok/IG 'follow' CTA (must be seamless loop or interactive comment-prompt + YouTube 'Subscribe').\n"
             f"Set `passed: true` ONLY if Gate 0 passed AND pre_render_gate0_ok AND overall_score >= {min_qa} AND ZERO defects above exist."
         ),
@@ -914,13 +974,13 @@ def run_agent_5_video_qa(
         image_paths=[Path(sheet_path)],
     )
 
-    from src.tools.qa_gate import evaluate_5_gate_qc
-
     qc5 = evaluate_5_gate_qc(
         content_type="shorts",
         state=state,
         estimated_duration_sec=state.gate0.duration_sec if state.gate0 else None,
         anti_clutter_use_mascot=bool(brand.get("video", {}).get("mascot", {}).get("enabled", False)),
+        max_duration_sec_shorts=max_d_a5,
+        max_words_shorts=max_w_a5,
     )
     if not ok_pre or not qc5["passed"] or not state.gate0.passed or audit.overall_score < min_qa:
         audit.passed = False

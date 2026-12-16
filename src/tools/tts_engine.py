@@ -498,8 +498,14 @@ def generate_episode_voiceover(
         raw_word_events_list=raw_word_events_list,
     )
 
-    # Auto-rescue pacing if natural spoken audio fell below Shorts safe floor (<28.0s)
-    min_safe_dur = float(os.environ.get("TTS_MIN_SAFE_DURATION_SEC", "28.0"))
+    # Auto-rescue pacing if natural spoken audio fell below Shorts safe floor
+    env_min_safe = os.environ.get("TTS_MIN_SAFE_DURATION_SEC", "").strip()
+    if env_min_safe:
+        min_safe_dur = float(env_min_safe)
+    else:
+        from src.tools.qa_gate import get_shorts_duration_profile
+
+        min_safe_dur = float(get_shorts_duration_profile()["tts_min_safe_duration_sec"])
     if total_dur < min_safe_dur and locked_rate not in ("-10%", "-8%"):
         if total_dur < 24.5:
             rescue_rate, rescue_pause = "-10%", 0.45

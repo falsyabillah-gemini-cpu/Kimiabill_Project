@@ -13,9 +13,17 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import yaml
 
 from src.state import EpisodeState, Gate0CheckResult, contains_forbidden_placeholder
+
+WIB = ZoneInfo("Asia/Jakarta")
+_BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 MECHANICS_DOMAIN_TERMS: tuple[str, ...] = (
     "tekuk", "lentur", "elastis", "kaku", "rigid", "polimer", "hidrogel", "crosslink",
@@ -30,13 +38,82 @@ REDOX_DOMAIN_TERMS: tuple[str, ...] = (
 )
 
 FOLLOW_CTA_RE = re.compile(r"\bfollow\b", flags=re.IGNORECASE)
+SLOW_OPENER_RE = re.compile(
+    r"^\s*(?:"
+    r"halo(?:\s+semua|\s+guys|\s+temen-?temen|\s+sahabat)?\b|"
+    r"hai(?:\s+semua|\s+guys)?\b|"
+    r"selamat\s+(?:pagi|siang|sore|malam|datang)\b|"
+    r"tahukah\s+(?:kamu|kalian|anda)\b|"
+    r"pernahkah\s+(?:kamu|kalian|anda)\b|"
+    r"seperti\s+yang\s+kita\s+(?:tahu|ketahui)\b|"
+    r"(?:mari|ayo|yuk)\s+kita\s+bahas\b|"
+    r"(?:di|dalam)\s+video\s+(?:kali\s+)?ini\b|"
+    r"(?:benda|ilmuwan)\s+ini\s+adalah\b"
+    r")",
+    flags=re.IGNORECASE,
+)
 
 
-def run_pre_render_gate0_checks(state: EpisodeState) -> tuple[bool, list[str]]:
+def get_shorts_duration_profile(
+    brand: dict[str, Any] | None = None,
+    now_wib: datetime | None = None,
+) -> dict[str, Any]:
+    """Return active Shorts duration/word-count targets (supports time-bounded 7-day experiment)."""
+    if brand is None:
+        cfg_p = _BASE_DIR / "config" / "brand.yaml"
+        brand = yaml.safe_load(cfg_p.read_text(encoding="utf-8")) if cfg_p.exists() else {}
+    video_cfg = (brand or {}).get("video", {}) or {}
+    base_dur = list(video_cfg.get("target_duration_sec") or [35, 48])
+    base_words = list(video_cfg.get("target_words_shorts") or [90, 115])
+    base_max = float(video_cfg.get("max_duration_sec_shorts") or 50.0)
+
+    exp = video_cfg.get("shorts_experiment") or {}
+    active = False
+    start_s = str(exp.get("start_date_wib") or "").strip()
+    end_s = str(exp.get("end_date_wib") or "").strip()
+    if exp.get("enabled") and start_s and end_s:
+        cur = now_wib or datetime.now(WIB)
+        today_s = cur.strftime("%Y-%m-%d")
+        active = start_s <= today_s <= end_s
+
+    if active:
+        t_dur = list(exp.get("target_duration_sec") or [18, 25])
+        t_words = list(exp.get("target_words_shorts") or [45, 65])
+        return {
+            "is_experiment_active": True,
+            "start_date_wib": start_s,
+            "end_date_wib": end_s,
+            "target_duration_sec": [int(t_dur[0]), int(t_dur[1])],
+            "target_words_shorts": [int(t_words[0]), int(t_words[1])],
+            "min_words_shorts": int(exp.get("min_words_shorts") or 38),
+            "max_words_shorts": int(exp.get("max_words_shorts") or 75),
+            "min_duration_sec": float(exp.get("min_duration_sec") or 16.0),
+            "max_duration_sec": float(exp.get("max_duration_sec") or 28.0),
+            "tts_min_safe_duration_sec": float(exp.get("tts_min_safe_duration_sec") or 17.5),
+        }
+
+    return {
+        "is_experiment_active": False,
+        "start_date_wib": None,
+        "end_date_wib": None,
+        "target_duration_sec": [int(base_dur[0]), int(base_dur[1])],
+        "target_words_shorts": [int(base_words[0]), int(base_words[1])],
+        "min_words_shorts": 72,
+        "max_words_shorts": 125,
+        "min_duration_sec": 25.0,
+        "max_duration_sec": base_max,
+        "tts_min_safe_duration_sec": 28.0,
+    }
+
+
+def run_pre_render_gate0_checks(state: EpisodeState, min_words: int | None = None) -> tuple[bool, list[str]]:
     """Deterministic 0-token gate inspecting script, diagrams, badges, and YouTube copy BEFORE rendering."""
     issues: list[str] = []
     if state.agent3 is None:
         return False, ["Agent 3 script missing"]
+
+    prof = get_shorts_duration_profile()
+    eff_min_words = int(min_words) if min_words is not None else int(prof["min_words_shorts"])
 
     ep_blob_parts = [state.agent3.title]
     total_words = 0
@@ -47,10 +124,19 @@ def run_pre_render_gate0_checks(state: EpisodeState) -> tuple[bool, list[str]]:
             ep_blob_parts.append(s.overlay_badge)
     ep_blob_low = " ".join(ep_blob_parts).lower()
 
-    if total_words < 72:
+    if total_words < eff_min_words:
+        t_w = prof["target_words_shorts"]
+        t_d = prof["target_duration_sec"]
         issues.append(
-            f"Narration too short ({total_words} words < 72 words minimum; even with tempo cushion falls below 25s). Target 90-110 words total (~18-24 words per scene across 5 scenes, ~35-44s)."
+            f"Narration too short ({total_words} words < {eff_min_words} words minimum; falls below {prof['min_duration_sec']}s). Target {t_w[0]}-{t_w[1]} words total (~{t_d[0]}-{t_d[1]}s)."
         )
+
+    if state.agent3.scenes:
+        s1_nar = (state.agent3.scenes[0].narration or "").strip()
+        if SLOW_OPENER_RE.search(s1_nar):
+            issues.append(
+                "scene_1 uses forbidden slow greeting/cliché opener ('Halo'/'Tahukah kamu'/'Pernahkah'). Open 0-3s directly with a concrete paradox, physical stake, or mystery!"
+            )
 
     if FOLLOW_CTA_RE.search(state.agent3.title or "") or FOLLOW_CTA_RE.search(state.agent3.caption_social or ""):
         issues.append("Forbidden CTA word 'follow' found in YouTube title/caption (use 'Subscribe').")
@@ -115,12 +201,14 @@ def run_gate0_checks(
     video_path: str | Path,
     expected_width: int,
     expected_height: int,
-    min_duration_sec: float = 25.0,
+    min_duration_sec: float | None = None,
     max_duration_sec: float = 50.0,
     max_silent_gap_sec: float = 0.60,
 ) -> Gate0CheckResult:
     p = Path(video_path)
     issues: list[str] = []
+    if min_duration_sec is None:
+        min_duration_sec = float(get_shorts_duration_profile()["min_duration_sec"])
 
     # 1. Resolution, streams, and duration via ffprobe
     raw = subprocess.check_output(
@@ -281,6 +369,8 @@ def evaluate_5_gate_qc(
     recent_schedule_records: list[dict[str, object]] | None = None,
     state: EpisodeState | None = None,
     anti_clutter_use_mascot: bool = False,
+    max_duration_sec_shorts: float = 50.0,
+    max_words_shorts: int = 125,
 ) -> dict[str, object]:
     """Run all 5 mandatory Kimiabill QC gates and return PASS/REJECT + actionable auto-revisions."""
     is_short = (content_type or "shorts").strip().lower() != "longform"
@@ -341,10 +431,15 @@ def evaluate_5_gate_qc(
     # GATE 4 — Retensi & Durasi
     g4_issues: list[str] = []
     if is_short:
-        if est_dur > 50.0:
-            g4_issues.append(f"GATE 4: Durasi Shorts {est_dur:.1f}d melebihi batas keras 50d (ringkas ke 90-115 kata / 35-48d).")
-        if word_cnt > 125:
-            g4_issues.append(f"GATE 4: Naskah Shorts terlalu panjang ({word_cnt} kata > 125 kata maksimal; target 90-115 kata).")
+        if est_dur > max_duration_sec_shorts:
+            g4_issues.append(
+                f"GATE 4: Durasi Shorts {est_dur:.1f}d melebihi batas keras {max_duration_sec_shorts:.0f}d (ringkas ke <= {max_words_shorts} kata)."
+            )
+        if word_cnt > max_words_shorts:
+            g4_issues.append(f"GATE 4: Naskah Shorts terlalu panjang ({word_cnt} kata > {max_words_shorts} kata maksimal).")
+        first_hook_txt = (scenes[0].narration or "").strip() if scenes else nar_clean
+        if SLOW_OPENER_RE.search(first_hook_txt):
+            g4_issues.append("GATE 4: Pembuka 0-3d lambat/klise ('Halo'/'Tahukah kamu'/'Pernahkah') — wajib buka langsung dengan paradoks atau taruhan fisik.")
         if CLIFFHANGER_RE.search(nar_clean):
             g4_issues.append("GATE 4: Ditemukan penutup cliffhanger/menggantung — Shorts wajib tuntaskan 1 fakta.")
         tail_chunk = " ".join(words[-18:])

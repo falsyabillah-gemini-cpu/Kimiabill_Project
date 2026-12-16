@@ -370,9 +370,9 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("bottom: 460", captions_tsx)
         self.assertIn("right: 148", captions_tsx)
 
-        # Data-driven pipeline upgrades: 35-42s tight loop target & non-robotic pinned comment rules
+        # Data-driven pipeline upgrades: dynamic duration profile + non-robotic pinned comment rules
         pipe_txt = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
-        self.assertIn("lo_d, hi_d = 35, 42", pipe_txt)
+        self.assertIn("get_shorts_duration_profile", pipe_txt)
         self.assertNotIn("followed briefly by: 'Subscribe & tag/bagikan", pipe_txt)
 
     def test_facebook_page_reels_and_video_publishing_and_redaction(self) -> None:
@@ -968,6 +968,93 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
             self.assertEqual(res[0]["scheduled_date_wib"], "2027-01-06")
             hook_mock.assert_not_called()
             pl_mock.assert_called_once_with("7SDSdXhJN0o", "Bedah Material")
+
+    def test_shorts_duration_experiment_window_and_permanent_hook_guard(self) -> None:
+        from src.state import Agent3Output, EpisodeState, SceneSpec
+        from src.tools.qa_gate import (
+            evaluate_5_gate_qc,
+            get_shorts_duration_profile,
+            run_pre_render_gate0_checks,
+        )
+
+        # Active during 2026-12-16..2026-12-23 WIB; reverts automatically on 2026-12-24 WIB
+        prof_in = get_shorts_duration_profile(now_wib=datetime(2026, 12, 16, 11, 0, tzinfo=WIB))
+        self.assertTrue(prof_in["is_experiment_active"])
+        self.assertEqual(prof_in["target_duration_sec"], [18, 25])
+        self.assertEqual(prof_in["min_duration_sec"], 16.0)
+        self.assertEqual(prof_in["tts_min_safe_duration_sec"], 17.5)
+
+        prof_end = get_shorts_duration_profile(now_wib=datetime(2026, 12, 23, 23, 0, tzinfo=WIB))
+        self.assertTrue(prof_end["is_experiment_active"])
+
+        prof_after = get_shorts_duration_profile(now_wib=datetime(2026, 12, 24, 0, 5, tzinfo=WIB))
+        self.assertFalse(prof_after["is_experiment_active"])
+        self.assertEqual(prof_after["target_duration_sec"], [35, 48])
+        self.assertEqual(prof_after["min_duration_sec"], 25.0)
+        self.assertEqual(prof_after["tts_min_safe_duration_sec"], 28.0)
+
+        # ~20s (51 words) crisp Short with strong 0-3s hook PASSES during experiment
+        short_ep = EpisodeState(
+            episode_id="ep_short_exp",
+            agent3=Agent3Output(
+                episode_slug="garam-kopi-pahit",
+                topic_title="Garam Ubah Kopi Pahit Jadi Lembut",
+                title="Taburi Garam ke Kopi Pahit?!",
+                caption_social="Ion natrium memblokir reseptor pahit di lidah.",
+                hashtags=["#kimiabill", "#sains"],
+                target_duration_sec=21.0,
+                scenes=[
+                    SceneSpec(
+                        scene_id="scene_1",
+                        purpose="hook",
+                        duration_sec=3.0,
+                        narration="Jangan buang kopimu yang kelewat pahit, cukup taburi sejumput garam!",
+                        visual_query="salt pinch black coffee",
+                    ),
+                    SceneSpec(
+                        scene_id="scene_2",
+                        purpose="mechanism",
+                        duration_sec=6.0,
+                        narration="Ion natrium dari garam langsung menempel lebih cepat pada reseptor rasa pahit lidah.",
+                        visual_query="espresso mug steam closeup",
+                    ),
+                    SceneSpec(
+                        scene_id="scene_3",
+                        purpose="mechanism",
+                        duration_sec=6.0,
+                        narration="Akibatnya sinyal pahit terblokir sementara tanpa mengubah aroma asli kopi hitam.",
+                        visual_query="coffee swirl slow motion",
+                    ),
+                    SceneSpec(
+                        scene_id="scene_4",
+                        purpose="takeaway",
+                        duration_sec=6.0,
+                        narration="Rasa manis alami kopi pun langsung menonjol tanpa tambahan gula berlebih.",
+                        visual_query="pouring black coffee cup",
+                    ),
+                ],
+            ),
+        )
+        ok_pre, pre_issues = run_pre_render_gate0_checks(short_ep, min_words=prof_in["min_words_shorts"])
+        self.assertTrue(ok_pre, msg=pre_issues)
+        qc_exp = evaluate_5_gate_qc(
+            content_type="shorts",
+            state=short_ep,
+            estimated_duration_sec=21.0,
+            max_duration_sec_shorts=prof_in["max_duration_sec"],
+            max_words_shorts=prof_in["max_words_shorts"],
+        )
+        self.assertEqual(qc_exp["status"], "PASS", msg=qc_exp)
+
+        # Permanent hook rule rejects slow cliché openings ("Tahukah kamu..." / "Halo...")
+        bad_hook = short_ep.model_copy(deep=True)
+        bad_hook.agent3.scenes[0].narration = "Tahukah kamu kenapa garam bisa mengurangi rasa pahit pada secangkir kopi hitam?"
+        ok_bad, bad_issues = run_pre_render_gate0_checks(bad_hook, min_words=prof_in["min_words_shorts"])
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("slow greeting" in x.lower() for x in bad_issues), msg=bad_issues)
+        qc_bad_hook = evaluate_5_gate_qc(content_type="shorts", state=bad_hook, estimated_duration_sec=21.0)
+        self.assertEqual(qc_bad_hook["status"], "REJECT")
+        self.assertEqual(qc_bad_hook["gates"]["gate4_retention_duration"]["status"], "REJECT")
 
 
 if __name__ == "__main__":

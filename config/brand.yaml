@@ -32,6 +32,22 @@ video:
   target_duration_sec: [35, 48]
   target_words_shorts: [90, 115]
   max_duration_sec_shorts: 50
+  shorts_experiment:
+    enabled: true
+    start_date_wib: "2026-12-16"
+    end_date_wib: "2026-12-23"   # Eksperimen 7 hari (~20 detik untuk retensi), otomatis kembali ke [35, 48] setelah 23 Des
+    target_duration_sec: [18, 25]
+    target_words_shorts: [45, 65]
+    min_words_shorts: 38
+    max_words_shorts: 75
+    min_duration_sec: 16.0
+    max_duration_sec: 28.0
+    tts_min_safe_duration_sec: 17.5
+  hook_policy:
+    max_hook_sec: 3.0
+    max_hook_words: 15
+    require_zero_spoiler: true
+    forbid_slow_openers: true
   soft_bridge_max_words: 8
   soft_bridge_max_sec: 2.0
   visual_cue_interval_sec: [3, 4]

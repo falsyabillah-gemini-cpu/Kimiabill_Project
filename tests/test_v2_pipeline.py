@@ -928,6 +928,7 @@ class TestCeoAuditUpgrades(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             with (
+                patch.dict("os.environ", {"TTS_MIN_SAFE_DURATION_SEC": "28.0"}, clear=False),
                 patch.object(te, "_synth_all_scenes_concurrently", side_effect=_fake_synth),
                 patch.object(te, "_assemble_voiceover_from_mp3s", side_effect=[([], [], 22.8), ([], [], 27.9)]) as m_asm,
             ):
