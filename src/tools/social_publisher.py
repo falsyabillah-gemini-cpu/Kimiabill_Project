@@ -1252,9 +1252,10 @@ def inspect_facebook_page(limit: int = 30) -> dict[str, Any]:
     return {
         "ok": True,
         "page": page_info,
-        "photos_uploaded": _get_edge("photos", "id,name,alt_text,created_time,link,album{id,name}", {"type": "uploaded"}),
-        "photos_profile": _get_edge("photos", "id,name,created_time,link,album{id,name}", {"type": "profile"}),
-        "feed": _get_edge("feed", "id,created_time,message,story,status_type,permalink_url,attachments{type,title,description,target{id,url}}"),
+        "photos_uploaded": _get_edge("photos", "id,name,alt_text,created_time,link,images,album{id,name}", {"type": "uploaded"}),
+        "photos_profile": _get_edge("photos", "id,name,created_time,link,images,album{id,name}", {"type": "profile"}),
+        "feed": _get_edge("feed", "id,created_time,message,story,status_type,is_hidden,is_published,permalink_url,attachments{type,title,description,target{id,url}}"),
+        "scheduled_posts": _get_edge("scheduled_posts", "id,created_time,scheduled_publish_time,message,permalink_url"),
         "videos": _get_edge("videos", "id,title,description,created_time,scheduled_publish_time,published,status,permalink_url"),
         "video_reels": _get_edge("video_reels", "id,title,description,created_time,updated_time,status,permalink_url"),
     }
