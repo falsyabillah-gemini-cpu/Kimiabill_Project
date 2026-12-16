@@ -374,6 +374,15 @@ jobs:
           pip install -q -r requirements.txt
           python -c "import json, os; from src.tools.social_publisher import delete_fb_video; print(json.dumps(delete_fb_video(os.environ['FB_VID_TO_DELETE']), ensure_ascii=False))"
 
+      - name: Inspect Live Facebook Page
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.audit_facebook_page }}
+        env:
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: |
+          pip install -q -r requirements.txt
+          python -c "import json; from src.tools.social_publisher import inspect_facebook_page; print(json.dumps(inspect_facebook_page(limit=30), ensure_ascii=False))"
+
       - name: Audit & Resolve YouTube Schedule Conflicts
         if: ${{ steps.guard.outputs.skip != 'true' && inputs.audit_youtube_conflicts }}
         env:
@@ -387,7 +396,7 @@ jobs:
           python -c "import json; from src.tools.youtube_seo import audit_and_resolve_youtube_conflicts; print(json.dumps(audit_and_resolve_youtube_conflicts(fix_conflicts=True), ensure_ascii=False))"
 
       - name: Run Automated Episode Pipeline
-        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !inputs.audit_youtube_conflicts && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && inputs.resume_artifact_run_id == '' && !inputs.sync_schedule_queue && !inputs.cleanup_duplicate_shorts && !inputs.reschedule_scheduled_shorts && !inputs.sync_facebook_page && !inputs.schedule_viral_fb_morning && inputs.delete_fb_video_id == '' && !inputs.audit_facebook_page && !inputs.audit_youtube_conflicts && (github.event_name != 'repository_dispatch' || github.event.action == 'scheduled_produce') }}
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

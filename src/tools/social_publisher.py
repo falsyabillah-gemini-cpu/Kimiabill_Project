@@ -1212,6 +1212,54 @@ def delete_fb_video(fb_video_id: str) -> dict[str, Any]:
     }
 
 
+def inspect_facebook_page(limit: int = 30) -> dict[str, Any]:
+    """Inspeksi foto, feed post, dan video/Reel live pada Facebook Page via Graph API."""
+    import os
+
+    if not facebook_enabled():
+        return {"ok": False, "reason": "missing_facebook_creds"}
+
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    raw_token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+    ptoken = _resolve_fb_page_token(page_id, raw_token)
+
+    def _get_edge(edge: str, fields: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+        params = {"fields": fields, "limit": limit, "access_token": ptoken}
+        if extra:
+            params.update(extra)
+        try:
+            r = requests.get(f"https://graph.facebook.com/v21.0/{page_id}/{edge}", params=params, timeout=30)
+            if r.status_code != 200:
+                return {"error": _redact_fb_token(r.text[:250], ptoken, raw_token)}
+            return {"data": r.json().get("data") or []}
+        except Exception as exc:
+            return {"error": _redact_fb_token(str(exc), ptoken, raw_token)}
+
+    page_info: dict[str, Any] = {}
+    try:
+        pr = requests.get(
+            f"https://graph.facebook.com/v21.0/{page_id}",
+            params={"fields": "id,name,cover,picture{url}", "access_token": ptoken},
+            timeout=20,
+        )
+        if pr.status_code == 200:
+            page_info = pr.json()
+        else:
+            page_info = {"error": _redact_fb_token(pr.text[:200], ptoken, raw_token)}
+    except Exception as exc:
+        page_info = {"error": _redact_fb_token(str(exc), ptoken, raw_token)}
+
+    return {
+        "ok": True,
+        "page": page_info,
+        "photos_uploaded": _get_edge("photos", "id,name,alt_text,created_time,link,album{id,name}", {"type": "uploaded"}),
+        "photos_profile": _get_edge("photos", "id,name,created_time,link,album{id,name}", {"type": "profile"}),
+        "feed": _get_edge("feed", "id,created_time,message,story,status_type,permalink_url,attachments{type,title,description,target{id,url}}"),
+        "videos": _get_edge("videos", "id,title,description,created_time,scheduled_publish_time,published,status,permalink_url"),
+        "video_reels": _get_edge("video_reels", "id,title,description,created_time,updated_time,status,permalink_url"),
+    }
+
+
 def refresh_series_fb_captions() -> dict[str, Any]:
     """Seragamkan caption & judul Reel seri (related_shorts_uploaded) di Facebook agar aman filter usia 13+."""
     import os
