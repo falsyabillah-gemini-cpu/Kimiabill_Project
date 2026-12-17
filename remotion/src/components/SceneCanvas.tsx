@@ -212,8 +212,8 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         requestedBy={requestedBy}
       />
 
-      {/* Layer 3: Max 1 primary visual element per frame (either 0-3s Hook banner OR Middle-Scene Mechanism card) */}
-      {isFirst && !segment.mechanism && (
+      {/* Layer 3: Max 1 primary visual element per frame (always Hook banner on 0-3s Scene 1; Mechanism card on middle scenes) */}
+      {isFirst && (
         <HookTitleBanner
           title={title}
           sectionTag={sectionTag}

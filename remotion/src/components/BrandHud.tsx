@@ -41,31 +41,33 @@ export const HookTitleBanner: React.FC<{
         position: "absolute",
         left: 64,
         right: 148,
-        top: 760,
+        top: 460,
         opacity: enter * fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px) scale(${interpolate(enter, [0, 1], [0.94, 1.0])})`,
-        background: "rgba(9, 14, 26, 0.84)",
+        transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px) scale(${interpolate(enter, [0, 1], [0.92, 1.0])})`,
+        background: "rgba(8, 13, 24, 0.88)",
         backdropFilter: "blur(8px)",
+        border: "1.5px solid rgba(255, 214, 51, 0.45)",
         borderLeft: "8px solid #FFD633",
         borderRadius: 16,
         padding: "16px 20px 14px",
-        boxShadow: "0 14px 32px rgba(0, 0, 0, 0.56)",
+        boxShadow: "0 16px 36px rgba(0, 0, 0, 0.62)",
         textAlign: "left",
         pointerEvents: "none",
         overflow: "hidden",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <div style={{ width: 52, height: 52, flexShrink: 0 }}>
-          <Lottie animationData={hookPulseData} style={{ width: 52, height: 52 }} loop />
+        <div style={{ width: 54, height: 54, flexShrink: 0 }}>
+          <Lottie animationData={hookPulseData} style={{ width: 54, height: 54 }} loop />
         </div>
         <div
           style={{
             color: "#FFFFFF",
-            fontSize: 36,
+            fontSize: 40,
             fontWeight: 900,
-            lineHeight: 1.18,
-            letterSpacing: -0.3,
+            lineHeight: 1.15,
+            letterSpacing: -0.35,
+            textShadow: "0 2px 8px rgba(0,0,0,0.45)",
           }}
         >
           {title}
@@ -74,7 +76,7 @@ export const HookTitleBanner: React.FC<{
       <div
         style={{
           marginTop: 10,
-          height: 3,
+          height: 3.5,
           width: `${Math.round(accentSweep * 100)}%`,
           borderRadius: 999,
           background: "linear-gradient(90deg, #FFD633 0%, #38D9FF 100%)",

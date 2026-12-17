@@ -603,7 +603,7 @@ def run_agent_1_to_3(
             f"~11-16 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
         )
         flow_rules = (
-            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 8–13 kata! Langsung ke konflik fisik, paradoks nyata, atau taruhan bahaya + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...'). Frame 1 wajib visual konkret yang memicu penasaran instan.\n"
+            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 8–13 kata! Mulai dalam 5 kata pertama dengan **kontradiksi / bahaya nyata / kejutan sensasi** (mis. 'Bukan kafeinnya!...', 'Detik ini juga...'), hindari kalimat tanya datar ('Kenapa X...') + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...').\n"
             "- **[3–15 dtk] Mekanisme Kilat + 1 Analogi Tajam (scenes 2–3)**: Ritme super padat (~11-16 kata per scene), bebas basa-basi & typo KBBI, jelaskan 1 mekanisme inti dengan 1 analogi sehari-hari. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
             "- **[15–22 dtk] Payoff Tuntas + Seamless Loop (scene_4)**: Tutup tuntas & memuaskan tanpa cliffhanger (atau soft bridge <= 6 kata); buat akhir kalimat mengalir mulus kembali ke hook awal agar memicu rewatch >100%."
         )
@@ -613,7 +613,7 @@ def run_agent_1_to_3(
             f"~18-24 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
         )
         flow_rules = (
-            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 10–15 kata! Langsung ke konflik fisik, paradoks nyata, atau taruhan bahaya + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...'). Frame 1 wajib visual konkret yang memicu penasaran instan.\n"
+            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 10–15 kata! Mulai dalam 5 kata pertama dengan **kontradiksi / bahaya nyata / kejutan sensasi** + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...').\n"
             "- **[3–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
             "- **[28–40 dtk] Payoff Tuntas**: Jawaban tuntas & memuaskan.\n"
             "- **[40–43 dtk] Soft Bridge Opsional (MAX 8 KATA / <= 2 dtk)**: DILARANG CTA panjang ('tulis di komentar lalu klik subscribe sekarang', apalagi kata 'follow'). Jika menautkan long-form cukup 1 kalimat bonus <= 8 kata (misal: 'Trik aman lengkapnya ada di Video Terkait.') atau tutup langsung di payoff tuntas."
@@ -643,6 +643,7 @@ def run_agent_1_to_3(
         "- **Referensi**: Isi `references` untuk deskripsi YouTube (jurnal/institusi/URL valid; jangan taruh reference card statis di akhir video!).\n"
         "VISUAL QUERY, REAL-FOOTAGE & SAFE-ZONE RULES:\n"
         "- Each scene MUST have a concrete 2-3 word English `visual_query` + 2 `fallback_queries` + `negative_keywords`. FORBIDDEN words: 'animation', 'visualization', 'diagram', '3d', 'cartoon', 'illustration', 'slide', 'lecture'.\n"
+        "- **FRAME-1 ACTION B-ROLL MANDATE (`scene_1`)**: `scene_1.visual_query` MUST depict **active physical movement or reaction** (e.g. `pouring hot coffee`, `boiling liquid bubbles`, `sparking metal reaction`, `person holding stomach`), NEVER passive static objects alone (`coffee beans`, `pill bottle`, `wooden desk`). Keep `scene_1.mechanism = null` so 0-3s shows clean active footage + HookTitleBanner!\n"
         "- REAL FOOTAGE >= 85%: prioritize real video clips (`allow_remotion_visual: false`) across nearly the entire Short; set `allow_remotion_visual: true` on AT MOST 1 middle scene ONLY if impossible to film microscopically, and never repeat `mechanism.kind` consecutively.\n"
         "- CLEAN FRAME & SAFE ZONE: zero top-left/top-right corner badges ('style gemini'), max 1 primary visual per frame, keep text concise so subtitles & cards stay above bottom 24% UI/comment area and left of right 14% action rail.\n"
         "- MATCH EVERY SCENE TO ITS TRUE SCIENTIFIC ENGINE from `mechanism_bank`! NEVER output placeholders ('Molekul A/B', 'Actor A', 'SOLUSI:', 'Produk'). NEVER misuse `mechanical_stress` or `redox_reaction`.\n"

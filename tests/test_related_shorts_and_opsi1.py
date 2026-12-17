@@ -1264,14 +1264,19 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         brand_hud = (remotion_dir / "src" / "components" / "BrandHud.tsx").read_text(encoding="utf-8")
         scene_canvas = (remotion_dir / "src" / "components" / "SceneCanvas.tsx").read_text(encoding="utf-8")
         mech_tsx = (remotion_dir / "src" / "components" / "ScientificMechanisms.tsx").read_text(encoding="utf-8")
+        pipe_txt = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
         self.assertIn("return null;", brand_hud)
+        self.assertIn("top: 460", brand_hud)
         self.assertIn("@remotion/lottie", brand_hud)
         self.assertIn("hookPulseData", brand_hud)
         self.assertIn("subscribeTapData", brand_hud)
+        self.assertIn("{isFirst && (", scene_canvas)
+        self.assertNotIn("{isFirst && !segment.mechanism", scene_canvas)
         self.assertIn("hookPunchScale", scene_canvas)
         self.assertIn("cutSweepOpacity", scene_canvas)
         self.assertIn("@remotion/lottie", mech_tsx)
         self.assertIn("scienceOrbitData", mech_tsx)
+        self.assertIn("FRAME-1 ACTION B-ROLL MANDATE", pipe_txt)
 
 
 if __name__ == "__main__":
