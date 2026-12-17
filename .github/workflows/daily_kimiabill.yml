@@ -79,6 +79,11 @@ on:
         required: false
         default: false
         type: boolean
+      burn_captions_on_shorts:
+        description: "Auto-generate & burn karaoke captions Indonesia via faster-whisper pada antrean Shorts tanpa subtitle"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -313,6 +318,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          AUTO_BURN_RELATED_SHORTS_CAPTIONS: ${{ inputs.burn_captions_on_shorts == true && 'true' || 'false' }}
         run: |
           python -c "from src.scheduler import sync_all_queues_and_seo; sync_all_queues_and_seo()"
 

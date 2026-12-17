@@ -111,13 +111,21 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
   const isLast = sceneIdx === totalScenes - 1;
   const isRemotionFull = segment.visual_mode === "remotion_full_science";
 
-  // Dynamic Ken-Burns scale + directional pan so real clips & photo stills always feel alive
-  const motionScale =
+  // Dynamic Ken-Burns scale + Frame-1 hook punch + directional pan so real clips always feel alive
+  const hookPunchScale = isFirst
+    ? interpolate(frame, [0, Math.max(1, Math.round(0.45 * fps))], [1.09, 1.0], {
+        extrapolateRight: "clamp",
+      })
+    : 1.0;
+
+  const baseMotionScale =
     segment.motion === "slow_zoom_out"
       ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.16, 1.02])
       : segment.motion === "static"
         ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.04, 1.11])
         : interpolate(frame, [0, Math.max(1, durationInFrames)], [1.02, 1.15]);
+
+  const motionScale = baseMotionScale * hookPunchScale;
 
   const panX =
     sceneIdx % 3 === 1
@@ -139,6 +147,10 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
     sceneIdx > 0
       ? interpolate(frame, [0, 6], [1.05, 1.0], { extrapolateRight: "clamp" })
       : 1.0;
+  const cutSweepOpacity =
+    sceneIdx > 0 && frame <= 8
+      ? interpolate(frame, [0, 3, 8], [0.55, 0.28, 0], { extrapolateRight: "clamp" })
+      : 0;
 
   const startFromFrames = Math.max(0, Math.round((segment.footage_start_offset || 0) * fps));
 
@@ -177,6 +189,19 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
           />
         </AbsoluteFill>
       )}
+
+      {cutSweepOpacity > 0.01 ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "linear-gradient(125deg, rgba(56,217,255,0.22) 0%, rgba(255,214,51,0.16) 45%, rgba(0,0,0,0) 75%)",
+            opacity: cutSweepOpacity,
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
 
       {/* Layer 2: Top Brand + Stage Pill */}
       <TopHud

@@ -455,6 +455,84 @@ def rank_pending_related_shorts(
     return sorted(pending, key=_sort_key)
 
 
+def _auto_captions_enabled() -> bool:
+    return os.environ.get("AUTO_BURN_RELATED_SHORTS_CAPTIONS", "").strip().lower() in ("1", "true", "yes")
+
+
+def _maybe_caption_drive_short(
+    fid: str,
+    fname: str,
+    work_dir: Path,
+    *,
+    webhook_url: str = "",
+    upload_to_drive_stage: bool = False,
+) -> tuple[Optional[Path], str]:
+    """Optionally transcribe & burn Indonesian karaoke captions via faster-whisper before upload."""
+    if not _auto_captions_enabled():
+        return None, fid
+
+    try:
+        from src.tools.caption_engine import burn_karaoke_captions
+        from src.tools.gdrive_sync import (
+            _ensure_apps_script_mp4_size,
+            _post_webhook,
+            download_drive_file_by_id,
+        )
+
+        work_dir.mkdir(parents=True, exist_ok=True)
+        raw_mp4 = work_dir / f"{Path(fname).stem}_raw.mp4"
+        if not download_drive_file_by_id(fid, raw_mp4) or not raw_mp4.exists():
+            return None, fid
+
+        cap_mp4 = work_dir / f"{Path(fname).stem}_captioned.mp4"
+        burn_res = burn_karaoke_captions(raw_mp4, cap_mp4, language="id")
+        if not burn_res.get("ok") or not cap_mp4.exists():
+            print(f"[caption_engine] Skip captioning '{fname}': {burn_res.get('reason')}")
+            return None, fid
+
+        staged_mp4 = _ensure_apps_script_mp4_size(cap_mp4, max_bytes=34 * 1024 * 1024)
+        print(
+            f"[caption_engine] Karaoke caption berhasil ({burn_res.get('word_count', 0)} kata) -> {staged_mp4.name}"
+        )
+
+        if not upload_to_drive_stage or not webhook_url:
+            return staged_mp4, fid
+
+        import base64
+
+        if staged_mp4.stat().st_size > 36 * 1024 * 1024:
+            print(f"[caption_engine] '{staged_mp4.name}' >36 MB limit Apps Script; pakai file asli Drive.")
+            return None, fid
+
+        init_res = _post_webhook(
+            webhook_url,
+            {
+                "action": "init_episode",
+                "root_folder": "Kimiabill_Studio",
+                "episode_name": "_Captioned_Shorts_Upload",
+            },
+            timeout=60,
+        )
+        folder_id = init_res["folder_id"]
+        b64 = base64.b64encode(staged_mp4.read_bytes()).decode("ascii")
+        up_res = _post_webhook(
+            webhook_url,
+            {
+                "action": "upload_file",
+                "folder_id": folder_id,
+                "filename": staged_mp4.name,
+                "mime_type": "video/mp4",
+                "content_base64": b64,
+            },
+            timeout=240,
+        )
+        staged_fid = str(up_res.get("file_id") or "").strip()
+        return staged_mp4, (staged_fid or fid)
+    except Exception as exc:
+        print(f"[caption_engine] Peringatan gagal caption '{fname}': {exc}")
+        return None, fid
+
+
 def process_next_queued_related_short(
     *,
     publish_mode: str = "draft",
@@ -544,6 +622,18 @@ def process_next_queued_related_short(
 
     fid = str(selected["file_id"])
     fname = str(selected["filename"])
+    if _auto_captions_enabled():
+        try:
+            from src.tools.caption_engine import burn_karaoke_captions
+
+            cap_mp4 = final_mp4.with_name(f"{final_mp4.stem}_captioned.mp4")
+            cap_res = burn_karaoke_captions(final_mp4, cap_mp4, language="id")
+            if cap_res.get("ok") and cap_mp4.exists():
+                cap_mp4.replace(final_mp4)
+                print(f"[caption_engine] Karaoke caption terpasang ({cap_res.get('word_count', 0)} kata) pada {fname}")
+        except Exception as cap_exc:
+            print(f"[caption_engine] Skip captioning '{fname}': {cap_exc}")
+
     if final_mp4.stat().st_size > 34 * 1024 * 1024:
         compressed = _ensure_apps_script_mp4_size(final_mp4, max_bytes=34 * 1024 * 1024)
         if compressed != final_mp4 and compressed.exists():
@@ -1023,11 +1113,18 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
             print(f"[related_queue] Peringatan QC Gate untuk '{fname}': {qc5['revisions']}")
 
         try:
+            local_captioned_mp4, upload_fid = _maybe_caption_drive_short(
+                fid,
+                fname,
+                paths["ep_dir"],
+                webhook_url=raw_url,
+                upload_to_drive_stage=True,
+            )
             yt_res = _post_webhook(
                 yt_url,
                 {
                     "action": "upload_youtube",
-                    "video_file_id": fid,
+                    "video_file_id": upload_fid,
                     "title": yt_copy.title,
                     "description": yt_copy.caption,
                     "tags": tags,
@@ -1060,7 +1157,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
                 )
                 if facebook_enabled():
                     fb_res = publish_to_facebook_page(
-                        None,
+                        local_captioned_mp4,
                         title=yt_copy.title,
                         description=yt_copy.caption,
                         hashtags=list(yt_copy.hashtags or []),
@@ -1068,7 +1165,7 @@ def schedule_queued_related_shorts(max_per_run: int = 25) -> dict[str, Any]:
                         publish_at_iso=slot_iso,
                         first_comment=fb_comment_final or yt_copy.pinned_comment,
                         mode="public",
-                        drive_file_id=fid,
+                        drive_file_id=upload_fid,
                     )
                     if fb_res.get("ok"):
                         print(f"[facebook] Terjadwal/Upload Reel '{yt_copy.title}': {fb_res.get('facebook_url')} ({fb_res.get('video_state')})")

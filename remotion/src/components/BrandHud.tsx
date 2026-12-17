@@ -1,5 +1,8 @@
 import React from "react";
+import { Lottie } from "@remotion/lottie";
 import { Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import hookPulseData from "../lottie/hookPulse.json";
+import subscribeTapData from "../lottie/subscribeTap.json";
 import type { MascotUrls } from "../types";
 
 interface TopHudProps {
@@ -24,8 +27,11 @@ export const HookTitleBanner: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Clean 0-3.2s Raymond-Chin/Ferry-Irwandi bold kinetic typography inside safe zone (clear of top, right rail, bottom UI)
-  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 170 } });
+  // Clean 0-3.2s bold kinetic typography + Lottie shockwave inside safe zone (left >= 64, right >= 148)
+  const enter = spring({ frame, fps, config: { damping: 12, stiffness: 220 } });
+  const accentSweep = interpolate(frame, [0, Math.max(1, Math.round(0.9 * fps))], [0, 1], {
+    extrapolateRight: "clamp",
+  });
   const fadeOut = t > 2.7 ? interpolate(t, [2.7, 3.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
   if (fadeOut <= 0.02 || !title) return null;
 
@@ -37,27 +43,43 @@ export const HookTitleBanner: React.FC<{
         right: 148,
         top: 760,
         opacity: enter * fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`,
-        background: "rgba(9, 14, 26, 0.80)",
+        transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px) scale(${interpolate(enter, [0, 1], [0.94, 1.0])})`,
+        background: "rgba(9, 14, 26, 0.84)",
+        backdropFilter: "blur(8px)",
         borderLeft: "8px solid #FFD633",
-        borderRadius: 14,
-        padding: "16px 22px",
-        boxShadow: "0 12px 28px rgba(0, 0, 0, 0.52)",
+        borderRadius: 16,
+        padding: "16px 20px 14px",
+        boxShadow: "0 14px 32px rgba(0, 0, 0, 0.56)",
         textAlign: "left",
         pointerEvents: "none",
+        overflow: "hidden",
       }}
     >
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ width: 52, height: 52, flexShrink: 0 }}>
+          <Lottie animationData={hookPulseData} style={{ width: 52, height: 52 }} loop />
+        </div>
+        <div
+          style={{
+            color: "#FFFFFF",
+            fontSize: 36,
+            fontWeight: 900,
+            lineHeight: 1.18,
+            letterSpacing: -0.3,
+          }}
+        >
+          {title}
+        </div>
+      </div>
       <div
         style={{
-          color: "#FFFFFF",
-          fontSize: 38,
-          fontWeight: 900,
-          lineHeight: 1.18,
-          letterSpacing: -0.3,
+          marginTop: 10,
+          height: 3,
+          width: `${Math.round(accentSweep * 100)}%`,
+          borderRadius: 999,
+          background: "linear-gradient(90deg, #FFD633 0%, #38D9FF 100%)",
         }}
-      >
-        {title}
-      </div>
+      />
     </div>
   );
 };
@@ -87,9 +109,12 @@ export const ClosingSubscribePill: React.FC<{
         transform: `scale(${0.90 + 0.10 * pop})`,
         background: "rgba(238, 66, 92, 0.94)",
         border: "3px solid #FFFFFF",
-        borderRadius: 14,
-        padding: "10px 18px",
-        textAlign: "center",
+        borderRadius: 16,
+        padding: "8px 16px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 10,
         color: "#FFFFFF",
         fontSize: 22,
         fontWeight: 900,
@@ -97,7 +122,10 @@ export const ClosingSubscribePill: React.FC<{
         pointerEvents: "none",
       }}
     >
-      {requestedBy ? `🔔 SUBSCRIBE • NEXT REQUEST KAMU!` : `🔔 SUBSCRIBE • KIMIABILL SAINS`}
+      <div style={{ width: 34, height: 34, flexShrink: 0 }}>
+        <Lottie animationData={subscribeTapData} style={{ width: 34, height: 34 }} loop />
+      </div>
+      <span>{requestedBy ? `SUBSCRIBE • NEXT REQUEST KAMU!` : `SUBSCRIBE • KIMIABILL SAINS`}</span>
     </div>
   );
 };

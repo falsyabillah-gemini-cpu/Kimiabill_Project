@@ -4,3 +4,6 @@ PyYAML>=6.0.1
 Pillow>=10.3.0
 requests>=2.31.0
 numpy>=1.26.0
+scenedetect>=0.6.4
+opencv-python-headless>=4.9.0
+faster-whisper>=1.1.0

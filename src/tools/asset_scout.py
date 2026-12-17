@@ -1289,6 +1289,84 @@ def _download_raw_clip(
         return None
 
 
+def detect_clean_broll_segment(
+    raw_path: Path,
+    dur: float,
+    *,
+    source: str = "pexels",
+    min_scene_sec: float = 1.6,
+    max_slice_sec: float = 24.0,
+    threshold: float = 27.0,
+) -> tuple[float, float, dict]:
+    """Use PySceneDetect to locate the longest cut-free continuous shot inside safe clip bounds."""
+    src_low = (source or "").lower()
+    is_pexels_or_flow = src_low in ("pexels", "google_flow")
+    if not is_pexels_or_flow and dur > 6.5:
+        usable_start = 2.0
+        usable_end = max(usable_start + 2.5, dur - 2.0)
+        max_len = min(22.0, max_slice_sec)
+    elif not is_pexels_or_flow and dur > 4.2:
+        trim_each = min(1.5, max(0.5, (dur - 2.5) / 2.0))
+        usable_start = trim_each
+        usable_end = max(usable_start + 2.4, dur - trim_each)
+        max_len = max_slice_sec
+    else:
+        usable_start = 0.0
+        usable_end = max(2.0, dur)
+        max_len = max_slice_sec
+
+    fallback_start = round(usable_start, 3)
+    fallback_dur = round(min(max_len, max(2.0, usable_end - usable_start)), 3)
+    meta = {
+        "scene_detect_used": False,
+        "scene_cuts_detected": 0,
+        "selected_scene_start": fallback_start,
+        "selected_scene_dur": fallback_dur,
+    }
+
+    if (usable_end - usable_start) < 2.2 or not raw_path.exists():
+        return fallback_start, fallback_dur, meta
+
+    try:
+        from scenedetect import ContentDetector, SceneManager, open_video
+
+        video = open_video(str(raw_path))
+        scene_manager = SceneManager()
+        scene_manager.add_detector(ContentDetector(threshold=threshold, min_scene_len=15))
+        scene_manager.detect_scenes(video, show_progress=False)
+        scene_list = scene_manager.get_scene_list()
+        meta["scene_detect_used"] = True
+        meta["scene_cuts_detected"] = max(0, len(scene_list) - 1) if scene_list else 0
+
+        if len(scene_list) <= 1:
+            return fallback_start, fallback_dur, meta
+
+        candidates: list[tuple[float, float]] = []
+        last_idx = len(scene_list) - 1
+        for idx, (start_tc, end_tc) in enumerate(scene_list):
+            s_sec = max(usable_start, float(start_tc.seconds) + (0.12 if idx > 0 else 0.0))
+            e_sec = min(usable_end, float(end_tc.seconds) - (0.12 if idx < last_idx else 0.0))
+            if e_sec - s_sec >= 1.2:
+                candidates.append((s_sec, e_sec))
+
+        if not candidates:
+            return fallback_start, fallback_dur, meta
+
+        long_enough = [seg for seg in candidates if (seg[1] - seg[0]) >= min_scene_sec]
+        best_start, best_end = max(long_enough or candidates, key=lambda seg: seg[1] - seg[0])
+        chosen_dur = min(max_len, best_end - best_start)
+        if chosen_dur < 1.4:
+            return fallback_start, fallback_dur, meta
+
+        start_at = round(best_start, 3)
+        slice_dur = round(chosen_dur, 3)
+        meta["selected_scene_start"] = start_at
+        meta["selected_scene_dur"] = slice_dur
+        return start_at, slice_dur, meta
+    except Exception:
+        return fallback_start, fallback_dur, meta
+
+
 def _transcode_to_mp4(
     raw_path: Path,
     info: dict,
@@ -1296,22 +1374,10 @@ def _transcode_to_mp4(
     *,
     source: str = "pexels",
 ) -> Optional[dict]:
-    """Transcode approved raw clip into clean yuv420p H.264 MP4, trimming 2s start+end on all non-Pexels clips."""
+    """Transcode approved raw clip into clean yuv420p H.264 MP4, avoiding mid-clip scene cuts via PySceneDetect."""
     try:
         dur = float(info.get("duration") or 0.0)
-        src_low = (source or "").lower()
-        is_pexels_or_flow = src_low in ("pexels", "google_flow")
-        if not is_pexels_or_flow and dur > 6.5:
-            # Mandatory 2.0s head + 2.0s tail crop to eliminate foreign university/channel bumpers & logos
-            start_at = 2.0
-            slice_dur = min(22.0, max(2.5, dur - 4.0))
-        elif not is_pexels_or_flow and dur > 4.2:
-            trim_each = min(1.5, max(0.5, (dur - 2.5) / 2.0))
-            start_at = trim_each
-            slice_dur = max(2.4, dur - 2.0 * trim_each)
-        else:
-            start_at = 0.0
-            slice_dur = min(24.0, max(2.0, dur))
+        start_at, slice_dur, scene_meta = detect_clean_broll_segment(raw_path, dur, source=source)
         subprocess.run(
             [
                 "ffmpeg",
@@ -1339,7 +1405,10 @@ def _transcode_to_mp4(
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        return probe_video(dest_mp4)
+        probed = probe_video(dest_mp4)
+        if probed is not None:
+            probed.update(scene_meta)
+        return probed
     except Exception:
         return None
     finally:

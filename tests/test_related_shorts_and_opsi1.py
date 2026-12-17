@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime
@@ -1124,6 +1125,153 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         sent_actions = [c.kwargs.get("json", {}).get("action") for c in wga_post.call_args_list]
         self.assertNotIn("send_custom_email", sent_actions)
         self.assertNotIn("notify_email", sent_actions)
+
+    def test_pyscenedetect_selects_longest_cut_free_segment(self) -> None:
+        from src.tools.asset_scout import detect_clean_broll_segment
+
+        with tempfile.TemporaryDirectory() as td:
+            multi_shot = Path(td) / "two_shot.mp4"
+            # Shot 1: 1.5s bright red -> hard cut -> Shot 2: 4.5s deep blue
+            proc = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=red:s=640x360:d=1.5:r=30",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=blue:s=640x360:d=4.5:r=30",
+                    "-filter_complex",
+                    "[0:v][1:v]concat=n=2:v=1:a=0[v]",
+                    "-map",
+                    "[v]",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    str(multi_shot),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            start_at, slice_dur, meta = detect_clean_broll_segment(multi_shot, 6.0, source="pexels")
+            self.assertTrue(meta["scene_detect_used"])
+            self.assertGreaterEqual(meta["scene_cuts_detected"], 1)
+            self.assertGreaterEqual(start_at, 1.3)
+            self.assertGreaterEqual(slice_dur, 3.5)
+
+    def test_faster_whisper_caption_engine_ass_karaoke_and_workflow_flag(self) -> None:
+        import sys
+        import types
+        from src.tools import caption_engine as ce
+
+        with tempfile.TemporaryDirectory() as td:
+            src_mp4 = Path(td) / "raw_short.mp4"
+            out_mp4 = Path(td) / "captioned_short.mp4"
+            ass_path = Path(td) / "karaoke.ass"
+            srt_path = Path(td) / "karaoke.srt"
+
+            proc = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=#0d1b2a:s=1080x1920:d=2.4:r=30",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=440:duration=2.4",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-c:a",
+                    "aac",
+                    str(src_mp4),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+
+            # Verify mocked faster_whisper.WhisperModel parsing without network weight download
+            fake_word_1 = types.SimpleNamespace(word=" Kenapa", start=0.1, end=0.55)
+            fake_word_2 = types.SimpleNamespace(word=" besi", start=0.58, end=1.05)
+            fake_word_3 = types.SimpleNamespace(word=" berkarat?", start=1.10, end=1.85)
+            fake_seg = types.SimpleNamespace(words=[fake_word_1, fake_word_2, fake_word_3])
+
+            class _FakeModel:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+                def transcribe(self, *args, **kwargs):
+                    return iter([fake_seg]), None
+
+            fake_fw = types.SimpleNamespace(WhisperModel=_FakeModel)
+            with mock.patch.dict(sys.modules, {"faster_whisper": fake_fw}):
+                words = ce.transcribe_word_timings(src_mp4, language="id", model_size="base")
+            self.assertEqual([w["word"] for w in words], ["Kenapa", "besi", "berkarat?"])
+
+            ce.build_karaoke_ass(words, ass_path)
+            ass_txt = ass_path.read_text(encoding="utf-8")
+            self.assertIn("PlayResX: 1080", ass_txt)
+            self.assertIn("PlayResY: 1920", ass_txt)
+            self.assertIn(",2,64,148,470,1", ass_txt)
+            self.assertIn(r"\kf", ass_txt)
+
+            ce.extract_srt(words, srt_path)
+            self.assertIn("Kenapa besi berkarat?", srt_path.read_text(encoding="utf-8"))
+
+            burn_res = ce.burn_karaoke_captions(src_mp4, out_mp4, words=words)
+            self.assertTrue(burn_res["ok"], msg=burn_res)
+            self.assertTrue(out_mp4.exists())
+            self.assertGreater(out_mp4.stat().st_size, 4096)
+
+            with mock.patch.dict("os.environ", {"AUTO_BURN_RELATED_SHORTS_CAPTIONS": ""}, clear=False):
+                self.assertFalse(rq._auto_captions_enabled())
+            with mock.patch.dict("os.environ", {"AUTO_BURN_RELATED_SHORTS_CAPTIONS": "true"}, clear=False):
+                self.assertTrue(rq._auto_captions_enabled())
+
+            wf_txt = (rq.BASE_DIR / ".github" / "workflows" / "daily_kimiabill.yml").read_text(encoding="utf-8")
+            self.assertIn("burn_captions_on_shorts:", wf_txt)
+            self.assertIn("AUTO_BURN_RELATED_SHORTS_CAPTIONS:", wf_txt)
+
+    def test_remotion_lottie_assets_and_safe_hook_wiring(self) -> None:
+        remotion_dir = rq.BASE_DIR / "remotion"
+        pkg = json.loads((remotion_dir / "package.json").read_text(encoding="utf-8"))
+        self.assertIn("@remotion/lottie", pkg.get("dependencies", {}))
+        self.assertIn("lottie-web", pkg.get("dependencies", {}))
+
+        lock_txt = (remotion_dir / "package-lock.json").read_text(encoding="utf-8")
+        self.assertIn("@remotion/lottie", lock_txt)
+
+        for name in ("hookPulse.json", "scienceOrbit.json", "subscribeTap.json"):
+            data = json.loads((remotion_dir / "src" / "lottie" / name).read_text(encoding="utf-8"))
+            self.assertGreater(data["fr"], 0)
+            self.assertGreater(data["w"], 0)
+            self.assertGreater(data["h"], 0)
+            self.assertGreater(data["op"], 0)
+            self.assertTrue(data["layers"])
+
+        brand_hud = (remotion_dir / "src" / "components" / "BrandHud.tsx").read_text(encoding="utf-8")
+        scene_canvas = (remotion_dir / "src" / "components" / "SceneCanvas.tsx").read_text(encoding="utf-8")
+        mech_tsx = (remotion_dir / "src" / "components" / "ScientificMechanisms.tsx").read_text(encoding="utf-8")
+        self.assertIn("return null;", brand_hud)
+        self.assertIn("@remotion/lottie", brand_hud)
+        self.assertIn("hookPulseData", brand_hud)
+        self.assertIn("subscribeTapData", brand_hud)
+        self.assertIn("hookPunchScale", scene_canvas)
+        self.assertIn("cutSweepOpacity", scene_canvas)
+        self.assertIn("@remotion/lottie", mech_tsx)
+        self.assertIn("scienceOrbitData", mech_tsx)
 
 
 if __name__ == "__main__":

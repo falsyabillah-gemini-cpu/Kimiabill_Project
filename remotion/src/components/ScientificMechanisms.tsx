@@ -1,5 +1,7 @@
 import React from "react";
+import { Lottie } from "@remotion/lottie";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import scienceOrbitData from "../lottie/scienceOrbit.json";
 import type { MechanismVisual } from "../types";
 
 const PALETTE: Record<string, { primary: string; secondary: string; glow: string }> = {
@@ -536,14 +538,20 @@ export const ScientificMechanismCard: React.FC<Props> = ({
             fontSize: 21,
             fontWeight: 900,
             lineHeight: 1.15,
-            padding: "6px 16px",
+            padding: "6px 16px 6px 10px",
             borderRadius: 999,
             letterSpacing: 0.3,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
             flexShrink: 1,
             minWidth: 0,
           }}
         >
-          {mechanism.title}
+          <div style={{ width: 28, height: 28, flexShrink: 0 }}>
+            <Lottie animationData={scienceOrbitData} style={{ width: 28, height: 28 }} loop />
+          </div>
+          <span>{mechanism.title}</span>
         </div>
         {mechanism.condition_badge ? (
           <div
