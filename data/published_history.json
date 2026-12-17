@@ -1322,5 +1322,42 @@
     "publish_mode": "public",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261217_1727",
+    "published_at": "2026-12-17T17:38:32+07:00",
+    "published_at_wib": "2026-12-17T17:38:32+07:00",
+    "title": "Kenapa Kopi Bikin Mules di Toilet?",
+    "topic_slug": "kenapa-kopi-bikin-mules",
+    "source_url": null,
+    "keywords": [
+      "kopi",
+      "mules",
+      "toilet",
+      "stimulasi",
+      "hormon",
+      "gastrin",
+      "kolesistokinin",
+      "oleh",
+      "senyawa",
+      "asam",
+      "kontraksi",
+      "usus",
+      "besar"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "medisinal",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/SgXb2ZJThrU",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1bM8PIHJA8QDnxl9pXZGsNRVs36yU4oDm",
+    "qa_score": null,
+    "duration_sec": 18.6,
+    "hook_line": "",
+    "revisions_used": 0,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "scheduled",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]

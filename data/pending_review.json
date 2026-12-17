@@ -32,18 +32,18 @@
     "youtube_url": "https://youtube.com/shorts/SgXb2ZJThrU",
     "drive_url": "https://drive.google.com/drive/folders/1bM8PIHJA8QDnxl9pXZGsNRVs36yU4oDm",
     "drive_video_file_id": "1FUh6UaasaAyukHK4gZEYR3q39oXopk6C",
-    "facebook_video_id": null,
-    "facebook_url": null,
+    "facebook_video_id": "1526500956007253",
+    "facebook_url": "https://www.facebook.com/reel/1526500956007253",
     "artifact_path_or_url": "1FUh6UaasaAyukHK4gZEYR3q39oXopk6C",
     "revision_count": 0,
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 0x",
     "target_publish_iso": "2026-12-17T19:00:00+07:00",
     "telegram_message_id": 349,
-    "status": "awaiting_review",
+    "status": "approved",
     "reminder_sent": false,
     "created_at": "2026-12-17T17:37:12+07:00",
-    "updated_at": "2026-12-17T17:37:17+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-17T17:39:01+07:00",
+    "decision_note": "Scheduled Private -> Tayang 19:00 WIB"
   },
   "history": [
     {
@@ -1367,18 +1367,18 @@
       "youtube_url": "https://youtube.com/shorts/SgXb2ZJThrU",
       "drive_url": "https://drive.google.com/drive/folders/1bM8PIHJA8QDnxl9pXZGsNRVs36yU4oDm",
       "drive_video_file_id": "1FUh6UaasaAyukHK4gZEYR3q39oXopk6C",
-      "facebook_video_id": null,
-      "facebook_url": null,
+      "facebook_video_id": "1526500956007253",
+      "facebook_url": "https://www.facebook.com/reel/1526500956007253",
       "artifact_path_or_url": "1FUh6UaasaAyukHK4gZEYR3q39oXopk6C",
       "revision_count": 0,
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 0x",
       "target_publish_iso": "2026-12-17T19:00:00+07:00",
       "telegram_message_id": 349,
-      "status": "awaiting_review",
+      "status": "approved",
       "reminder_sent": false,
       "created_at": "2026-12-17T17:37:12+07:00",
-      "updated_at": "2026-12-17T17:37:17+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-17T17:39:01+07:00",
+      "decision_note": "Scheduled Private -> Tayang 19:00 WIB"
     }
   ]
 }
