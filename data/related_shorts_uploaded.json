@@ -398,7 +398,7 @@
       "kisah nyata sains"
     ],
     "pinned_comment": "Kenapa penemu cuci tangan medis malah ditolak dokter lain? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=5LLnf8EpMwo",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-17",
     "scheduled_publish_iso": "2026-12-17T12:00:00+07:00",
     "day_label": "Kamis",
@@ -407,10 +407,12 @@
     "facebook_video_id": "936225089482968",
     "facebook_url": "https://www.facebook.com/reel/936225089482968",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-17T12:21:41+07:00",
+    "fb_comment_posted_at_wib": "2026-12-17T12:21:41+07:00"
   },
   {
     "file_id": "1ch3RYWF17HRvZfIqx8lLwCFXBwTDhEt0",
