@@ -268,11 +268,14 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         # Force an un-spaced stacked fixture on Dec 10-30 so test stays deterministic even after live DB grows
         live_rows = json.loads((rq.BASE_DIR / "data" / "related_shorts_uploaded.json").read_text(encoding="utf-8"))[:20]
         lf_rows = json.loads((rq.BASE_DIR / "data" / "longform_uploaded.json").read_text(encoding="utf-8"))
-        # Snapshot legacy SJ03-SJ05 without January 2027 rescheduled dates so Dec 10-30 packing fixture stays deterministic
+        # Snapshot legacy SJ03-SJ05 & future >= Dec 10 episodes as unpublished on simulated Dec 9 date
         for r in lf_rows:
             if str(r.get("episode_code") or "").upper() in {"SJ03", "SJ04", "SJ05"}:
                 r.pop("scheduled_publish_iso", None)
                 r["scheduled_date_wib"] = "2026-12-01"
+                r["is_public"] = False
+            elif str(r.get("scheduled_date_wib") or "") >= "2026-12-10":
+                r["is_public"] = False
         stacked_dates = [
             "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13",
             "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18",
