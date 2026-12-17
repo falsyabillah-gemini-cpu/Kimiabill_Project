@@ -605,7 +605,7 @@ def _upload_via_webhook(
     ] if sheet_id else []
 
     tg_sent = False
-    notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "true").strip().lower() == "true"
+    notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "false").strip().lower() == "true"
     if send_basic_telegram:
         try:
             from src.tools.telegram_notify import send_telegram_message, send_telegram_video, telegram_enabled
@@ -630,11 +630,11 @@ def _upload_via_webhook(
                     send_telegram_message(f"📝 Caption & Hashtag ({episode_name}):\n\n{captions_text[:3200]}")
                 print(f"[telegram] Preview video & status episode terkirim ke Telegram (ok={tg_sent})")
         except Exception as tg_exc:
-            print(f"[telegram] Peringatan gagal kirim ke Telegram (fallback email): {tg_exc}")
+            print(f"[telegram] Peringatan gagal kirim ke Telegram: {tg_exc}")
     else:
         tg_sent = True  # Audit review message handles interactive Telegram delivery
 
-    skip_email = bool(tg_sent and not notify_email_also)
+    skip_email = not notify_email_also
     notif_status = "Telegram ke owner" if skip_email else (f"Telegram + Email ke {notify_to}" if tg_sent else f"Email ke {notify_to}")
     if sheet_row:
         sheet_row[-2] = notif_status

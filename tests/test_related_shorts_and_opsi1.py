@@ -1056,6 +1056,72 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertEqual(qc_bad_hook["status"], "REJECT")
         self.assertEqual(qc_bad_hook["gates"]["gate4_retention_duration"]["status"], "REJECT")
 
+    def test_email_notifications_disabled_telegram_only(self) -> None:
+        from src import providers as prov
+        from src.state import Agent8WeeklyAuditOutput
+        from src.tools import weekly_growth_auditor as wga
+
+        for wf_name in ("daily_kimiabill.yml", "weekly_audit_kimiabill.yml"):
+            wf_txt = (rq.BASE_DIR / ".github" / "workflows" / wf_name).read_text(encoding="utf-8")
+            self.assertNotIn("vars.NOTIFY_EMAIL_ALSO || 'true'", wf_txt)
+            self.assertIn("vars.NOTIFY_EMAIL_ALSO || 'false'", wf_txt)
+
+        tg_msgs: list[str] = []
+        with (
+            mock.patch.dict("os.environ", {"GDRIVE_WEBHOOK_URL": "https://example.com/hook", "NOTIFY_EMAIL_ALSO": ""}, clear=False),
+            mock.patch.object(prov, "_HYDROGEN_ALERT_SENT", False),
+            mock.patch("src.tools.telegram_notify.telegram_enabled", return_value=True),
+            mock.patch("src.tools.telegram_notify.send_telegram_message", side_effect=lambda t: tg_msgs.append(t) or True),
+            mock.patch.object(prov.requests, "post") as post_mock,
+        ):
+            prov._notify_hydrogen_alert(402, "billing required")
+        self.assertEqual(len(tg_msgs), 1)
+        post_mock.assert_not_called()
+
+        with tempfile.TemporaryDirectory() as td:
+            md_p = Path(td) / "audit.md"
+            csv_p = Path(td) / "master.csv"
+            md_p.write_text("# Audit", encoding="utf-8")
+            csv_p.write_text("col\n1\n", encoding="utf-8")
+            audit_obj = Agent8WeeklyAuditOutput(
+                week_ending="2026-12-17",
+                summary="Ringkasan uji",
+                top_performing_patterns=["a", "b", "c"],
+                bottlenecks_and_weaknesses=["x", "y", "z"],
+                topic_performance_highlights=["p", "q", "r"],
+                workflow_efficiency_audit="ok",
+                token_optimization_plan=["t1", "t2", "t3"],
+                agent_1_directives=["d1", "d2"],
+                agent_2_directives=["d1", "d2"],
+                agent_3_directives=["d1", "d2"],
+                agent_4_animator_directives=["d1", "d2"],
+                agent_5_directives=["d1", "d2"],
+                agent_6_directives=["d1", "d2"],
+                agent_7_directives=["d1", "d2"],
+                next_week_experiments=["e1", "e2"],
+            )
+            fake_resp = mock.MagicMock()
+            fake_resp.json.return_value = {"ok": True, "file_url": "https://drive/1", "folder_url": "https://drive/f"}
+            tg_audit_msgs: list[str] = []
+            with (
+                mock.patch.dict("os.environ", {"GDRIVE_WEBHOOK_URL": "https://example.com/hook", "NOTIFY_EMAIL_ALSO": ""}, clear=False),
+                mock.patch.object(wga, "FLOW_PROMPTS_LATEST_PATH", Path(td) / "none.txt"),
+                mock.patch("src.tools.telegram_notify.telegram_enabled", return_value=True),
+                mock.patch("src.tools.telegram_notify.send_telegram_message", side_effect=lambda t: tg_audit_msgs.append(t) or True),
+                mock.patch("src.tools.telegram_notify.send_telegram_document", return_value=True),
+                mock.patch.object(wga.requests, "post", return_value=fake_resp) as wga_post,
+            ):
+                wga._deliver_audit_to_drive_and_email(
+                    audit=audit_obj,
+                    report_md="# Audit",
+                    report_path=md_p,
+                    csv_path=csv_p,
+                )
+        self.assertEqual(len(tg_audit_msgs), 1)
+        sent_actions = [c.kwargs.get("json", {}).get("action") for c in wga_post.call_args_list]
+        self.assertNotIn("send_custom_email", sent_actions)
+        self.assertNotIn("notify_email", sent_actions)
+
 
 if __name__ == "__main__":
     unittest.main()

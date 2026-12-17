@@ -1037,7 +1037,7 @@ def _deliver_audit_to_drive_and_email(
     email_body = ("\n\n".join(header_links) + "\n\n" if header_links else "") + report_md
 
     tg_sent = False
-    notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "true").strip().lower() == "true"
+    notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "false").strip().lower() == "true"
     try:
         from src.tools.telegram_notify import (
             send_telegram_document,
@@ -1065,10 +1065,10 @@ def _deliver_audit_to_drive_and_email(
                 send_telegram_document(FLOW_PROMPTS_LATEST_PATH, caption="📝 Daftar Prompt Google AI Flow Minggu Depan")
             print(f"[telegram] Laporan audit mingguan terkirim ke Telegram (ok={tg_sent})")
     except Exception as exc:
-        print(f"[telegram] Peringatan gagal kirim audit ke Telegram (fallback email): {exc}")
+        print(f"[telegram] Peringatan gagal kirim audit ke Telegram: {exc}")
 
-    if tg_sent and not notify_email_also:
-        print("[agent8] Email audit dilewati karena sudah terkirim lengkap ke Telegram.")
+    if not notify_email_also:
+        print("[agent8] Notifikasi email dinonaktifkan — laporan audit hanya dikirim via Telegram.")
         return
 
     # Email full report via send_custom_email (new Apps Script) or fallback to notify_email
@@ -1607,7 +1607,7 @@ def send_flow_prompts_and_guide_email(
         subject = f"[Kimiabill] Link Google AI Flow, Folder Drive & {len(prompts)} Prompt Pilihan ({today})"
 
         tg_sent = False
-        notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "true").strip().lower() == "true"
+        notify_email_also = os.environ.get("NOTIFY_EMAIL_ALSO", "false").strip().lower() == "true"
         try:
             from src.tools.telegram_notify import (
                 send_telegram_document,
@@ -1623,7 +1623,7 @@ def send_flow_prompts_and_guide_email(
         except Exception as exc:
             print(f"[telegram] Peringatan kirim prompt Flow ke Telegram: {exc}")
 
-        if not (tg_sent and not notify_email_also):
+        if notify_email_also:
             try:
                 r1 = requests.post(
                     webhook_url,
