@@ -31,18 +31,18 @@
     "youtube_url": "https://youtube.com/shorts/vGCKzbfeX5k",
     "drive_url": "https://drive.google.com/drive/folders/1yPBAmAaR6d9do4m-2HmERn9jDWNfmOYw",
     "drive_video_file_id": "1Ec8Jl66SCQdDNt9KjOQjmwybxn-ckmcg",
-    "facebook_video_id": null,
-    "facebook_url": null,
+    "facebook_video_id": "1174567485193314",
+    "facebook_url": "https://www.facebook.com/reel/1174567485193314",
     "artifact_path_or_url": "1Ec8Jl66SCQdDNt9KjOQjmwybxn-ckmcg",
     "revision_count": 2,
     "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 2x",
     "target_publish_iso": "2026-12-19T19:00:00+07:00",
     "telegram_message_id": 354,
-    "status": "awaiting_review",
+    "status": "approved_by_ai",
     "reminder_sent": true,
     "created_at": "2026-12-19T17:30:54+07:00",
-    "updated_at": "2026-12-19T18:37:24+07:00",
-    "decision_note": ""
+    "updated_at": "2026-12-19T19:04:35+07:00",
+    "decision_note": "Skor AI Chief Editor: 9.2/10 (5/5 checks PASS)"
   },
   "history": [
     {
@@ -1411,18 +1411,18 @@
       "youtube_url": "https://youtube.com/shorts/vGCKzbfeX5k",
       "drive_url": "https://drive.google.com/drive/folders/1yPBAmAaR6d9do4m-2HmERn9jDWNfmOYw",
       "drive_video_file_id": "1Ec8Jl66SCQdDNt9KjOQjmwybxn-ckmcg",
-      "facebook_video_id": null,
-      "facebook_url": null,
+      "facebook_video_id": "1174567485193314",
+      "facebook_url": "https://www.facebook.com/reel/1174567485193314",
       "artifact_path_or_url": "1Ec8Jl66SCQdDNt9KjOQjmwybxn-ckmcg",
       "revision_count": 2,
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 10.0 | Subtitle: 9.5 | Audio: 9.0 | Revisi: 2x",
       "target_publish_iso": "2026-12-19T19:00:00+07:00",
       "telegram_message_id": 354,
-      "status": "awaiting_review",
+      "status": "approved_by_ai",
       "reminder_sent": true,
       "created_at": "2026-12-19T17:30:54+07:00",
-      "updated_at": "2026-12-19T18:37:24+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-19T19:04:35+07:00",
+      "decision_note": "Skor AI Chief Editor: 9.2/10 (5/5 checks PASS)"
     }
   ]
 }

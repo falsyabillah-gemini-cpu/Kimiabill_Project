@@ -1359,5 +1359,43 @@
     "publish_mode": "scheduled",
     "agent_models": {},
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261219_1716",
+    "published_at": "2026-12-19T19:04:00+07:00",
+    "published_at_wib": "2026-12-19T19:04:00+07:00",
+    "title": "Garis Lurus Kalah! Rahasia Kurva Brakistokron",
+    "topic_slug": "rute-tercepat-turun-bukit",
+    "source_url": null,
+    "keywords": [
+      "garis",
+      "lurus",
+      "kalah",
+      "kurva",
+      "brakistokron",
+      "lintasan",
+      "lengkung",
+      "sikloida",
+      "mengalahkan",
+      "percepatan",
+      "gravitasi",
+      "awal"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "matematika",
+    "section": "KARAT",
+    "youtube_url": "https://youtube.com/shorts/vGCKzbfeX5k",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1yPBAmAaR6d9do4m-2HmERn9jDWNfmOYw",
+    "qa_score": null,
+    "duration_sec": 18.8,
+    "hook_line": "",
+    "revisions_used": 2,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {
+      "Agent Lain": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)"
+    },
+    "mechanisms_used": []
   }
 ]
