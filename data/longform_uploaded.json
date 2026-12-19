@@ -356,9 +356,10 @@
       "reason": "no_youtube_oauth"
     },
     "scheduled_date_wib": "2026-12-18",
-    "scheduled_publish_iso": "2026-12-18T19:00:00+07:00",
+    "scheduled_publish_iso": "2026-12-18T19:00:32+07:00",
     "uploaded_at_wib": "2026-12-15T12:29:29+07:00",
-    "comment_posted_at_wib": "2026-12-18T19:10:08+07:00"
+    "comment_posted_at_wib": "2026-12-18T19:10:08+07:00",
+    "is_public": true
   },
   {
     "file_id": "1VeJov99dEKdyGZa8ELHBaV52IGdcwcqn",
