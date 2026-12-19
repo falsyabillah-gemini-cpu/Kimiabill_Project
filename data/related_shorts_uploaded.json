@@ -500,7 +500,7 @@
       "kisah nyata sains"
     ],
     "pinned_comment": "Gila ya, beda bayangan cermin doang khasiat dan efeknya bisa bertolak belakang! Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=p8Y6N8Q9hS8",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-19",
     "scheduled_publish_iso": "2026-12-19T12:00:00+07:00",
     "day_label": "Sabtu",
@@ -509,10 +509,12 @@
     "facebook_video_id": "939943539108202",
     "facebook_url": "https://www.facebook.com/reel/939943539108202",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-19T12:11:52+07:00",
+    "fb_comment_posted_at_wib": "2026-12-19T12:11:52+07:00"
   },
   {
     "file_id": "1mjB2A2O--pNiBGw4ZxxRkBOCU3sM2qOU",
