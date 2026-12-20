@@ -551,7 +551,7 @@
       "sains populer indonesia"
     ],
     "pinned_comment": "Setuju nggak kalau bodi mobil nanti pakai logam pintar? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=VQn7OiNbgjs",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-20",
     "scheduled_publish_iso": "2026-12-20T12:00:00+07:00",
     "day_label": "Minggu",
@@ -560,10 +560,12 @@
     "facebook_video_id": "1167531799375460",
     "facebook_url": "https://www.facebook.com/reel/1167531799375460",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-20T12:14:21+07:00",
+    "fb_comment_posted_at_wib": "2026-12-20T12:14:21+07:00"
   },
   {
     "file_id": "19QQLdGrWVRGcPCpV6MltaN-Q6ExBKdtb",
