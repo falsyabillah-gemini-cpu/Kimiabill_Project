@@ -1397,5 +1397,49 @@
       "Agent Lain": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)"
     },
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261220_1717",
+    "published_at": "2026-12-20T19:03:48+07:00",
+    "published_at_wib": "2026-12-20T19:03:48+07:00",
+    "title": "Suara Manusia Ungkap Usia Otak",
+    "topic_slug": "karat_suara_usia_otak",
+    "source_url": "https://www.sciencedaily.com/releases/2026/12/261213035442.htm",
+    "keywords": [
+      "suara",
+      "manusia",
+      "ungkap",
+      "usia",
+      "otak",
+      "analisis",
+      "ai",
+      "pola",
+      "vokal",
+      "kecepatan",
+      "bicara",
+      "sebagai",
+      "penanda",
+      "biologis",
+      "penuaan",
+      "serta",
+      "risiko",
+      "demensia"
+    ],
+    "topic_bucket": "research",
+    "discipline": "biologi",
+    "section": "KARAT",
+    "youtube_url": "https://youtube.com/shorts/UaAV1MW3Ucs",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/1XQy4XXiIinWd7GcO49zhJzuQGzEG0gye",
+    "qa_score": null,
+    "duration_sec": 18.1,
+    "hook_line": "",
+    "revisions_used": 2,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {
+      "Agent Lain": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)"
+    },
+    "mechanisms_used": []
   }
 ]
