@@ -1,0 +1,163 @@
+{
+  "next_week_topic_map": [
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
+      "rationale": "Kitchen chemistry candidate wajib, fenomena gas allinase air mata"
+    },
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "medisinal",
+      "planned_topic": "Manfaat Susu Bubuk vs Susu Segar",
+      "rationale": "Pending audience request @ChemAYL-00"
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Ragi Bikin Roti Empuk Berongga",
+      "rationale": "Kitchen chemistry candidate mikroskopis CO2 gluten"
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Pola Deret Fibonanci Tubuh Manusia",
+      "rationale": "Isi gap disiplin matematika views tinggi"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Teh Berubah Terang Ditetesi Jeruk",
+      "rationale": "Kitchen chemistry indikator pH alami theaflavin"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Es Batu Rumah Keruh?",
+      "rationale": "Kitchen/physics crossover, directional freezing"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Suhu Air Seduh Kopi Gula",
+      "rationale": "Kitchen chemistry kinetik molekul dan difusi"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Otak Merinding Suhu Dingin",
+      "rationale": "Isi gap biologi tubuh manusia dan thermoregulasi"
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Minyak Panas Meletup Air",
+      "rationale": "Pilar dapur favorit, perbedaan titik didih densitas"
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "kimia",
+      "planned_topic": "Logam Berat Sembunyikan Jejak Racun",
+      "rationale": "Terusan pola top-performing material berbahaya"
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Daging Ayam Cepat Lunak",
+      "rationale": "Pilar dapur aplikasi enzim proteolitik harian"
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "biologi",
+      "planned_topic": "Biopolimer Alami Pelindung Dinding Sel",
+      "rationale": "KARAT weekend research paper biopolimer sel"
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Putih Telur Jadi Padat",
+      "rationale": "Pilar dapur denaturasi protein ovalbumin"
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "medisinal",
+      "planned_topic": "Mekanisme Metabolisme Tidur Ekstrem",
+      "rationale": "KARAT weekend research suhu ekstrim & tidur"
+    }
+  ],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Iris Bawang Bikin Nangis?",
+      "suggested_filename": "bawang_gas_airmata.mp4",
+      "why_flow_needed": "Visualisasi makro pelepasan gas syn-propanethial-S-oxide dari sel bawang ke mata.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of red onion cellular level slicing, microscopic chemical vapor releasing transparent gas particles, hyper-realistic, 4k resolution, no text, no watermark",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 12:00 WIB (DAPUR)",
+      "topic_title": "Ragi Bikin Roti Empuk Berongga",
+      "suggested_filename": "ragi_roti_co2.mp4",
+      "why_flow_needed": "Animasi mikroskopis ragi makan gula melepas gelembung CO2 dalam jaringan gluten.",
+      "flow_prompt_en": "Microscopic 9:16 vertical close-up of Saccharomyces cerevisiae yeast cells fermenting dough, releasing glowing carbon dioxide bubbles trapped inside elastic gluten strands, scientific animation, photorealistic, 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Rabu 12:00 WIB (DAPUR)",
+      "topic_title": "Teh Berubah Terang Ditetesi Jeruk",
+      "suggested_filename": "teh_jeruk_ph.mp4",
+      "why_flow_needed": "Reaksi kimia perubahan warna polifenol teh saat terkena asam sitrat secara makro.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of a clear droplet of lemon juice falling into amber black tea, immediate chemical color shift reaction from dark brown to bright golden yellow, slow motion, studio lighting, photorealistic",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Pelindung Dinding Sel",
+      "suggested_filename": "biopolimer_sel_pelindung.mp4",
+      "why_flow_needed": "Visual riset biopolimer pelindung sel kompleks yang sulit dicari stok videonya.",
+      "flow_prompt_en": "Scientific 9:16 vertical animation of natural biopolymer molecular chains interlocking to protect cellular walls against external stress, glowing biochemical bonds, high-end microscopic lab render, 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Mekanisme Metabolisme Tidur Ekstrem",
+      "suggested_filename": "metabolisme_tidur_suhu.mp4",
+      "why_flow_needed": "Visualisasi fusi saraf otak dan metabolisme tubuh manusia merespon perubahan suhu.",
+      "flow_prompt_en": "Medical 9:16 vertical simulation of human brain neural pathways during deep sleep cycle, thermal heat signatures shifting softly, intricate biological metabolism visualization, hyper-detailed, cinematic 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ]
+}

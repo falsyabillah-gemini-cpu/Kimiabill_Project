@@ -50,5 +50,18 @@
     "created_week": "2026-11-29",
     "fulfilled_episode_id": "ep_20261208_1940",
     "fulfilled_youtube_url": "https://youtube.com/shorts/EjjJbJsHXxg"
+  },
+  {
+    "request_id": "req_005",
+    "requester_name": "@ChemAYL-00",
+    "source_comment": "Request apakah manfaat susu bubuk tetap sama dengan susu sapi segar? Sama bahas jenis2 susu yang ada di pasaran biar ga bingung pilih yg mana",
+    "source_video_id": "SgXb2ZJThrU",
+    "source_comment_id": "UgzUlHVxQzmdrWxVNxp4AaABAg",
+    "topic_title": "Manfaat Susu Bubuk vs Susu Segar",
+    "discipline": "medisinal",
+    "status": "pending",
+    "created_week": "2026-12-20",
+    "fulfilled_episode_id": null,
+    "fulfilled_youtube_url": null
   }
 ]

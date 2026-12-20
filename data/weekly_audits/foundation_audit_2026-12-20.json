@@ -1,0 +1,32 @@
+{
+  "audited_at_wib": "2026-12-20T20:43:16+07:00",
+  "week_ending": "2026-12-20",
+  "overall_status": "PERLU PERHATIAN",
+  "compile_ok": true,
+  "episodes_checked": 4,
+  "gh_runs_checked": 20,
+  "findings": [
+    {
+      "severity": "TINGGI",
+      "area": "Jadwal Cron / SLA <=15m",
+      "title": "1 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB",
+      "detail": "ep_20261214_1131_r1t2 (+68m -> 13:08 WIB)",
+      "fix_hint": "Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA."
+    },
+    {
+      "severity": "TINGGI",
+      "area": "Providers / Routing Model",
+      "title": "Mayoritas agent (2/4 episode) turun ke model ringan `flash-lite`",
+      "detail": "Model utama/menengah sering kena 503/limit/timeout sebelum mencapai Agent 3/5.",
+      "fix_hint": "Cek status kuota Gemini API Key & urutan fallback model di src/providers.py / config/agents.yaml."
+    },
+    {
+      "severity": "SEDANG",
+      "area": "Agent 5 & Agent 6 (QA & Footage)",
+      "title": "2 episode butuh >=2x revisi QA",
+      "detail": "ep_20261219_1716 (2x revisi), ep_20261220_1717 (2x revisi)",
+      "fix_hint": "Periksa penolakan berulang Agent 5 (biasanya relevansi klip Wikimedia atau label mekanistik terpotong)."
+    }
+  ],
+  "markdown_block": "## Audit Pondasi Sistem & Workflow Mingguan (Antigravity System Check — Status: PERLU PERHATIAN)\n- **Cakupan Pemeriksaan:** Compile Python `src/` (OK), 4 episode minggu ini di arsip, SLA keterlambatan <=15 menit, stabilitas model & fallback, serta 20 run GitHub Actions terakhir.\n- **[TINGGI] Jadwal Cron / SLA <=15m — 1 upload minggu ini telat >15 menit dari target 12:00/19:00 WIB:** ep_20261214_1131_r1t2 (+68m -> 13:08 WIB) *(Saran: Evaluasi waktu mulai cron GitHub Actions / lama rendering Proxy & QA.)*\n- **[TINGGI] Providers / Routing Model — Mayoritas agent (2/4 episode) turun ke model ringan `flash-lite`:** Model utama/menengah sering kena 503/limit/timeout sebelum mencapai Agent 3/5. *(Saran: Cek status kuota Gemini API Key & urutan fallback model di src/providers.py / config/agents.yaml.)*\n- **[SEDANG] Agent 5 & Agent 6 (QA & Footage) — 2 episode butuh >=2x revisi QA:** ep_20261219_1716 (2x revisi), ep_20261220_1717 (2x revisi) *(Saran: Periksa penolakan berulang Agent 5 (biasanya relevansi klip Wikimedia atau label mekanistik terpotong).)*\n\n👉 **Butuh Konfirmasi:** Balas **`bereskan`** di chat Antigravity kalau kamu ingin temuan di atas langsung saya perbaiki sekarang."
+}

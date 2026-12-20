@@ -1,15 +1,16 @@
 {
-  "week_ending": "2026-12-13",
-  "summary": "Performa kanal Kimiabill minggu ini menunjukkan perkembangan yang konsisten dengan total views keseluruhan mencapai 41.233 dan 76 subscriber dari 48 video yang diarsipkan. Berdasarkan target YouTube Partner Program (YPP) Shorts, kanal saat ini berada pada tahap awal: untuk Tier 1 (minimal 500 subscriber dan 3 juta views dalam 90 hari) kanal telah mengumpulkan 76 dari 500 subscriber (15.2%) dan sekitar 41k dari 3 juta views (1.37%). Untuk YPP Penuh (1.000 subscriber dan 10 juta views), pencapaian masih di bawah 1%. Akselerasi monetisasi ini akan dicapai secara agresif melalui konsistensi unggahan rutin 2x sehari (pilar DAPUR pukul 12:00 WIB, REGULER/KARAT pukul 19:00 WIB), penguatan CTA interaktif untuk mendongkrak konversi subscriber, serta pemanfaatan visualisasi sains murni yang tajam dan relevan.",
+  "week_ending": "2026-12-20",
+  "summary": "Performa kanal Kimiabill minggu ini menunjukkan pertumbuhan yang stabil dengan total views keseluruhan mencapai 51.066 dan 80 subscriber dari 62 video yang diarsipkan. Terkait progress menuju YouTube Partner Program (YPP) Shorts, kanal saat ini berada pada tahap awal: untuk Tier 1 (minimal 500 subscriber dan 3 juta views dalam 90 hari), kanal telah mengumpulkan 80 dari 500 subscriber (16%) dan sekitar 51K dari 3 juta views (1.7%). Untuk YPP Penuh (1.000 subscriber dan 10 juta views), pencapaian masih di bawah 1% (51K dari 10 juta views atau sekitar 0.51%). Akselerasi monetisasi ini akan dicapai secara agresif melalui konsistensi unggahan rutin 2x sehari (pilar DAPUR pukul 12:00 WIB, REGULER/KARAT pukul 19:00 WIB), penguatan CTA interaktif untuk mendongkrak konversi subscriber, serta pemanfaatan visualisasi sains murni yang tajam dan relevan.",
   "top_performing_patterns": [
-    "Topik berbasis pilar DAPUR (seperti 'Rahasia Kopi Instan Tanpa Ampas' dan 'Kenapa Daging Keras Bisa Langsung Empuk Direndam Parutan Nanas?') konsisten mencatat views tertinggi karena sangat aplikatif dalam kehidupan sehari-hari.",
+    "Topik berbasis pilar DAPUR (seperti 'Rahasia Kopi Instan Tanpa Ampas' dan 'Kenapa Daging Keras Bisa Langsung Empuk Direndam Parutan Nanas?') konsisten mencatat views tinggi karena sangat aplikatif dalam kehidupan sehari-hari.",
     "Penggunaan hook pembuka dengan pertanyaan retoris atau fakta kontraintuitif berhasil mempertahankan retensi penonton di atas 40% pada detik-detik awal.",
-    "Durasi video di rentang 38-48 detik memberikan ritme penyampaian sains murni yang pas tanpa membuat penonton jenuh."
+    "Durasi video di rentang 38-48 detik memberikan ritme penyampaian sains murni yang pas tanpa membuat penonton jenuh.",
+    "Pemanfaatan topik riset KARAT berbasis kesehatan dan tubuh manusia memicu interaksi komentar yang organik dari penonton."
   ],
   "bottlenecks_and_weaknesses": [
-    "Beberapa video terjadwal atau unggahan uji coba mencatat 0 views akibat hambatan distribusi awal atau inkonsistensi metadata.",
-    "Tingkat keterlibatan berupa komentar dan share masih perlu ditingkatkan melalui provokasi CTA interaktif yang lebih kuat di akhir video.",
-    "Ketergantungan pada model fallback sempat memicu revisi berulang pada struktur adegan tertentu."
+    "Beberapa video terjadwal sempat mengalami hambatan distribusi awal atau keterlambatan indeksasi metadatanya.",
+    "Tingkat keterlibatan berupa share dan komentar organik masih perlu ditingkatkan melalui provokasi CTA interaktif yang lebih kuat di akhir video.",
+    "Ketergantungan pada model fallback sempat memicu revisi berulang pada struktur adegan tertentu dan pemborosan token."
   ],
   "topic_performance_highlights": [
     "Topik 'Obat Tinggalkan Sidik Jari di Usus!' (1.339 views) dan 'Logam Perak Meniru Zat Radioaktif Berbahaya!' (1.333 views) menjadi yang paling diminati karena menyentuh rasa ingin tahu mendalam tentang tubuh dan material berbahaya.",
@@ -22,157 +23,157 @@
       "slot_time_wib": "12:00",
       "section": "DAPUR",
       "discipline": "kimia",
-      "planned_topic": "Kenapa Iris Bawang Bikin Menangis?",
-      "rationale": "Pilar dapur juara views, fenomena gas allinase sangat relatable."
+      "planned_topic": "Kenapa Iris Bawang Bikin Nangis?",
+      "rationale": "Kitchen chemistry candidate wajib, fenomena gas allinase air mata"
     },
     {
       "day_label": "Senin",
       "slot_time_wib": "19:00",
       "section": "REGULER",
-      "discipline": "fisika",
-      "planned_topic": "Kenapa Kacamata Berembun Saat Minum Kopi?",
-      "rationale": "Isi gap disiplin fisika harian dengan prinsip kondensasi."
-    },
-    {
-      "day_label": "Selasa",
-      "slot_time_wib": "12:00",
-      "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Garam Ubah Kopi Pahit Jadi Lembut",
-      "rationale": "Candidate dapur unggulan, blokir reseptor rasa pahit lidah."
-    },
-    {
-      "day_label": "Selasa",
-      "slot_time_wib": "19:00",
-      "section": "REGULER",
-      "discipline": "biologi",
-      "planned_topic": "Kenapa Mata Berkedip Saat Kaget?",
-      "rationale": "Refleks pertahanan tubuh instan, relevan dan mudah dipahami."
-    },
-    {
-      "day_label": "Rabu",
-      "slot_time_wib": "12:00",
-      "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Rahasia Wangi Sedap Gorengan Panas",
-      "rationale": "Reaksi Maillard gula pereduksi dan asam amino suhu 140°C."
-    },
-    {
-      "day_label": "Rabu",
-      "slot_time_wib": "19:00",
-      "section": "REGULER",
       "discipline": "medisinal",
-      "planned_topic": "Kenapa Jari Kulit Keriput di Air?",
-      "rationale": "Respon sistem saraf otonom pada pembuluh darah ujung jari."
+      "planned_topic": "Manfaat Susu Bubuk vs Susu Segar",
+      "rationale": "Pending audience request @ChemAYL-00"
     },
     {
-      "day_label": "Kamis",
+      "day_label": "Selasa",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
       "discipline": "biologi",
-      "planned_topic": "Kenapa Ragi Bikin Roti Mengembang Berongga?",
-      "rationale": "Aktivitas jamur Saccharomyces cerevisiae melepaskan gas CO2."
+      "planned_topic": "Ragi Bikin Roti Empuk Berongga",
+      "rationale": "Kitchen chemistry candidate mikroskopis CO2 gluten"
     },
     {
-      "day_label": "Kamis",
+      "day_label": "Selasa",
       "slot_time_wib": "19:00",
       "section": "REGULER",
       "discipline": "matematika",
-      "planned_topic": "Pola Fibonacci Cantik di Bunga Matahari",
-      "rationale": "Isi gap disiplin matematika dengan pola fraktal alami."
+      "planned_topic": "Pola Deret Fibonanci Tubuh Manusia",
+      "rationale": "Isi gap disiplin matematika views tinggi"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Teh Berubah Terang Ditetesi Jeruk",
+      "rationale": "Kitchen chemistry indikator pH alami theaflavin"
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Es Batu Rumah Keruh?",
+      "rationale": "Kitchen/physics crossover, directional freezing"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Suhu Air Seduh Kopi Gula",
+      "rationale": "Kitchen chemistry kinetik molekul dan difusi"
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Otak Merinding Suhu Dingin",
+      "rationale": "Isi gap biologi tubuh manusia dan thermoregulasi"
     },
     {
       "day_label": "Jumat",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "kimia",
-      "planned_topic": "Kenapa Teh Berubah Terang Ditetesi Jeruk?",
-      "rationale": "Polifenol teh sebagai indikator pH alami asam sitrat."
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Minyak Panas Meletup Air",
+      "rationale": "Pilar dapur favorit, perbedaan titik didih densitas"
     },
     {
       "day_label": "Jumat",
       "slot_time_wib": "19:00",
       "section": "REGULER",
-      "discipline": "fisika",
-      "planned_topic": "Kenapa Langit Sore Berubah Warna Jingga?",
-      "rationale": "Hamburan Rayleigh cahaya matahari di atmosfer bumi."
+      "discipline": "kimia",
+      "planned_topic": "Logam Berat Sembunyikan Jejak Racun",
+      "rationale": "Terusan pola top-performing material berbahaya"
     },
     {
       "day_label": "Sabtu",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "fisika",
-      "planned_topic": "Kenapa Es Batu Rumah Keruh Putih?",
-      "rationale": "Perbedaan arah pembekuan air dan jebakan udara terlarut."
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Daging Ayam Cepat Lunak",
+      "rationale": "Pilar dapur aplikasi enzim proteolitik harian"
     },
     {
       "day_label": "Sabtu",
       "slot_time_wib": "19:00",
       "section": "KARAT",
       "discipline": "biologi",
-      "planned_topic": "Biopolimer Alami Pelindung Sel Kulit Ekstrem",
-      "rationale": "Karat weekend directive: riset biopolimer alami sel tubuh."
+      "planned_topic": "Biopolimer Alami Pelindung Dinding Sel",
+      "rationale": "KARAT weekend research paper biopolimer sel"
     },
     {
       "day_label": "Minggu",
       "slot_time_wib": "12:00",
       "section": "DAPUR",
-      "discipline": "medisinal",
-      "planned_topic": "Kenapa Kopi Cepat Bikin Perut Mules?",
-      "rationale": "Asam klorogenat merangsang kontraksi peristaltik usus."
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Putih Telur Jadi Padat",
+      "rationale": "Pilar dapur denaturasi protein ovalbumin"
     },
     {
       "day_label": "Minggu",
       "slot_time_wib": "19:00",
       "section": "KARAT",
       "discipline": "medisinal",
-      "planned_topic": "Mekanisme Biologis Otak Saat Kurang Tidur",
-      "rationale": "Karat weekend directive: metabolisme tubuh dan suhu ekstrem."
+      "planned_topic": "Mekanisme Metabolisme Tidur Ekstrem",
+      "rationale": "KARAT weekend research suhu ekstrim & tidur"
     }
   ],
   "flow_clip_prompts": [
     {
       "slot_label": "Senin 12:00 WIB (DAPUR)",
-      "topic_title": "Kenapa Iris Bawang Bikin Menangis?",
-      "suggested_filename": "irisan_bawang_gas_mata.mp4",
-      "why_flow_needed": "Visualisasi makro pelepasan gas syn-propanethial-S-oxide dari sel bawang.",
-      "flow_prompt_en": "Extreme macro shot 9:16 vertical, microscopic onion cell rupture releasing invisible chemical gas vapors reacting with moisture droplets, photorealistic laboratory lighting, vibrant green and translucent layers, cinematic focus, no text, no watermark",
+      "topic_title": "Kenapa Iris Bawang Bikin Nangis?",
+      "suggested_filename": "bawang_gas_airmata.mp4",
+      "why_flow_needed": "Visualisasi makro pelepasan gas syn-propanethial-S-oxide dari sel bawang ke mata.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of red onion cellular level slicing, microscopic chemical vapor releasing transparent gas particles, hyper-realistic, 4k resolution, no text, no watermark",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 12:00 WIB (DAPUR)",
+      "topic_title": "Ragi Bikin Roti Empuk Berongga",
+      "suggested_filename": "ragi_roti_co2.mp4",
+      "why_flow_needed": "Animasi mikroskopis ragi makan gula melepas gelembung CO2 dalam jaringan gluten.",
+      "flow_prompt_en": "Microscopic 9:16 vertical close-up of Saccharomyces cerevisiae yeast cells fermenting dough, releasing glowing carbon dioxide bubbles trapped inside elastic gluten strands, scientific animation, photorealistic, 4k",
       "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
       "estimated_credits": 20
     },
     {
       "slot_label": "Rabu 12:00 WIB (DAPUR)",
-      "topic_title": "Rahasia Wangi Sedap Gorengan Panas",
-      "suggested_filename": "reaksi_maillard_gorengan.mp4",
-      "why_flow_needed": "Close-up reaksi Maillard pembentukan senyawa aroma cokelat keemasan.",
-      "flow_prompt_en": "Macro close-up shot 9:16 vertical, oil bubbling around golden fried food surface, microscopic view of amino acids and reducing sugars reacting at high temperature, shimmering heat waves, photorealistic food science, cinematic lighting, no text",
-      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
-      "estimated_credits": 20
-    },
-    {
-      "slot_label": "Kamis 12:00 WIB (DAPUR)",
-      "topic_title": "Kenapa Ragi Bikin Roti Mengembang Berongga?",
-      "suggested_filename": "ragi_roti_gelembung_co2.mp4",
-      "why_flow_needed": "Visualisasi mikroskopis ragi memproduksi gelembung CO2 dalam gluten.",
-      "flow_prompt_en": "Microscopic macro shot 9:16 vertical, yeast cells Saccharomyces cerevisiae consuming sugar and releasing carbon dioxide gas bubbles inside elastic gluten matrix, scientific laboratory visualization, 4k resolution, cinematic lighting, no text",
-      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
-      "estimated_credits": 20
-    },
-    {
-      "slot_label": "Sabtu 12:00 WIB (DAPUR)",
-      "topic_title": "Kenapa Es Batu Rumah Keruh Putih?",
-      "suggested_filename": "es_batu_gelembung_udara.mp4",
-      "why_flow_needed": "Visualisasi 3D pembekuan air dari segala arah yang menjebak udara.",
-      "flow_prompt_en": "Macro shot 9:16 vertical, ice freezing from all directions trapping microscopic air bubbles and minerals in the center, transparent crystal ice turning milky white, high contrast studio lighting, photorealistic physics experiment, no text",
+      "topic_title": "Teh Berubah Terang Ditetesi Jeruk",
+      "suggested_filename": "teh_jeruk_ph.mp4",
+      "why_flow_needed": "Reaksi kimia perubahan warna polifenol teh saat terkena asam sitrat secara makro.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of a clear droplet of lemon juice falling into amber black tea, immediate chemical color shift reaction from dark brown to bright golden yellow, slow motion, studio lighting, photorealistic",
       "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
       "estimated_credits": 20
     },
     {
       "slot_label": "Sabtu 19:00 WIB (KARAT)",
-      "topic_title": "Biopolimer Alami Pelindung Sel Kulit Ekstrem",
-      "suggested_filename": "biopolimer_sel_kulit.mp4",
-      "why_flow_needed": "Ilustrasi 3D biopolimer pelindung membran sel terhadap stres lingkungan.",
-      "flow_prompt_en": "Advanced scientific 3D animation 9:16 vertical, natural biopolymer chains folding and forming a protective shield around human cell membrane, glowing cellular biology, nanoscale microscopic view, cinematic blue and gold lighting, photorealistic, no text",
+      "topic_title": "Biopolimer Alami Pelindung Dinding Sel",
+      "suggested_filename": "biopolimer_sel_pelindung.mp4",
+      "why_flow_needed": "Visual riset biopolimer pelindung sel kompleks yang sulit dicari stok videonya.",
+      "flow_prompt_en": "Scientific 9:16 vertical animation of natural biopolymer molecular chains interlocking to protect cellular walls against external stress, glowing biochemical bonds, high-end microscopic lab render, 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Mekanisme Metabolisme Tidur Ekstrem",
+      "suggested_filename": "metabolisme_tidur_suhu.mp4",
+      "why_flow_needed": "Visualisasi fusi saraf otak dan metabolisme tubuh manusia merespon perubahan suhu.",
+      "flow_prompt_en": "Medical 9:16 vertical simulation of human brain neural pathways during deep sleep cycle, thermal heat signatures shifting softly, intricate biological metabolism visualization, hyper-detailed, cinematic 4k",
       "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
       "estimated_credits": 20
     }
@@ -206,7 +207,7 @@
     "Perluas pencarian aset visual berdasarkan keyword sains murni spesifik untuk mempercepat query rekaman.",
     "Sediakan footage alternatif lebih awal guna mengantisipasi revisi mendadak dan memangkas waktu produksi."
   ],
-  "mechanism_audit_summary": "Animasi mekanistik minggu ini mulai menunjukkan peningkatan variasi dengan digunakannya preset khusus, namun beberapa episode masih memerlukan ketepatan representasi molekuler agar tidak sekadar menggunakan visual umum.",
+  "mechanism_audit_summary": "Animasi mekanistik minggu ini mulai menunjukkan variasi dengan digunakannya preset khusus, namun beberapa episode masih memerlukan ketepatan representasi molekuler agar tidak sekadar menggunakan visual umum.",
   "mechanism_mismatches": [
     "Episode awal sempat menggunakan visual umum tanpa representasi ikatan kimia atau molekul yang spesifik pada narasi reaksi zat."
   ],
@@ -266,31 +267,18 @@
   ],
   "audience_requests": [
     {
-      "request_id": "req_003",
-      "requester_name": "@ABLAYL-f2x",
-      "source_comment": "Bahas mekanisme obat cacing dong",
-      "source_video_id": "uwgjiMnCqnM",
-      "source_comment_id": "UgyYuJOOqkmEU71cItN4AaABAg",
-      "topic_title": "Cara Kerja Unik Obat Cacing di Tubuh",
+      "request_id": "req_005",
+      "requester_name": "@ChemAYL-00",
+      "source_comment": "Request apakah manfaat susu bubuk tetap sama dengan susu sapi segar? Sama bahas jenis2 susu yang ada di pasaran biar ga bingung pilih yg mana",
+      "source_video_id": "SgXb2ZJThrU",
+      "source_comment_id": "UgzUlHVxQzmdrWxVNxp4AaABAg",
+      "topic_title": "Manfaat Susu Bubuk vs Susu Segar",
       "discipline": "medisinal",
       "status": "pending",
-      "created_week": "2026-12-06",
-      "fulfilled_episode_id": null,
-      "fulfilled_youtube_url": null
-    },
-    {
-      "request_id": "req_004",
-      "requester_name": "@ayusawitrid",
-      "source_comment": "Bahas tentang kenapa cowo demam alay",
-      "source_video_id": "uwgjiMnCqnM",
-      "source_comment_id": "UgwnN4NyiZoFSsIN-Vd4AaABAg",
-      "topic_title": "Sains Imunitas Pria Saat Demam",
-      "discipline": "biologi",
-      "status": "pending",
-      "created_week": "2026-12-06",
+      "created_week": "2026-12-20",
       "fulfilled_episode_id": null,
       "fulfilled_youtube_url": null
     }
   ],
-  "international_potential": "Share penonton internasional berada di angka 12.2% dengan negara tetangga Malaysia menyumbang 4.514 views. Topik universal seperti biopolimer purba, bioluminesensi, dan reaksi kimia sehari-hari memiliki potensi daya tarik global yang sangat tinggi untuk dikembangkan ke dalam kanal berbahasa Inggris di masa depan."
+  "international_potential": "Share penonton internasional berada di angka 11.0% dengan negara tetangga Malaysia menyumbang 5.223 views. Topik universal seperti biopolimer purba, bioluminesensi, dan reaksi kimia sehari-hari memiliki potensi daya tarik global yang sangat tinggi untuk dikembangkan ke dalam kanal berbahasa Inggris di masa depan."
 }
