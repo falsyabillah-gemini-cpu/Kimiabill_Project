@@ -1,12 +1,12 @@
 {
-  "captured_at_wib": "2026-12-13 21:44 WIB",
+  "captured_at_wib": "2026-12-20 21:24 WIB",
   "sheet_id": "1PZ024Tr8kONsIlKf68i2Y-YQLX3BFKhOmS3pvl2BRcc",
   "status_counts": {
     "CONTOH": 2,
-    "PUBLISHED": 19,
+    "PUBLISHED": 26,
     "DRAFT_ONLY": 2,
     "ERROR": 2,
-    "PENDING": 31
+    "PENDING": 24
   },
   "category_counts": {
     "Meja Kerja": 1,
@@ -17,7 +17,7 @@
     "Aksesoris Meja": 9,
     "Rak & Organizer": 9
   },
-  "log_count": 59,
+  "log_count": 80,
   "live_logs": [
     {
       "tanggal_wib": "2026-11-24 21:20:28 WIB",
@@ -431,10 +431,157 @@
       "mode": "LIVE",
       "status": "PUBLISHED",
       "post_id": "18097035164194941"
+    },
+    {
+      "tanggal_wib": "2026-12-14 14:06:59 WIB",
+      "produk": "Kesalahan umum soal Lampu & Pendingin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18121608140017630"
+    },
+    {
+      "tanggal_wib": "2026-12-14 19:10:51 WIB",
+      "produk": "Pengalaman soal masalah: Kamar kos/meja kerja pengap dan gerah; kipas meja ringkas tidak berisik dan hema",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17918054700286837"
+    },
+    {
+      "tanggal_wib": "2026-12-14 22:10:02 WIB",
+      "produk": "Kipas Angin Kencang Tidak Berisik dan Kokoh /ARIOZ Kipas Angin Meja Mini 10 Inch / Portable Desk Fan Multifungsi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17896756521619623"
+    },
+    {
+      "tanggal_wib": "2026-12-15 13:43:45 WIB",
+      "produk": "Kesalahan umum soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18082343435463642"
+    },
+    {
+      "tanggal_wib": "2026-12-15 19:03:31 WIB",
+      "produk": "Tanya audiens soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17878500687649659"
+    },
+    {
+      "tanggal_wib": "2026-12-15 22:19:48 WIB",
+      "produk": "APHOME Laci Penyimpanan Desk Drawer Storage Box Stackable Kotak Dokumen Map Kotak Desktop Stationery Organizer MONA",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17919870810559227"
+    },
+    {
+      "tanggal_wib": "2026-12-16 12:57:53 WIB",
+      "produk": "Pengalaman soal masalah: Butuh area kerja/belajar yang kokoh tapi tetap muat di kamar kos atau ruangan mi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18104393048541778"
+    },
+    {
+      "tanggal_wib": "2026-12-16 17:59:42 WIB",
+      "produk": "Kesalahan umum soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18133217504474244"
+    },
+    {
+      "tanggal_wib": "2026-12-16 21:11:09 WIB",
+      "produk": "YOSINOGAWA - Rak Penyimpanan Dua Lapis Desktop Rak Penyimpanan Asrama Kantor Kosmetik Meja Multifungsi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18138726634739948"
+    },
+    {
+      "tanggal_wib": "2026-12-17 13:00:54 WIB",
+      "produk": "Pengalaman soal masalah: Mata gampang lelah saat kerja/belajar malam atau bikin konten; pencahayaan lebih",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17917137327664996"
+    },
+    {
+      "tanggal_wib": "2026-12-17 17:54:48 WIB",
+      "produk": "Tanya audiens soal Lampu & Pendingin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18117858287241484"
+    },
+    {
+      "tanggal_wib": "2026-12-17 21:02:52 WIB",
+      "produk": "Lampu Belajar Arsitek E27 Max 60Watt LAMPU KERJA LAMPU MEJA DESK LAMP",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18649629208053907"
+    },
+    {
+      "tanggal_wib": "2026-12-18 12:57:31 WIB",
+      "produk": "Checklist sebelum beli Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18588426253075478"
+    },
+    {
+      "tanggal_wib": "2026-12-18 17:56:09 WIB",
+      "produk": "Tanya audiens soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18113865170209304"
+    },
+    {
+      "tanggal_wib": "2026-12-18 21:13:22 WIB",
+      "produk": "Meja Belajar Meja Kerja Meja Komputer Meja Kantor Minimalis Aesthetic Meja Kayu Rangka Besi Kokoh 80*40",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18142012369732364"
+    },
+    {
+      "tanggal_wib": "2026-12-19 12:51:16 WIB",
+      "produk": "Pengalaman soal masalah: Kaki cepat pegal kalau duduk kerja berjam-jam; sandaran kaki ergonomis bantu pos",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18123447581003502"
+    },
+    {
+      "tanggal_wib": "2026-12-19 17:38:45 WIB",
+      "produk": "Kesalahan umum soal Lampu & Pendingin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18130485571907299"
+    },
+    {
+      "tanggal_wib": "2026-12-19 21:03:50 WIB",
+      "produk": "SNUG Ergonomic Foam Footrest Bantal Sandaran Kaki Pillow Under Desk",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17948006184399737"
+    },
+    {
+      "tanggal_wib": "2026-12-20 12:53:03 WIB",
+      "produk": "Pengalaman soal masalah: Butuh area kerja/belajar yang kokoh tapi tetap muat di kamar kos atau ruangan mi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17959425000312647"
+    },
+    {
+      "tanggal_wib": "2026-12-20 17:44:17 WIB",
+      "produk": "Kesalahan umum soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17942808939125448"
+    },
+    {
+      "tanggal_wib": "2026-12-20 20:59:28 WIB",
+      "produk": "YESALL Rak Susun - Rak Cosmetik /Meja Rias /Meja Cosmetik /Laci Mini /Organizer Stationery /Cute Stuff Organizer/Storage Box /Laci Kecil",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18225431662348404"
     }
   ],
-  "comments_count": 1,
-  "audit_riset_count": 7,
+  "comments_count": 2,
+  "audit_riset_count": 9,
   "settings": {
     "Niche_Utama": "Gadget Meja Kerja & Perlengkapan Kos/Rumah Tangga",
     "Gaya_Bahasa_Threads": "Santai, jujur, conversational, seperti teman merekomendasikan barang (bukan bahasa iklan kaku)",
