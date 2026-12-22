@@ -166,10 +166,11 @@
     "facebook_state": "SCHEDULED",
     "pinned_comment": "Suka sains seru kayak gini? Follow Kimiabill di sini & subscribe di YouTube ya! 🔬\n\n▶️ Tonton juga di YouTube Shorts: https://youtube.com/shorts/ZQ142kVyKuI",
     "comment_posted": true,
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "fb_comment_posted_at_wib": "2026-12-22T08:30:00+07:00"
   },
   {
     "youtube_video_id": "8J7br69A_88",
