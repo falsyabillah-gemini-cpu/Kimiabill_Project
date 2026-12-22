@@ -1441,5 +1441,42 @@
       "Agent Lain": "gemini-3.5-flash-lite (fallback dari gemini-3.6-flash)"
     },
     "mechanisms_used": []
+  },
+  {
+    "episode_id": "ep_20261222_1731",
+    "published_at": "2026-12-22T19:15:50+07:00",
+    "published_at_wib": "2026-12-22T19:15:50+07:00",
+    "title": "Bukan Susu Asli? Protein Bubuk vs Segar!",
+    "topic_slug": "beda-susu-bubuk-dan-segar",
+    "source_url": null,
+    "keywords": [
+      "susu",
+      "asli",
+      "protein",
+      "bubuk",
+      "vs",
+      "segar",
+      "perubahan",
+      "hilangnya",
+      "vitamin",
+      "volatil",
+      "evaporasi",
+      "spray",
+      "drying"
+    ],
+    "topic_bucket": "everyday",
+    "discipline": "kimia",
+    "section": "REGULER",
+    "youtube_url": "https://youtube.com/shorts/CSVuLfra6Gs",
+    "gdrive_folder_url": "https://drive.google.com/drive/folders/15OEadIyyHJKw5riSN5kMiZ0O17lGSKQk",
+    "qa_score": null,
+    "duration_sec": 18.5,
+    "hook_line": "",
+    "revisions_used": 1,
+    "topic_attempts_used": 1,
+    "production_seconds": null,
+    "publish_mode": "public",
+    "agent_models": {},
+    "mechanisms_used": []
   }
 ]
