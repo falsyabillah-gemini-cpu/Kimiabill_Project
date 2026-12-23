@@ -653,7 +653,7 @@
       "sains populer indonesia"
     ],
     "pinned_comment": "Pilih baterai ngecas 5 menit atau baterai murah tahan lama? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=RyOeIdtRYVU",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-23",
     "scheduled_publish_iso": "2026-12-23T12:00:00+07:00",
     "day_label": "Rabu",
@@ -662,10 +662,12 @@
     "facebook_video_id": "1795393338225561",
     "facebook_url": "https://www.facebook.com/reel/1795393338225561",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-23T12:00:37+07:00",
+    "fb_comment_posted_at_wib": "2026-12-23T12:00:37+07:00"
   },
   {
     "file_id": "14J2uN39K3eqbTysAKUNII3sGVwYiObkx",
