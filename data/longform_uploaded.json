@@ -205,9 +205,10 @@
     "scheduled_date_wib": "2026-12-23",
     "scheduled_publish_iso": "2026-12-23T19:00:00+07:00",
     "uploaded_at_wib": "2026-12-07T23:59:25+07:00",
-    "comment_posted": false,
+    "comment_posted": true,
     "seo_enriched": true,
-    "pinned_comment": "Bagaimana pendapatmu soal episode Bedah Material ini? Tulis di komentar!\n\n🎬 Tonton video lengkapnya di YouTube: https://www.youtube.com/watch?v=TdOBcNYyrAU"
+    "pinned_comment": "Bagaimana pendapatmu soal episode Bedah Material ini? Tulis di komentar!\n\n🎬 Tonton video lengkapnya di YouTube: https://www.youtube.com/watch?v=TdOBcNYyrAU",
+    "comment_posted_at_wib": "2026-12-23T19:13:37+07:00"
   },
   {
     "file_id": "1gaNu0mow5ASi-CNuEGnli_-OwagyOsHO",
