@@ -704,7 +704,7 @@
       "kisah nyata sains"
     ],
     "pinned_comment": "Menurutmu Fritz Haber layak dapat Nobel atau tidak? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=onW3Xc1Chf4",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-24",
     "scheduled_publish_iso": "2026-12-24T12:00:00+07:00",
     "day_label": "Kamis",
@@ -713,10 +713,12 @@
     "facebook_video_id": "1170900208777495",
     "facebook_url": "https://www.facebook.com/reel/1170900208777495",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-24T13:25:34+07:00",
+    "fb_comment_posted_at_wib": "2026-12-24T13:25:34+07:00"
   },
   {
     "file_id": "1_dr581qJX4LDsd7nsXGZ5Eszh5IqROCt",
