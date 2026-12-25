@@ -700,7 +700,7 @@ def run_agent_1_to_3(
 
     if state.agent3 is None:
         raise RuntimeError(f"Agent 3 failed validation after retries: {last_a3_errors}")
-    ok_pre_final, pre_issues_final = run_pre_render_gate0_checks(state)
+    ok_pre_final, pre_issues_final = run_pre_render_gate0_checks(state, min_words=min_w_gate)
     if not ok_pre_final:
         raise RuntimeError(f"Agent 3 failed Pre-Render Gate 0: {pre_issues_final}")
 

@@ -111,9 +111,18 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
   const isLast = sceneIdx === totalScenes - 1;
   const isRemotionFull = segment.visual_mode === "remotion_full_science";
 
-  // Dynamic Ken-Burns scale + Frame-1 hook punch + directional pan so real clips always feel alive
+  // Dynamic Ken-Burns scale + Frame-1 hook punch + 2.0s micro-beat snap so clips never feel static
+  const t = frame / fps;
+  const beatSec = 2.0;
+  const beatIdx = Math.floor(t / beatSec);
+  const beatLocalFrame = frame - Math.round(beatIdx * beatSec * fps);
+  const microBeatPunch =
+    beatIdx > 0 && beatLocalFrame >= 0 && beatLocalFrame <= 5
+      ? interpolate(beatLocalFrame, [0, 5], [1.06, 1.0], { extrapolateRight: "clamp" })
+      : 1.0;
+
   const hookPunchScale = isFirst
-    ? interpolate(frame, [0, Math.max(1, Math.round(0.45 * fps))], [1.09, 1.0], {
+    ? interpolate(frame, [0, Math.max(1, Math.round(0.45 * fps))], [1.11, 1.0], {
         extrapolateRight: "clamp",
       })
     : 1.0;
@@ -122,17 +131,18 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
     segment.motion === "slow_zoom_out"
       ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.16, 1.02])
       : segment.motion === "static"
-        ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.04, 1.11])
-        : interpolate(frame, [0, Math.max(1, durationInFrames)], [1.02, 1.15]);
+        ? interpolate(frame, [0, Math.max(1, durationInFrames)], [1.04, 1.12])
+        : interpolate(frame, [0, Math.max(1, durationInFrames)], [1.02, 1.16]);
 
-  const motionScale = baseMotionScale * hookPunchScale;
+  const motionScale = baseMotionScale * hookPunchScale * microBeatPunch;
 
+  const beatPanShift = beatIdx % 2 === 1 ? 14 : -10;
   const panX =
-    sceneIdx % 3 === 1
+    (sceneIdx % 3 === 1
       ? interpolate(frame, [0, Math.max(1, durationInFrames)], [-18, 18])
       : sceneIdx % 3 === 2
         ? interpolate(frame, [0, Math.max(1, durationInFrames)], [18, -18])
-        : 0;
+        : 0) + (isFirst ? 0 : beatPanShift * 0.4);
   const panY =
     sceneIdx % 2 === 0
       ? interpolate(frame, [0, Math.max(1, durationInFrames)], [10, -10])
@@ -212,7 +222,7 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
         requestedBy={requestedBy}
       />
 
-      {/* Layer 3: Max 1 primary visual element per frame (always Hook banner on 0-3s Scene 1; Mechanism card on middle scenes) */}
+      {/* Layer 3: Max 1 primary visual element per frame (always Hook banner on 0-3s Scene 1; Mechanism card or callout pill on body scenes) */}
       {isFirst && (
         <HookTitleBanner
           title={title}
@@ -241,6 +251,36 @@ export const SceneCanvas: React.FC<SceneCanvasProps> = ({
           discipline={discipline}
           variant="full_canvas"
         />
+      ) : !isFirst && !isLast && segment.overlay_badge ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 430,
+            left: 64,
+            right: 148,
+            display: "flex",
+            justifyContent: "flex-start",
+            pointerEvents: "none",
+            opacity: interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" }),
+            transform: `translateY(${interpolate(frame, [0, 6], [14, 0], { extrapolateRight: "clamp" })}px)`,
+          }}
+        >
+          <div
+            style={{
+              background: "rgba(9, 15, 29, 0.86)",
+              borderLeft: "6px solid #38D9FF",
+              borderRadius: 14,
+              padding: "10px 18px",
+              color: "#FFFFFF",
+              fontSize: 28,
+              fontWeight: 900,
+              boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
+              maxWidth: "100%",
+            }}
+          >
+            {segment.overlay_badge}
+          </div>
+        </div>
       ) : null}
 
       {/* Layer 4: Mascots ONLY if explicitly enabled AND frame has no mechanism/hook card */}

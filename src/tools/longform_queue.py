@@ -234,18 +234,144 @@ def list_pending_longforms(max_size_mb: int = 512) -> list[dict[str, Any]]:
         return []
 
 
+def _derive_longform_thumb_copy(topic_hint: str, series: str) -> tuple[str, str, str]:
+    """Return punchy non-repeating (line1, line2, tag) for 16:9 Long-Form CTR thumbnails."""
+    low = f"{topic_hint} {series}".lower()
+    if "reaktor" in low or "stadion" in low:
+        return "BOM NUKLIR", "BAWAH STADION?", "CHICAGO 1942"
+    if "gugup" in low or "kupu" in low:
+        return "OTAK KEDUA", "DI PERUTMU!", "SAINS TUBUH"
+    if "vantablack" in low or "hitam" in low or "cahaya" in low:
+        return "99,96% CAHAYA", "HILANG TOTAL!", "TERGELAP BUMI"
+    if "grafena" in low or "pensil" in low:
+        return "200X LEBIH KUAT", "DARI BAJA!", "UJUNG PENSIL"
+    if "nitinol" in low or "memori" in low:
+        return "LOGAM PUNYA", "INGATAN?!", "ANTI BENGKOK"
+    if "rupert" in low or "peluru" in low:
+        return "TAHAN PALU,", "PECUT EKOR HANCUR", "FISIKA KACA"
+    if "aerogel" in low:
+        return "99% UDARA", "KEBAL API!", "MATERIAL NASA"
+    if "galium" in low or "aluminium" in low:
+        return "MELELEH DI", "TANGANMU!", "PERUSAK LOGAM"
+    if "oobleck" in low or "palu" in low or "lembek" in low:
+        return "CAIRAN INI", "KEBAL PALU!", "NON-NEWTONIAN"
+    if "lavoisier" in low or "penggal" in low or "korupsi" in low:
+        return "BAPAK KIMIA", "DIPENGGAL?!", "TRAGEDI 1794"
+    if "radium" in low or "kuas" in low:
+        return "CAT MENYALA", "MAKAN TULANG!", "HOROR 1920"
+    if "semmelweis" in low or "cuci tangan" in low:
+        return "CUCI TANGAN", "MALAH RSJ?!", "SEJARAH MEDIS"
+    if "kelsey" in low or "bayi" in low:
+        return "1 TANDA TANGAN", "SELAMATKAN JUTAAN", "TRAGEDI OBAT"
+    if "kopi" in low or "mules" in low:
+        return "4 MENIT", "LANGSUNG MULES!", "BUKAN KAFEIN"
+    if "waktu" in low or "dewasa" in low:
+        return "KENAPA WAKTU", "MAKIN NGEBUT?", "ILUSI OTAK"
+    if "menguap" in low or "ketawa" in low:
+        return "OTAK KITA", "SINKRON?!", "EFEK MENULAR"
+    if "es krim" in low or "brain freeze" in low:
+        return "OTAKMU NGGAK", "MEMBEKU!", "BRAIN FREEZE"
+    if "kesemutan" in low:
+        return "BUKAN KURANG", "DARAH!", "EFEK TV SEMUT"
+    if "kaget" in low or "jatuh" in low:
+        return "OTAK KIRA", "KAMU JATUH!", "SAAT TIDUR"
+    if "minyak" in low or "wajan" in low:
+        return "1 TETES AIR", "JADI BOM!", "BAHAYA DAPUR"
+    words = [w.upper() for w in re.findall(r"[A-Za-z0-9]+", topic_hint) if len(w) >= 3][:4]
+    line1 = " ".join(words[:2]) or "FAKTA"
+    line2 = " ".join(words[2:4]) or "GILA!"
+    return line1, line2, series.upper()[:18]
+
+
+def _build_and_upload_longform_thumbnail(
+    video_file_id: str,
+    filename: str,
+    meta: dict[str, Any],
+    webhook_url: str,
+    *,
+    thumb_text: Optional[tuple[str, str, str]] = None,
+) -> Optional[str]:
+    """Download queued Long-Form MP4 (or fallback poster), render 16:9 CTR thumbnail, upload to Drive."""
+    import base64
+    from src.tools.gdrive_sync import _post_webhook, download_drive_file_by_id
+    from src.tools.thumbnail_maker import generate_longform_thumbnail_16x9
+
+    tmp_dir = BASE_DIR / "episodes" / "_tmp_lf_thumbs"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    stem = Path(filename).stem
+    local_mp4 = tmp_dir / f"{stem}.mp4"
+    out_jpg = tmp_dir / f"THUMB_16x9_{meta.get('episode_code') or stem[:24]}.jpg"
+
+    try:
+        l1, l2, tag = thumb_text or _derive_longform_thumb_copy(meta.get("topic_hint", ""), meta.get("series", ""))
+        dl = download_drive_file_by_id(video_file_id, local_mp4)
+        if not dl or not local_mp4.exists():
+            return None
+        dur_s = 0.0
+        try:
+            import subprocess
+            pr = subprocess.run(
+                [
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1", str(local_mp4),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            dur_s = float(pr.stdout.strip()) if pr.stdout.strip() else 0.0
+        except Exception:
+            dur_s = 0.0
+        generate_longform_thumbnail_16x9(
+            local_mp4,
+            headline_line1=l1,
+            headline_line2=l2,
+            tag_text=tag,
+            out_jpg=out_jpg,
+            duration_sec=dur_s,
+        )
+        if not out_jpg.exists() or out_jpg.stat().st_size < 4096:
+            return None
+        init_res = _post_webhook(
+            webhook_url,
+            {
+                "action": "init_episode",
+                "root_folder": "Kimiabill_Studio",
+                "episode_name": "_Longform_Thumbnails_16x9",
+            },
+            timeout=60,
+        )
+        folder_id = init_res["folder_id"]
+        b64 = base64.b64encode(out_jpg.read_bytes()).decode("ascii")
+        up_res = _post_webhook(
+            webhook_url,
+            {
+                "action": "upload_file",
+                "folder_id": folder_id,
+                "filename": out_jpg.name,
+                "mime_type": "image/jpeg",
+                "content_base64": b64,
+            },
+            timeout=120,
+        )
+        return str(up_res.get("file_id") or "").strip() or None
+    except Exception as exc:
+        print(f"[longform_queue] Peringatan gagal buat thumbnail 16:9 '{filename}': {exc}")
+        return None
+    finally:
+        local_mp4.unlink(missing_ok=True)
+
+
 def _package_longform_copy(
     topic_hint: str,
     series: str,
     episode_code: str = "",
 ) -> dict[str, Any]:
-    """Generate CTR-optimized Indonesian Long-Form title (NO '#1/#4' suffix), high-RPM tags & CTA description."""
+    """Generate CTR-optimized Indonesian Long-Form title (<=55 chars, NO '#1/#4' suffix), high-RPM tags & CTA description."""
     from src.pipeline import load_configs
     from src.providers import call_structured_agent
     from src.tools.tts_engine import sanitize_indonesian_script
     from src.tools.youtube_seo import build_high_conversion_description, build_seo_tags
 
-    base_title = sanitize_indonesian_script(topic_hint)[:60]
+    base_title = sanitize_indonesian_script(topic_hint)[:55]
     core_desc = (
         f"{topic_hint} — Pembahasan sains mendalam dalam seri {series} di @kimiabill. "
         "Dari mekanisme molekul hingga dampaknya di teknologi & kehidupan nyata."
@@ -265,7 +391,7 @@ def _package_longform_copy(
             system_prompt=(
                 "You are Agent 7 (High-CTR & High-RPM YouTube Long-Form Packager) for @kimiabill.\n"
                 "RULES:\n"
-                "- `title`: **<= 60 chars** (max 6-9 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). Use concrete contrast & natural Indonesian search diction (e.g. '99% Udara Kebal Api 1.000°C!', 'Kenapa Kopi Bikin Kebelet BAB?').\n"
+                "- `title`: **<= 55 chars** (max 6-8 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). NEVER use bland textbook questions ('Kenapa X Bisa Y?'). ALWAYS lead with emotional stakes, paradox, or shocking concrete contrast (e.g. 'Mereka Bangun Reaktor Nuklir di Bawah Stadion!', 'Material Ini Menelan 99,96% Cahaya Bumi!').\n"
                 "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning high-value real-world tech/health/industry applications.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech tags.\n"
                 "- `pinned_comment`: ONE casual, human-sounding conversation question or next-episode vote matching the spoken question in the final 10s of the video (NEVER sound spammy/robotic, NEVER use 'follow')."
@@ -294,8 +420,8 @@ def _package_longform_copy(
         base_title,
         flags=re.IGNORECASE,
     ).strip()
-    if len(base_title) > 60:
-        base_title = base_title[:60].rsplit(" ", 1)[0].rstrip(" ,;:-") or base_title[:60]
+    if len(base_title) > 55:
+        base_title = base_title[:55].rsplit(" ", 1)[0].rstrip(" ,;:-") or base_title[:55]
 
     seo_tags = build_seo_tags(
         topic_hint=topic_hint,
@@ -319,6 +445,86 @@ def _package_longform_copy(
         "tags": seo_tags,
         "pinned_comment": pinned_cmt,
     }
+
+
+def apply_longform_ctr_upgrades(plan_path: Optional[Path] = None) -> list[dict[str, Any]]:
+    """Apply rewritten high-CTR titles & custom 16:9 thumbnails from plan JSON to live YouTube Long-Forms."""
+    from src.tools.gdrive_sync import _post_webhook, _resolve_youtube_webhook
+    from src.tools.youtube_seo import enrich_existing_youtube_video
+
+    p_path = plan_path or (BASE_DIR / "data" / "longform_ctr_upgrade_plan.json")
+    if not p_path.exists():
+        return []
+    plan = json.loads(p_path.read_text(encoding="utf-8"))
+    if not isinstance(plan, list):
+        return []
+
+    raw_url = os.environ.get("GDRIVE_WEBHOOK_URL", "").strip()
+    yt_url, yt_tok = _resolve_youtube_webhook(raw_url) if raw_url else ("", None)
+    reg = load_uploaded_longform_registry()
+    reg_by_vid = {str(r.get("youtube_video_id") or ""): r for r in reg if isinstance(r, dict)}
+    results: list[dict[str, Any]] = []
+    dirty = False
+
+    for entry in plan:
+        if not isinstance(entry, dict) or entry.get("applied"):
+            continue
+        vid = str(entry.get("youtube_video_id") or "").strip()
+        new_title = str(entry.get("new_title") or "").strip()
+        if not vid or not new_title:
+            continue
+        rec_reg = reg_by_vid.get(vid, {})
+        fid = str(rec_reg.get("file_id") or entry.get("file_id") or "").strip()
+        thumb_fid: Optional[str] = None
+        if fid and raw_url and entry.get("generate_thumbnail", True):
+            t_l1 = str(entry.get("thumb_line1") or "")
+            t_l2 = str(entry.get("thumb_line2") or "")
+            t_tag = str(entry.get("thumb_tag") or "")
+            thumb_fid = _build_and_upload_longform_thumbnail(
+                fid,
+                str(rec_reg.get("filename") or f"{vid}.mp4"),
+                {"topic_hint": new_title, "series": entry.get("series", ""), "episode_code": entry.get("episode_code", "")},
+                raw_url,
+                thumb_text=(t_l1, t_l2, t_tag) if (t_l1 or t_l2) else None,
+            )
+
+        res = enrich_existing_youtube_video(
+            vid,
+            title=new_title,
+            series=str(entry.get("series") or rec_reg.get("series") or ""),
+        )
+        if not res.get("ok") and yt_url:
+            payload: dict[str, Any] = {"action": "update_youtube_metadata", "video_id": vid, "title": new_title}
+            if thumb_fid:
+                payload["thumbnail_file_id"] = thumb_fid
+            try:
+                res = _post_webhook(yt_url, payload, timeout=90, token_override=yt_tok)
+            except Exception as exc:
+                res = {"ok": False, "error": str(exc)}
+        elif res.get("ok") and thumb_fid and yt_url:
+            try:
+                _post_webhook(
+                    yt_url,
+                    {"action": "set_thumbnail", "video_id": vid, "thumbnail_file_id": thumb_fid},
+                    timeout=60,
+                    token_override=yt_tok,
+                )
+            except Exception:
+                pass
+
+        if res.get("ok"):
+            entry["applied"] = True
+            entry["applied_at_wib"] = datetime.now(WIB).isoformat(timespec="seconds")
+            if vid in reg_by_vid:
+                reg_by_vid[vid]["title"] = new_title
+                reg_by_vid[vid]["ctr_upgraded"] = True
+                dirty = True
+        results.append({"video_id": vid, "new_title": new_title, "thumbnail_uploaded": bool(thumb_fid), "ok": bool(res.get("ok")), "detail": res})
+
+    p_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    if dirty:
+        save_uploaded_longform_registry(reg)
+    return results
 
 
 def validate_longform_script_and_metadata(
@@ -460,24 +666,38 @@ def schedule_queued_longforms(max_per_run: int = 3) -> list[dict[str, Any]]:
                 final_title = adopted_live["title"] or copy_pkg["title"]
                 print(f"[longform_queue] Mengadopsi upload YouTube yang sudah terjadwal untuk '{fname}': {vid} -> {slot_date}")
             else:
+                thumb_fid = _build_and_upload_longform_thumbnail(fid, fname, meta, raw_url)
+                yt_payload: dict[str, Any] = {
+                    "action": "upload_youtube",
+                    "video_file_id": fid,
+                    "title": copy_pkg["title"],
+                    "description": copy_pkg["description"],
+                    "tags": copy_pkg["tags"],
+                    "privacy": "private",
+                    "publish_at": slot_iso,
+                    "is_longform": True,
+                }
+                if thumb_fid:
+                    yt_payload["thumbnail_file_id"] = thumb_fid
                 yt_res = _post_webhook(
                     yt_url,
-                    {
-                        "action": "upload_youtube",
-                        "video_file_id": fid,
-                        "title": copy_pkg["title"],
-                        "description": copy_pkg["description"],
-                        "tags": copy_pkg["tags"],
-                        "privacy": "private",
-                        "publish_at": slot_iso,
-                        "is_longform": True,
-                    },
+                    yt_payload,
                     timeout=400,
                     token_override=yt_tok,
                     max_retries=1,
                 )
                 vid = str(yt_res.get("video_id") or "")
                 final_title = copy_pkg["title"]
+                if vid and thumb_fid and not yt_res.get("thumbnail_set"):
+                    try:
+                        _post_webhook(
+                            yt_url,
+                            {"action": "set_thumbnail", "video_id": vid, "thumbnail_file_id": thumb_fid},
+                            timeout=60,
+                            token_override=yt_tok,
+                        )
+                    except Exception:
+                        pass
 
             if vid:
                 registered_vids.add(vid)

@@ -819,6 +819,51 @@ function doPost(e) {
       }
     }
 
+    if (action === "update_youtube_metadata") {
+      if (typeof YouTube === "undefined") {
+        return _jsonResponse({ ok: false, error: "YouTube Data API v3 belum ditambahkan di Services (+)." });
+      }
+      const vid = String(payload.video_id || "").trim();
+      if (!vid) {
+        return _jsonResponse({ ok: false, error: "video_id wajib diisi." });
+      }
+      try {
+        const listRes = YouTube.Videos.list("snippet", { id: vid });
+        const item = (listRes.items && listRes.items[0]) || null;
+        if (!item || !item.snippet) {
+          return _jsonResponse({ ok: false, error: "Video tidak ditemukan di YouTube." });
+        }
+        const snip = item.snippet;
+        if (payload.title) snip.title = String(payload.title).slice(0, 100);
+        if (payload.description) snip.description = String(payload.description);
+        if (Array.isArray(payload.tags) && payload.tags.length > 0) snip.tags = payload.tags.slice(0, 15);
+        snip.categoryId = "27";
+        snip.defaultLanguage = "id";
+        YouTube.Videos.update({ id: vid, snippet: snip }, "snippet");
+
+        let thumbSet = false;
+        let thumbErr = "";
+        if (payload.thumbnail_file_id) {
+          try {
+            const thumbBlob = DriveApp.getFileById(String(payload.thumbnail_file_id)).getBlob();
+            YouTube.Thumbnails.set(vid, thumbBlob);
+            thumbSet = true;
+          } catch (te) {
+            thumbErr = String(te);
+          }
+        }
+        return _jsonResponse({
+          ok: true,
+          video_id: vid,
+          title: snip.title,
+          thumbnail_set: thumbSet,
+          thumbnail_error: thumbErr || null,
+        });
+      } catch (upErr) {
+        return _jsonResponse({ ok: false, video_id: vid, error: String(upErr) });
+      }
+    }
+
     if (action === "post_comment") {
       if (typeof YouTube === "undefined") {
         return _jsonResponse({ ok: false, error: "YouTube Data API v3 belum ditambahkan di Services (+)." });

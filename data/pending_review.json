@@ -1522,11 +1522,11 @@
       "qa_summary": "LOLOS AUDIT QA | Skor Akhir: 9.5/10 | Visual: 9.5 | Subtitle: 9.5 | Audio: 9.5 | Revisi: 0x",
       "target_publish_iso": "2026-12-21T12:00:00+07:00",
       "telegram_message_id": 372,
-      "status": "awaiting_review",
+      "status": "expired_archived",
       "reminder_sent": true,
       "created_at": "2026-12-21T10:43:49+07:00",
-      "updated_at": "2026-12-21T12:09:24+07:00",
-      "decision_note": ""
+      "updated_at": "2026-12-25T14:58:00+07:00",
+      "decision_note": "Archived during Dec 25 full channel audit (stale awaiting_review draft from Dec 21)"
     },
     {
       "episode_id": "ep_20261222_1731",

@@ -1543,8 +1543,8 @@ def batch_audit_broll_contact_sheet(
       - shot_index >= 2 (Body): relevance >= 6.0
     Never raises: falls back cleanly if Vision API or GEMINI_API_KEY is unavailable.
     """
-    hook_min = float(os.environ.get("ASSET_HOOK_MIN_RELEVANCE", "7.5"))
-    body_min = float(os.environ.get("ASSET_BODY_MIN_RELEVANCE", "6.0"))
+    hook_min = float(os.environ.get("ASSET_HOOK_MIN_RELEVANCE", "8.0"))
+    body_min = float(os.environ.get("ASSET_BODY_MIN_RELEVANCE", "6.2"))
     if not shots:
         return {}
     default_pass = {
@@ -1645,8 +1645,9 @@ def batch_audit_broll_contact_sheet(
             system_prompt=(
                 "You audit ALL B-roll shots for one Indonesian pure-science Shorts episode in ONE batch. "
                 "The image grid labels each frame SHOT 1, SHOT 2, ... You MUST return one item inside `shots` for EVERY `shot_index` in INPUT_JSON (never omit SHOT 1!). "
-                "Score each shot 0-10 on real camera relevance to its visual_query + narration. "
-                "Flag `has_watermark_or_bumper=true` ONLY for obvious watermarks, presentation slides, or foreign channel bumpers. Be fair and calibrated."
+                "Score each shot 0-10 on LITERAL real camera relevance to its visual_query + narration. "
+                "FOR SHOT 1 (0-3s Hook): score <= 4.0 if the frame is a passive static object (e.g. still coffee beans, empty desk) or an unrelated abstract metaphor (e.g. tennis ball machine for math curves, audio mixer for brain age). "
+                "Flag `has_watermark_or_bumper=true` ONLY for obvious watermarks, presentation slides, or foreign channel bumpers. Be strict on SHOT 1 and calibrated on body shots."
             ),
             user_payload={"shots": scene_manifest},
             response_model=BatchBrollAudit,

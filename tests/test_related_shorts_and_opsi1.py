@@ -1278,6 +1278,72 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("scienceOrbitData", mech_tsx)
         self.assertIn("FRAME-1 ACTION B-ROLL MANDATE", pipe_txt)
 
+    def test_longform_ctr_machine_and_fullbleed_thumbnails(self) -> None:
+        from PIL import Image
+        from src.tools import longform_queue as lq
+        from src.tools.thumbnail_maker import generate_cover_thumbnail, generate_longform_thumbnail_16x9
+
+        plan_p = lq.BASE_DIR / "data" / "longform_ctr_upgrade_plan.json"
+        plan = json.loads(plan_p.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(plan), 13)
+        for row in plan:
+            self.assertLessEqual(len(row["new_title"]), 55, msg=row)
+            self.assertNotIn("|", row["new_title"], msg=row)
+            self.assertTrue(row.get("thumb_line1"), msg=row)
+
+        with tempfile.TemporaryDirectory() as td:
+            src_img = Path(td) / "hero.jpg"
+            Image.new("RGB", (1280, 720), (20, 65, 130)).save(src_img)
+            out_lf = Path(td) / "lf_thumb.jpg"
+            generate_longform_thumbnail_16x9(src_img, "BOM NUKLIR", "BAWAH STADION?", out_lf, tag_text="CHICAGO 1942")
+            with Image.open(out_lf) as im:
+                self.assertEqual(im.size, (1280, 720))
+
+            vid = Path(td) / "clip.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=#1b3a5c:s=1080x1920:d=1.2:r=30",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vid),
+                ],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+            )
+            out_sh = Path(td) / "sh_cover.jpg"
+            generate_cover_thumbnail(vid, 0.4, "BUKAN KAFEIN", "USUS KONTRAKSI!", "SAINS TUBUH", out_sh)
+            with Image.open(out_sh) as im:
+                self.assertEqual(im.size, (1080, 1920))
+
+        lq_src = (lq.BASE_DIR / "src" / "tools" / "longform_queue.py").read_text(encoding="utf-8")
+        self.assertIn("thumbnail_file_id", lq_src)
+        self.assertIn("apply_longform_ctr_upgrades", lq_src)
+        gs_src = (lq.BASE_DIR / "deploy" / "gdrive_apps_script.gs").read_text(encoding="utf-8")
+        self.assertIn('action === "update_youtube_metadata"', gs_src)
+        ys_src = (lq.BASE_DIR / "src" / "tools" / "youtube_seo.py").read_text(encoding="utf-8")
+        self.assertIn('snip["title"] = title.strip()[:100]', ys_src)
+
+    def test_shorts_quality_overhaul_prosody_microbeat_and_gate0(self) -> None:
+        from src.tools import tts_engine as te
+
+        # Hook scene gets punchier energy; rescue rate '-10%' stays strictly untouched
+        self.assertEqual(te._scene_dynamic_prosody(0, 4, "+4%", "+4Hz"), ("+8%", "+5Hz"))
+        self.assertEqual(te._scene_dynamic_prosody(1, 4, "+4%", "+4Hz"), ("+4%", "+4Hz"))
+        self.assertEqual(te._scene_dynamic_prosody(3, 4, "+4%", "+4Hz"), ("+5%", "+3Hz"))
+        self.assertEqual(te._scene_dynamic_prosody(0, 4, "-10%", "+4Hz"), ("-10%", "+4Hz"))
+
+        scene_canvas = (rq.BASE_DIR / "remotion" / "src" / "components" / "SceneCanvas.tsx").read_text(encoding="utf-8")
+        self.assertIn("microBeatPunch", scene_canvas)
+        self.assertIn("segment.overlay_badge", scene_canvas)
+
+        scout_txt = (rq.BASE_DIR / "src" / "tools" / "asset_scout.py").read_text(encoding="utf-8")
+        self.assertIn('ASSET_HOOK_MIN_RELEVANCE", "8.0"', scout_txt)
+        self.assertIn("FOR SHOT 1 (0-3s Hook)", scout_txt)
+
+        pipe_txt = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("run_pre_render_gate0_checks(state, min_words=min_w_gate)", pipe_txt)
+
+        with mock.patch.dict("os.environ", {"AUTO_BURN_RELATED_SHORTS_CAPTIONS": "auto"}, clear=False):
+            self.assertEqual(rq._auto_captions_mode(), "auto")
+            self.assertTrue(rq._auto_captions_enabled())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -455,8 +455,50 @@ def rank_pending_related_shorts(
     return sorted(pending, key=_sort_key)
 
 
+def _auto_captions_mode() -> str:
+    val = os.environ.get("AUTO_BURN_RELATED_SHORTS_CAPTIONS", "").strip().lower()
+    if val in ("1", "true", "yes"):
+        return "force"
+    if val == "auto":
+        return "auto"
+    return "off"
+
+
 def _auto_captions_enabled() -> bool:
-    return os.environ.get("AUTO_BURN_RELATED_SHORTS_CAPTIONS", "").strip().lower() in ("1", "true", "yes")
+    return _auto_captions_mode() in ("force", "auto")
+
+
+def detect_likely_burned_subtitles(video_path: Path) -> bool:
+    """Heuristic OpenCV check in lower safe-zone band to avoid double-burning already subtitled Shorts."""
+    try:
+        import cv2  # type: ignore
+        import numpy as np
+
+        cap = cv2.VideoCapture(str(video_path))
+        if not cap.isOpened():
+            return False
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if total_frames < 10:
+            cap.release()
+            return False
+        hits = 0
+        for frac in (0.25, 0.50, 0.72):
+            cap.set(cv2.CAP_PROP_POS_FRAMES, int(total_frames * frac))
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                continue
+            h, w = frame.shape[:2]
+            band = frame[int(h * 0.62) : int(h * 0.84), int(w * 0.12) : int(w * 0.88)]
+            gray = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY)
+            bright_ratio = float(np.mean(gray > 225))
+            edges = cv2.Canny(gray, 120, 240)
+            edge_ratio = float(np.mean(edges > 0))
+            if bright_ratio > 0.015 and edge_ratio > 0.06:
+                hits += 1
+        cap.release()
+        return hits >= 2
+    except Exception:
+        return False
 
 
 def _maybe_caption_drive_short(
@@ -468,7 +510,8 @@ def _maybe_caption_drive_short(
     upload_to_drive_stage: bool = False,
 ) -> tuple[Optional[Path], str]:
     """Optionally transcribe & burn Indonesian karaoke captions via faster-whisper before upload."""
-    if not _auto_captions_enabled():
+    mode = _auto_captions_mode()
+    if mode == "off":
         return None, fid
 
     try:
@@ -482,6 +525,10 @@ def _maybe_caption_drive_short(
         work_dir.mkdir(parents=True, exist_ok=True)
         raw_mp4 = work_dir / f"{Path(fname).stem}_raw.mp4"
         if not download_drive_file_by_id(fid, raw_mp4) or not raw_mp4.exists():
+            return None, fid
+
+        if mode == "auto" and detect_likely_burned_subtitles(raw_mp4):
+            print(f"[caption_engine] '{fname}' terdeteksi sudah bersubtitle; skip agar tidak double-burn.")
             return None, fid
 
         cap_mp4 = work_dir / f"{Path(fname).stem}_captioned.mp4"

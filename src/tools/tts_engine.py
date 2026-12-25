@@ -235,6 +235,34 @@ def _aligned_baku_subtitles(
     return _group_words_to_chunks(rel_events, offset_sec, max_words=max_words, max_chars=max_chars)
 
 
+def _shift_prosody(base_val: str, delta: int, unit: str) -> str:
+    m = re.match(r"^([+-]?\d+)", (base_val or "").strip())
+    cur = int(m.group(1)) if m else 0
+    nxt = cur + delta
+    if unit == "%":
+        nxt = max(-15, min(20, nxt))
+    else:
+        nxt = max(-12, min(15, nxt))
+    return f"{nxt:+d}{unit}"
+
+
+def _scene_dynamic_prosody(
+    scene_idx: int,
+    total_scenes: int,
+    base_rate: str,
+    base_pitch: str,
+) -> tuple[str, str]:
+    """Keep locked voice natural & dynamic: sharper Hook (scene 0), clear Body, warm Payoff (last)."""
+    # Preserve slow auto-rescue rate strictly when rescue mode is active
+    if (base_rate or "").strip() in ("-10%", "-8%", "-6%", "-2%"):
+        return base_rate, base_pitch
+    if scene_idx == 0:
+        return _shift_prosody(base_rate, 4, "%"), _shift_prosody(base_pitch, 1, "Hz")
+    if total_scenes >= 3 and scene_idx == total_scenes - 1:
+        return _shift_prosody(base_rate, 1, "%"), _shift_prosody(base_pitch, -1, "Hz")
+    return base_rate, base_pitch
+
+
 async def _synth_one_scene_edge_locked(
     tts_text: str,
     out_mp3: Path,
@@ -242,20 +270,26 @@ async def _synth_one_scene_edge_locked(
     rate: str,
     pitch: str,
     volume: str,
-    max_attempts: int = 5,
+    max_attempts: int = 6,
 ) -> list[tuple[float, float, str]]:
-    """Synthesize a single scene strictly with the locked voice + exponential backoff (never switches voices)."""
+    """Synthesize a single scene strictly with the locked voice + jittered backoff & 1006 fallback."""
+    import random
+
     last_exc: Exception | None = None
     for attempt in range(max_attempts):
+        # On repeated 1006 disconnects, retry without WordBoundary framing (aligner handles fallback cleanly)
+        use_boundary = attempt < 3
         try:
-            communicate = edge_tts.Communicate(
-                text=tts_text,
-                voice=voice,
-                rate=rate,
-                pitch=pitch,
-                volume=volume,
-                boundary="WordBoundary",
-            )
+            kwargs: dict = {
+                "text": tts_text,
+                "voice": voice,
+                "rate": rate,
+                "pitch": pitch,
+                "volume": volume,
+            }
+            if use_boundary:
+                kwargs["boundary"] = "WordBoundary"
+            communicate = edge_tts.Communicate(**kwargs)
             word_events: list[tuple[float, float, str]] = []
             with open(out_mp3, "wb") as fh:
                 async for chunk in communicate.stream():
@@ -271,10 +305,11 @@ async def _synth_one_scene_edge_locked(
         except Exception as exc:
             last_exc = exc
             if attempt < max_attempts - 1:
-                backoff = min(16.0, float(2 ** attempt))
+                backoff = min(20.0, float(1.5 * (2 ** attempt)) + random.uniform(0.3, 1.3))
+                mode_tag = "WordBoundary" if use_boundary else "plain-audio"
                 print(
-                    f"[tts] Edge-TTS ({voice}) percobaan {attempt + 1}/{max_attempts} gagal ({exc}); "
-                    f"retry voice yang sama dalam {backoff:.0f}s..."
+                    f"[tts] Edge-TTS ({voice}, {mode_tag}) percobaan {attempt + 1}/{max_attempts} gagal ({exc}); "
+                    f"retry voice yang sama dalam {backoff:.1f}s..."
                 )
                 await asyncio.sleep(backoff)
     raise RuntimeError(
@@ -290,20 +325,44 @@ async def _synth_all_scenes_concurrently(
     pitch: str,
     volume: str,
 ) -> list[list[tuple[float, float, str]]]:
-    sem = asyncio.Semaphore(3)
+    sem = asyncio.Semaphore(2)
+    total = len(tts_texts)
+    results: list[list[tuple[float, float, str]] | None] = [None] * total
+    failed_idxs: list[int] = []
 
-    async def _worker(txt: str, path: Path) -> list[tuple[float, float, str]]:
+    async def _worker(idx: int, txt: str, path: Path) -> None:
+        s_rate, s_pitch = _scene_dynamic_prosody(idx, total, rate, pitch)
         async with sem:
-            return await _synth_one_scene_edge_locked(
-                tts_text=txt,
-                out_mp3=path,
-                voice=voice,
-                rate=rate,
-                pitch=pitch,
-                volume=volume,
-            )
+            try:
+                results[idx] = await _synth_one_scene_edge_locked(
+                    tts_text=txt,
+                    out_mp3=path,
+                    voice=voice,
+                    rate=s_rate,
+                    pitch=s_pitch,
+                    volume=volume,
+                )
+            except Exception as exc:
+                print(f"[tts] Scene {idx + 1} gagal di batch paralel ({exc}); masuk retry sekuensial...")
+                failed_idxs.append(idx)
 
-    return await asyncio.gather(*(_worker(t, p) for t, p in zip(tts_texts, raw_mp3_paths)))
+    await asyncio.gather(*(_worker(i, t, p) for i, (t, p) in enumerate(zip(tts_texts, raw_mp3_paths))))
+
+    # Sequential single-stream cooldown rescue for Edge-TTS 1006 burst throttling
+    for idx in failed_idxs:
+        await asyncio.sleep(3.5)
+        s_rate, s_pitch = _scene_dynamic_prosody(idx, total, rate, pitch)
+        results[idx] = await _synth_one_scene_edge_locked(
+            tts_text=tts_texts[idx],
+            out_mp3=raw_mp3_paths[idx],
+            voice=voice,
+            rate=s_rate,
+            pitch=s_pitch,
+            volume=volume,
+            max_attempts=4,
+        )
+
+    return [r if r is not None else [] for r in results]
 
 
 def _make_silence_wav(path: Path, duration_sec: float) -> None:

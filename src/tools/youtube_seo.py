@@ -274,11 +274,12 @@ def ensure_series_playlist_and_add(video_id: str, series: str) -> dict[str, Any]
 def enrich_existing_youtube_video(
     video_id: str,
     *,
+    title: Optional[str] = None,
     description: Optional[str] = None,
     tags: Optional[list[str]] = None,
     series: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Update snippet tags/description/categoryId=27 on an existing YouTube video + sync playlist."""
+    """Update snippet title/tags/description/categoryId=27 on an existing YouTube video + sync playlist."""
     vid = (video_id or "").strip()
     if not vid:
         return {"ok": False, "reason": "missing_video_id"}
@@ -298,6 +299,8 @@ def enrich_existing_youtube_video(
         if not items:
             return {"ok": False, "reason": "video_not_found"}
         snip = dict(items[0].get("snippet") or {})
+        if title and title.strip():
+            snip["title"] = title.strip()[:100]
         if description:
             snip["description"] = description
         if tags:
@@ -313,7 +316,13 @@ def enrich_existing_youtube_video(
         )
         upd.raise_for_status()
         pl_res = ensure_series_playlist_and_add(vid, series) if series else {"ok": True, "skipped_playlist": True}
-        return {"ok": True, "video_id": vid, "tags_count": len(snip.get("tags") or []), "playlist": pl_res}
+        return {
+            "ok": True,
+            "video_id": vid,
+            "title_updated": bool(title and title.strip()),
+            "tags_count": len(snip.get("tags") or []),
+            "playlist": pl_res,
+        }
     except Exception as exc:
         return {"ok": False, "video_id": vid, "error": str(exc)}
 
