@@ -42,8 +42,8 @@ export const HookTitleBanner: React.FC<{
         left: 64,
         right: 148,
         top: 460,
-        opacity: enter * fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px) scale(${interpolate(enter, [0, 1], [0.92, 1.0])})`,
+        opacity: fadeOut,
+        transform: `translateY(${interpolate(enter, [0, 1], [14, 0])}px) scale(${interpolate(enter, [0, 1], [0.96, 1.0])})`,
         background: "rgba(8, 13, 24, 0.88)",
         backdropFilter: "blur(8px)",
         border: "1.5px solid rgba(255, 214, 51, 0.45)",
@@ -93,10 +93,11 @@ export const ClosingSubscribePill: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Appears only in final ~1.25s safely above subtitles (bottom >= 580, left of right icon rail)
-  if (t < Math.max(0.5, durationSec - 1.35)) return null;
+  // Seamless loop protection: suppress generic outro CTA pill so viewers don't swipe away early before looping
+  if (!requestedBy) return null;
+  if (t < Math.max(0.5, durationSec - 1.1)) return null;
   const pop = spring({
-    frame: Math.max(0, Math.round((t - Math.max(0.5, durationSec - 1.35)) * fps)),
+    frame: Math.max(0, Math.round((t - Math.max(0.5, durationSec - 1.1)) * fps)),
     fps,
     config: { damping: 12, stiffness: 190 },
   });

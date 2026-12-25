@@ -599,13 +599,13 @@ def run_agent_1_to_3(
     )
     if is_short_exp or (hi_d <= 26):
         duration_rule = (
-            f"STRICTLY {lo_d}-{hi_d}s total spoken (~20s RETENTION EXPERIMENT: TARGET {lo_w}-{hi_w} Indonesian words total across 4 scenes, "
-            f"~11-16 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
+            f"STRICTLY {lo_d}-{hi_d}s total spoken (FAST-PACED SEAMLESS LOOP: TARGET {lo_w}-{hi_w} Indonesian words total across 4 scenes, "
+            f"~9-14 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
         )
         flow_rules = (
-            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 8–13 kata! Mulai dalam 5 kata pertama dengan **kontradiksi / bahaya nyata / kejutan sensasi** (mis. 'Bukan kafeinnya!...', 'Detik ini juga...'), hindari kalimat tanya datar ('Kenapa X...') + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...').\n"
-            "- **[3–15 dtk] Mekanisme Kilat + 1 Analogi Tajam (scenes 2–3)**: Ritme super padat (~11-16 kata per scene), bebas basa-basi & typo KBBI, jelaskan 1 mekanisme inti dengan 1 analogi sehari-hari. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
-            "- **[15–22 dtk] Payoff Tuntas + Seamless Loop (scene_4)**: Tutup tuntas & memuaskan tanpa cliffhanger (atau soft bridge <= 6 kata); buat akhir kalimat mengalir mulus kembali ke hook awal agar memicu rewatch >100%."
+            "- **[0–2.5 dtk] Hook Masalah Langsung (scene_1)**: MAKSIMAL 7–11 kata! Mulai langsung dengan **MASALAH, BAHAYA, atau KONTRADIKSI** di 4 kata pertama (mis. 'Jangan minum kopi pagi sebelum...', 'Ususmu berkontraksi paksa karena...', 'Bukan kafeinnya! Perutmu...'). DILARANG membuka dengan 'Kenapa', 'Mengapa', 'Apakah', 'Halo', 'Tahukah kamu', atau 'Pernahkah'!\n"
+            "- **[2.5–13 dtk] Mekanisme Super Padat (scenes 2–3)**: Ritme cepat tanpa basa-basi (~10-14 kata per scene), 1 mekanisme inti + 1 analogi konkret yang menampar logika.\n"
+            "- **[13–20 dtk] Payoff + Seamless Loop Wajib (scene_4)**: Jawab tuntas inti masalah TANPA kata penutup ('sekian', 'jangan lupa subscribe', 'terima kasih', 'itulah alasannya'). Ujung kalimat scene_4 HARUS menggantung manis & nyambung secara tata bahasa kembali ke kata pertama scene_1 agar penonton otomatis rewatch >100%!"
         )
     else:
         duration_rule = (
@@ -613,10 +613,9 @@ def run_agent_1_to_3(
             f"~18-24 words per scene — COUNT WORDS BEFORE OUTPUT: MINIMUM >= {min_w_gate} words, NEVER > {max_w_gate} words!)"
         )
         flow_rules = (
-            "- **[0–3 dtk] Hook Konkret Anti-Swipe (scene_1)**: MAKSIMAL 10–15 kata! Mulai dalam 5 kata pertama dengan **kontradiksi / bahaya nyata / kejutan sensasi** + ZERO spoiler + ZERO sapaan/definisi buku teks ('Halo', 'Tahukah kamu', 'Pernahkah', 'X adalah...').\n"
-            "- **[3–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim (e.g. never call hexagons the 'ONLY' regular polygon without gaps — triangles & squares also tile!).\n"
-            "- **[28–40 dtk] Payoff Tuntas**: Jawaban tuntas & memuaskan.\n"
-            "- **[40–43 dtk] Soft Bridge Opsional (MAX 8 KATA / <= 2 dtk)**: DILARANG CTA panjang ('tulis di komentar lalu klik subscribe sekarang', apalagi kata 'follow'). Jika menautkan long-form cukup 1 kalimat bonus <= 8 kata (misal: 'Trik aman lengkapnya ada di Video Terkait.') atau tutup langsung di payoff tuntas."
+            "- **[0–2.5 dtk] Hook Masalah Langsung (scene_1)**: MAKSIMAL 8–12 kata! Mulai langsung dengan **masalah / bahaya nyata / kontradiksi** + ZERO spoiler + DILARANG 'Kenapa'/'Mengapa'/'Halo'/'Tahukah kamu'/'Pernahkah'.\n"
+            "- **[2.5–28 dtk] Mekanisme + 1 Analogi Kuat (scenes 2–4)**: Ritme cepat, bebas typo KBBI, jelaskan 1 mekanisme tuntas dengan 1 analogi konkret. NEVER overclaim.\n"
+            "- **[28–40 dtk] Payoff Tuntas + Seamless Loop**: Jawaban tuntas & akhiri tanpa nada penutup agar menyambung kembali ke awal video."
         )
 
     spoken_requester = requested_by.lstrip("@") if requested_by else ""
@@ -639,7 +638,7 @@ def run_agent_1_to_3(
         "  - `narration`: Clean baku Indonesian text for subtitles.\n"
         "  - `tts_script`: Phonetic voiceover text so `id-ID-ArdiNeural` never stumbles (`styrofoam`->`stirofom`, `Knudsen`->`Knud-sen`, `W/m·K`->`watt per meter kelvin`, `decaf`->`dikaf`, `°C`->`derajat Celsius`).\n"
         "  - `onscreen_text`: Standard concise scientific text/numbers/units (`0,015 W/m·K`, `1.700x Volume`) for crisp typography.\n"
-        "  - `visual_cue`: Specific visual switch every 3–4 seconds 100% synced to spoken objects (no generic B-roll).\n"
+        "  - `visual_cue`: Specific visual switch every 1.5–2.2 seconds 100% synced to spoken objects (no generic B-roll).\n"
         "- **Referensi**: Isi `references` untuk deskripsi YouTube (jurnal/institusi/URL valid; jangan taruh reference card statis di akhir video!).\n"
         "VISUAL QUERY, REAL-FOOTAGE & SAFE-ZONE RULES:\n"
         "- Each scene MUST have a concrete 2-3 word English `visual_query` + 2 `fallback_queries` + `negative_keywords`. FORBIDDEN words: 'animation', 'visualization', 'diagram', '3d', 'cartoon', 'illustration', 'slide', 'lecture'.\n"
@@ -682,12 +681,22 @@ def run_agent_1_to_3(
                 max_duration_sec_shorts=max_d_gate,
                 max_words_shorts=max_w_gate,
             )
-            hook_words = len((agent3_out.scenes[0].narration or "").split()) if agent3_out.scenes else 0
-            hook_issues = (
-                [f"scene_1 hook terlalu panjang ({hook_words} kata > 16 kata max untuk 0-3s anti-swipe). Ringkas agar tuntas di 3 detik pertama!"]
-                if hook_words > 16
-                else []
-            )
+            hook_nar = (agent3_out.scenes[0].narration or "").strip() if agent3_out.scenes else ""
+            hook_words = len(hook_nar.split())
+            hook_issues: list[str] = []
+            if hook_words > 11:
+                hook_issues.append(
+                    f"scene_1 hook terlalu panjang ({hook_words} kata > 11 kata max untuk <=2.5s anti-swipe). Pangkas langsung ke masalah inti!"
+                )
+            if hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah ")):
+                hook_issues.append(
+                    "scene_1 dibuka pertanyaan datar ('Kenapa/Mengapa/Apakah'). Mulai langsung dengan masalah, bahaya, atau kontradiksi nyata!"
+                )
+            last_nar_low = (agent3_out.scenes[-1].narration or "").strip().lower() if agent3_out.scenes else ""
+            if any(p in last_nar_low for p in ("jangan lupa subscribe", "sekian", "terima kasih telah menonton", "sampai jumpa")):
+                hook_issues.append(
+                    "scene terakhir memakai nada penutup yang merusak seamless loop. Akhiri langsung di payoff yang nyambung kembali ke scene_1!"
+                )
             if ok_pre and qc5["passed"] and not hook_issues:
                 break
             last_a3_errors = list(dict.fromkeys([*pre_issues, *list(qc5.get("revisions") or []), *hook_issues]))
@@ -852,9 +861,11 @@ def run_agent_4_proxy_and_gate0(
             scenes=state.agent3.scenes,
             out_dir=paths["renders"] / f"audio_v{version}",
             voice=str(voice_cfg.get("voice_name") or LOCKED_DEFAULT_VOICE),
-            rate=str(voice_cfg.get("rate") or "+4%"),
+            rate=str(voice_cfg.get("rate") or "+12%"),
             pitch=str(voice_cfg.get("pitch") or "+4Hz"),
             volume=str(voice_cfg.get("volume") or "+0%"),
+            inter_scene_pause_sec=0.06,
+            tail_pause_sec=0.03,
         )
 
     plan = build_render_plan(

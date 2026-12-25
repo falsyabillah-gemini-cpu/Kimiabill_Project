@@ -981,23 +981,26 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
             run_pre_render_gate0_checks,
         )
 
-        # Active during 2026-12-16..2026-12-23 WIB; reverts automatically on 2026-12-24 WIB
-        prof_in = get_shorts_duration_profile(now_wib=datetime(2026, 12, 16, 11, 0, tzinfo=WIB))
-        self.assertTrue(prof_in["is_experiment_active"])
-        self.assertEqual(prof_in["target_duration_sec"], [18, 25])
-        self.assertEqual(prof_in["min_duration_sec"], 16.0)
-        self.assertEqual(prof_in["tts_min_safe_duration_sec"], 17.5)
+        # Permanent fast-paced seamless-loop default (15-22s, 38-56 words, +12% voice rate)
+        prof_in = get_shorts_duration_profile(now_wib=datetime(2026, 12, 25, 11, 0, tzinfo=WIB))
+        self.assertFalse(prof_in["is_experiment_active"])
+        self.assertEqual(prof_in["target_duration_sec"], [15, 22])
+        self.assertEqual(prof_in["min_duration_sec"], 14.0)
+        self.assertEqual(prof_in["tts_min_safe_duration_sec"], 15.0)
+        self.assertEqual(prof_in["min_words_shorts"], 34)
+        self.assertEqual(prof_in["max_words_shorts"], 64)
 
-        prof_end = get_shorts_duration_profile(now_wib=datetime(2026, 12, 23, 23, 0, tzinfo=WIB))
-        self.assertTrue(prof_end["is_experiment_active"])
+        brand_hud = (rq.BASE_DIR / "remotion" / "src" / "components" / "BrandHud.tsx").read_text(encoding="utf-8")
+        self.assertIn("opacity: fadeOut,", brand_hud)
+        self.assertIn("if (!requestedBy) return null;", brand_hud)
 
-        prof_after = get_shorts_duration_profile(now_wib=datetime(2026, 12, 24, 0, 5, tzinfo=WIB))
-        self.assertFalse(prof_after["is_experiment_active"])
-        self.assertEqual(prof_after["target_duration_sec"], [35, 48])
-        self.assertEqual(prof_after["min_duration_sec"], 25.0)
-        self.assertEqual(prof_after["tts_min_safe_duration_sec"], 28.0)
+        pipe_src = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("if hook_words > 11:", pipe_src)
+        self.assertIn('hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah "))', pipe_src)
+        self.assertIn("inter_scene_pause_sec=0.06", pipe_src)
+        self.assertIn("tail_pause_sec=0.03", pipe_src)
 
-        # ~20s (51 words) crisp Short with strong 0-3s hook PASSES during experiment
+        # ~19s (51 words) crisp Short with strong 0-2.5s hook PASSES fast-loop mode
         short_ep = EpisodeState(
             episode_id="ep_short_exp",
             agent3=Agent3Output(

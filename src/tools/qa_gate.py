@@ -98,11 +98,11 @@ def get_shorts_duration_profile(
         "end_date_wib": None,
         "target_duration_sec": [int(base_dur[0]), int(base_dur[1])],
         "target_words_shorts": [int(base_words[0]), int(base_words[1])],
-        "min_words_shorts": 72,
-        "max_words_shorts": 125,
-        "min_duration_sec": 25.0,
+        "min_words_shorts": int(video_cfg.get("min_words_shorts") or 34),
+        "max_words_shorts": int(video_cfg.get("max_words_shorts") or 64),
+        "min_duration_sec": float(video_cfg.get("min_duration_sec_shorts") or 14.0),
         "max_duration_sec": base_max,
-        "tts_min_safe_duration_sec": 28.0,
+        "tts_min_safe_duration_sec": float(video_cfg.get("tts_min_safe_duration_sec") or 15.0),
     }
 
 

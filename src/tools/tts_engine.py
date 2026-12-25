@@ -508,16 +508,16 @@ def generate_episode_voiceover(
     rate: str = "+4%",
     pitch: str = "+4Hz",
     volume: str = "+0%",
-    inter_scene_pause_sec: float = 0.15,
-    tail_pause_sec: float = 0.15,
+    inter_scene_pause_sec: float = 0.06,
+    tail_pause_sec: float = 0.03,
 ) -> tuple[str, list[SceneVoiceResult], list[SubtitleChunk], float]:
-    """Synthesize locked `id-ID-ArdiNeural` voiceover, trim dead silence <=0.16s, and auto-rescue <27.5s pacing."""
+    """Synthesize locked `id-ID-ArdiNeural` voiceover with fast-loop pauses (no dead tail gap)."""
     locked_voice = (voice or LOCKED_DEFAULT_VOICE).strip()
-    locked_rate = (rate or "+4%").strip()
+    locked_rate = (rate or "+12%").strip()
     locked_pitch = (pitch or "+4Hz").strip()
     locked_volume = (volume or "+0%").strip()
-    inter_pause = max(0.08, min(0.25, float(inter_scene_pause_sec)))
-    end_tail = max(0.10, min(0.25, float(tail_pause_sec)))
+    inter_pause = max(0.04, min(0.25, float(inter_scene_pause_sec)))
+    end_tail = max(0.02, min(0.25, float(tail_pause_sec)))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     voice_parts_dir = out_dir / "voice_parts"

@@ -29,13 +29,18 @@ video:
   proxy_fps: 15
   final_resolution: [1080, 1920]
   final_fps: 30
-  target_duration_sec: [35, 48]
-  target_words_shorts: [90, 115]
-  max_duration_sec_shorts: 50
+  target_duration_sec: [15, 22]
+  target_words_shorts: [38, 56]
+  min_words_shorts: 34
+  max_words_shorts: 64
+  min_duration_sec_shorts: 14.0
+  max_duration_sec_shorts: 25.0
+  tts_min_safe_duration_sec: 15.0
+  seamless_loop: true
   shorts_experiment:
-    enabled: true
+    enabled: false
     start_date_wib: "2026-12-16"
-    end_date_wib: "2026-12-23"   # Eksperimen 7 hari (~20 detik untuk retensi), otomatis kembali ke [35, 48] setelah 23 Des
+    end_date_wib: "2026-12-23"   # Diarsipkan: mode cepat 15-22s looping kini menjadi default permanen
     target_duration_sec: [18, 25]
     target_words_shorts: [45, 65]
     min_words_shorts: 38
@@ -44,13 +49,14 @@ video:
     max_duration_sec: 28.0
     tts_min_safe_duration_sec: 17.5
   hook_policy:
-    max_hook_sec: 3.0
-    max_hook_words: 15
+    max_hook_sec: 2.5
+    max_hook_words: 11
     require_zero_spoiler: true
     forbid_slow_openers: true
-  soft_bridge_max_words: 8
-  soft_bridge_max_sec: 2.0
-  visual_cue_interval_sec: [3, 4]
+    forbid_flat_question_opener: true
+  soft_bridge_max_words: 6
+  soft_bridge_max_sec: 1.5
+  visual_cue_interval_sec: [1.5, 2.2]
   visual_policy:
     real_footage_only: true
     real_footage_min_ratio: 0.85
@@ -79,11 +85,11 @@ voice:
   engine: "edge_tts"
   voice_name: "id-ID-ArdiNeural"
   lock_single_voice: true
-  style_notes: "Suara laki-laki ceria konsisten id-ID-ArdiNeural, intonasi jelas, pelafalan ilmiah Indonesia natural via pronunciation_dict.json"
-  rate: "+4%"
+  style_notes: "Suara laki-laki ceria cepat & energik konsisten id-ID-ArdiNeural, intonasi hook tajam, jeda antar-kalimat rapat untuk seamless loop"
+  rate: "+12%"
   pitch: "+4Hz"
   volume: "+0%"
-  target_wpm: [140, 165]
+  target_wpm: [165, 195]
 
 audio_mix:
   voice_lufs: -15.0
