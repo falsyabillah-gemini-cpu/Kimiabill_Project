@@ -1279,6 +1279,10 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("cutSweepOpacity", scene_canvas)
         self.assertIn("@remotion/lottie", mech_tsx)
         self.assertIn("scienceOrbitData", mech_tsx)
+        self.assertIn("_glowStrong", mech_tsx)
+        self.assertIn("flexWrap: \"wrap\"", mech_tsx)
+        self.assertIn("hasMechanismOverlay", scene_canvas)
+        self.assertIn("bgBlurPx", scene_canvas)
         self.assertIn("FRAME-1 ACTION B-ROLL MANDATE", pipe_txt)
 
     def test_longform_ctr_machine_and_fullbleed_thumbnails(self) -> None:
