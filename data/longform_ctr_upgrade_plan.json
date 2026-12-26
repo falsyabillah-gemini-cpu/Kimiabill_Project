@@ -11,7 +11,8 @@
     "thumb_line2": "BAWAH STADION?",
     "thumb_tag": "CHICAGO 1942",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:23+07:00"
   },
   {
     "episode_code": "DS08",
@@ -25,7 +26,8 @@
     "thumb_line2": "DI PERUTMU!",
     "thumb_tag": "SAINS TUBUH",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:25+07:00"
   },
   {
     "episode_code": "DS01",
@@ -39,7 +41,8 @@
     "thumb_line2": "AIR KE WAJAN!",
     "thumb_tag": "BAHAYA DAPUR",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:28+07:00"
   },
   {
     "episode_code": "BM02",
@@ -53,7 +56,8 @@
     "thumb_line2": "EKOR HANCUR!",
     "thumb_tag": "FISIKA KACA",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:31+07:00"
   },
   {
     "episode_code": "BM05",
@@ -67,7 +71,8 @@
     "thumb_line2": "HILANG TOTAL!",
     "thumb_tag": "TERGELAP BUMI",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:33+07:00"
   },
   {
     "episode_code": "DS03",
@@ -81,7 +86,8 @@
     "thumb_line2": "MAKIN NGEBUT?",
     "thumb_tag": "ILUSI OTAK",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:36+07:00"
   },
   {
     "episode_code": "DS07",
@@ -95,7 +101,8 @@
     "thumb_line2": "KAMU JATUH!",
     "thumb_tag": "SAAT TIDUR",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:39+07:00"
   },
   {
     "episode_code": "SJ01",
@@ -109,7 +116,8 @@
     "thumb_line2": "RUSAK BUMI!",
     "thumb_tag": "ARSIP 1924",
     "generate_thumbnail": false,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:40+07:00"
   },
   {
     "episode_code": "BM03",
@@ -123,7 +131,8 @@
     "thumb_line2": "INGATAN?!",
     "thumb_tag": "NITINOL",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:13:43+07:00"
   },
   {
     "episode_code": "DS02",
@@ -137,7 +146,8 @@
     "thumb_line2": "LANGSUNG MULES!",
     "thumb_tag": "BUKAN KAFEIN",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:14:28+07:00"
   },
   {
     "episode_code": "BM04",
@@ -151,7 +161,8 @@
     "thumb_line2": "DARI BAJA!",
     "thumb_tag": "UJUNG PENSIL",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:14:31+07:00"
   },
   {
     "episode_code": "BM01",
@@ -165,7 +176,8 @@
     "thumb_line2": "KEBAL API!",
     "thumb_tag": "AEROGEL",
     "generate_thumbnail": false,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:14:33+07:00"
   },
   {
     "episode_code": "SJ02",
@@ -179,7 +191,8 @@
     "thumb_line2": "PENJAHAT?",
     "thumb_tag": "NOBEL 1918",
     "generate_thumbnail": false,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:14:34+07:00"
   },
   {
     "episode_code": "SJ08",
@@ -206,7 +219,8 @@
     "thumb_line2": "MEMBEKU!",
     "thumb_tag": "BRAIN FREEZE",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:15:27+07:00"
   },
   {
     "episode_code": "BM06",
@@ -219,7 +233,8 @@
     "thumb_line2": "TANGANMU!",
     "thumb_tag": "GALIUM",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:15:30+07:00"
   },
   {
     "episode_code": "SJ05",
@@ -232,7 +247,8 @@
     "thumb_line2": "JUTAAN SELAMAT!",
     "thumb_tag": "TRAGEDI OBAT",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:15:32+07:00"
   },
   {
     "episode_code": "DS06",
@@ -245,7 +261,8 @@
     "thumb_line2": "DARAH!",
     "thumb_tag": "EFEK TV SEMUT",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:16:09+07:00"
   },
   {
     "episode_code": "BM07",
@@ -258,7 +275,8 @@
     "thumb_line2": "KEBAL PALU!",
     "thumb_tag": "NON-NEWTONIAN",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:16:11+07:00"
   },
   {
     "episode_code": "SJ03",
@@ -271,7 +289,8 @@
     "thumb_line2": "MAKAN TULANG!",
     "thumb_tag": "HOROR 1920",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:16:13+07:00"
   },
   {
     "episode_code": "DS04",
@@ -284,7 +303,8 @@
     "thumb_line2": "SINKRON?!",
     "thumb_tag": "EFEK MENULAR",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:16:58+07:00"
   },
   {
     "episode_code": "SJ04",
@@ -297,6 +317,7 @@
     "thumb_line2": "MALAH RSJ?!",
     "thumb_tag": "SEJARAH MEDIS",
     "generate_thumbnail": true,
-    "applied": false
+    "applied": true,
+    "applied_at_wib": "2026-12-27T01:17:01+07:00"
   }
 ]
