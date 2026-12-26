@@ -2,9 +2,9 @@
   "week_ending": "2026-12-20",
   "summary": "Performa kanal Kimiabill minggu ini menunjukkan pertumbuhan yang stabil dengan total views keseluruhan mencapai 51.066 dan 80 subscriber dari 62 video yang diarsipkan. Terkait progress menuju YouTube Partner Program (YPP) Shorts, kanal saat ini berada pada tahap awal: untuk Tier 1 (minimal 500 subscriber dan 3 juta views dalam 90 hari), kanal telah mengumpulkan 80 dari 500 subscriber (16%) dan sekitar 51K dari 3 juta views (1.7%). Untuk YPP Penuh (1.000 subscriber dan 10 juta views), pencapaian masih di bawah 1% (51K dari 10 juta views atau sekitar 0.51%). Akselerasi monetisasi ini akan dicapai secara agresif melalui konsistensi unggahan rutin 2x sehari (pilar DAPUR pukul 12:00 WIB, REGULER/KARAT pukul 19:00 WIB), penguatan CTA interaktif untuk mendongkrak konversi subscriber, serta pemanfaatan visualisasi sains murni yang tajam dan relevan.",
   "top_performing_patterns": [
+    "Reels/Shorts singkat 15-22 detik fast-loop (hook langsung masalah <=11 kata, tanpa outro pemutus loop) terbukti meningkatkan retensi dibanding durasi lama 38-48 detik.",
+    "Long-Form drama/tragedi sains manusia seperti SJ08 ('Bapak Kimia Dipenggal Karena Fitnah?') mencetak CTR dan views tertinggi berkat kontras figur ikonik + nasib tragis/ironi + pinned comment debat moral.",
     "Topik berbasis pilar DAPUR (seperti 'Rahasia Kopi Instan Tanpa Ampas' dan 'Kenapa Daging Keras Bisa Langsung Empuk Direndam Parutan Nanas?') konsisten mencatat views tinggi karena sangat aplikatif dalam kehidupan sehari-hari.",
-    "Penggunaan hook pembuka dengan pertanyaan retoris atau fakta kontraintuitif berhasil mempertahankan retensi penonton di atas 40% pada detik-detik awal.",
-    "Durasi video di rentang 38-48 detik memberikan ritme penyampaian sains murni yang pas tanpa membuat penonton jenuh.",
     "Pemanfaatan topik riset KARAT berbasis kesehatan dan tubuh manusia memicu interaksi komentar yang organik dari penonton."
   ],
   "bottlenecks_and_weaknesses": [
@@ -199,7 +199,7 @@
     "Variasikan jenis engine animasi agar visualisasi molekuler dan fasa zat terlihat dinamis."
   ],
   "agent_5_directives": [
-    "Lakukan uji QA dengan fokus pada daya tarik visual frame pertama dan ketepatan durasi 38-48 detik.",
+    "Lakukan uji QA dengan fokus pada daya tarik visual Frame-1 aktif dan ketepatan durasi 15-22 detik fast-loop (tanpa outro pemutus loop).",
     "Validasi sinkronisasi antara voiceover, teks on-screen, dan SFX berjalan sempurna tanpa jeda kosong.",
     "Tolak video yang masih menggunakan templat animasi tidak relevan atau durasi di luar standar studio."
   ],

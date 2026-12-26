@@ -187,12 +187,13 @@
     "youtube_video_id": "yQ0aLA-_kxE",
     "file_id": "1VeJov99dEKdyGZa8ELHBaV52IGdcwcqn",
     "current_title": "Bapak Kimia Dipenggal Karena Fitnah?",
-    "new_title": "Bapak Kimia Dipenggal Gara-Gara Pajak!",
+    "new_title": "Bapak Kimia Dipenggal Karena Fitnah?",
     "thumb_line1": "BAPAK KIMIA",
     "thumb_line2": "DIPENGGAL?!",
     "thumb_tag": "TRAGEDI 1794",
-    "generate_thumbnail": true,
-    "applied": false
+    "generate_thumbnail": false,
+    "applied": true,
+    "skip_reason": "Already outperforming baseline in CTR & views (owner report 2026-12-26) — preserved as winning benchmark."
   },
   {
     "episode_code": "DS05",

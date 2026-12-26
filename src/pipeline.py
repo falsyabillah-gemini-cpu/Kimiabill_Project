@@ -456,8 +456,8 @@ def run_agent_1_to_3(
             "Cover strictly pure science phenomena across: kimia, fisika, matematika, medisinal, biologi. "
             f"{req_a1_note}{karat_a1_note}{kitchen_a1_note}"
             "CEO & AGENT 8 PERFORMANCE DIRECTIVE (DATA-DRIVEN):\n"
-            "- Live Studio DB proves **Kimia (avg 1,261 views), Biologi (avg 1,183 views, 58% retention), and Medisinal (avg 1,072 views, highest likes)** around **human body sensations, hidden everyday dangers, and kitchen science** are our strongest performers (~1,300+ views).\n"
-            "- STRICTLY AVOID dry abstract scientist biographies or vague teaser words ('Benda Ini...', 'Ilmuwan Ini...') — titles MUST name the concrete surprising object/sensation.\n"
+            "- Live Studio DB proves **Kimia (avg 1,261 views), Biologi (avg 1,183 views, 58% retention), and Medisinal (avg 1,072 views, highest likes)** around **human body sensations, hidden everyday dangers, kitchen science**, AND **SJ08-style dramatic human-stakes science history/tragedy ('Bapak Kimia Dipenggal Karena Fitnah?')** are our highest CTR & retention winners.\n"
+            "- STRICTLY AVOID dry textbook scientist biographies or vague teaser words ('Benda Ini...', 'Ilmuwan Ini...') — titles MUST name the concrete surprising object, sensation, or dramatic human conflict/fate.\n"
             f"- 5-DISCIPLINE BALANCE ({disc_counts_str or 'cek history'}): **Prioritaskan disiplin yang paling sedikit jumlah videonya: `{', '.join(underrep_discs[:2])}`** (jangan biarkan Matematika = 0!) bila sesuai slot / tidak bertabrakan dengan request penonton.\n"
             "- If `PETA TOPIK AGENT 8` is present in `weekly_growth_directives`, honor it strongly unless already covered.\n"
             "TOPIC RATIO 70/30 RULE (MANDATORY):\n"
@@ -467,10 +467,10 @@ def run_agent_1_to_3(
             "STRICT DEDUPLICATION RULE (ZERO TOLERANCE):\n"
             "- NEVER pick or rephrase ANY topic, source_url, or core scientific concept already present in "
             "`avoid_titles`, `trend_brief.recent_published_titles`, or `trend_brief.rejected_topics_blacklist`!\n"
-            "- Every candidate MUST have a punchy **3 to 6 word concrete Indonesian title** (<= 45 chars, naming real objects/sensations) and 2-4 concrete real-footage keywords.\n"
-            "PERMANENT 0-3s RETENTION HOOK RULE (MANDATORY FOR ALL FUTURE SHORTS):\n"
-            "- `hook_3s` MUST be <= 12-15 Indonesian words using 1 of 4 patterns: (a) Counter-intuitive paradox, (b) Immediate physical stake/warning, (c) Relatable everyday/body mystery, or (d) Shocking quantified fact.\n"
-            "- NEVER start `hook_3s` with greetings ('Halo', 'Hai'), textbook trivia ('Tahukah kamu', 'Pernahkah', 'X adalah...'), or spoil the scientific answer inside `hook_3s`."
+            "- Every candidate MUST have a punchy **3 to 6 word concrete Indonesian title** (<= 45 chars, naming real objects/sensations/human stakes) and 2-4 concrete real-footage keywords.\n"
+            "PERMANENT 0-2.5s FAST-LOOP RETENTION HOOK RULE (MANDATORY FOR ALL FUTURE SHORTS):\n"
+            "- `hook_3s` MUST be **<= 11 Indonesian words** opening directly with the problem, failure, betrayal/tragic irony, or shocking physical consequence.\n"
+            "- NEVER start `hook_3s` with greetings ('Halo', 'Hai'), flat questions ('Kenapa ', 'Mengapa ', 'Apakah '), textbook trivia ('Tahukah kamu', 'Pernahkah', 'X adalah...'), or spoil the scientific answer inside `hook_3s`."
         ),
         user_payload={
             "brand": brand["brand"],
@@ -534,8 +534,8 @@ def run_agent_1_to_3(
         model=a2_cfg.get("model", a2_cfg["recommended_prod_model"]),
         system_prompt=(
             "You are Agent 2 (Editorial & 90%+ Retention Hook Auditor) for Kimiabill. Score all candidates strictly on:\n"
-            "(1) EVERYDAY HUMAN RELATABILITY & 70/30 + DISCIPLINE BALANCE: Favor relatable life-science / biochemical paradoxes and underrepresented disciplines (especially `matematika` when 0 videos).\n"
-            "(2) HIGH-RETENTION 0-3s HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate counterintuitive conflict, physical stakes/threat, or sharp rhetorical paradox in <= 12-15 spoken words (viewed before second 3!) — strictly REJECT/penalize slow greetings ('Halo'/'Tahukah kamu'/'Pernahkah'), textbook definitions ('X adalah...'), spoilers in the hook, or vague teasers ('Benda Ini...').\n"
+            "(1) EVERYDAY HUMAN RELATABILITY, SJ08 HUMAN-STAKES DRAMA & 70/30 + DISCIPLINE BALANCE: Favor relatable life-science / biochemical paradoxes, dramatic tragic/ironic science conflicts (pola SJ08 'Bapak Kimia Dipenggal Karena Fitnah?'), and underrepresented disciplines (especially `matematika` when 0 videos).\n"
+            "(2) HIGH-RETENTION 0-2.5s PROBLEM-FIRST HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate conflict, physical stake/threat, betrayal/irony, or shocking consequence in **<= 11 spoken words** (viewed before second 2.5!) — strictly REJECT/penalize slow greetings ('Halo'/'Tahukah kamu'/'Pernahkah'), flat questions ('Kenapa '/'Mengapa '/'Apakah '), textbook definitions ('X adalah...'), spoilers in the hook, or vague teasers ('Benda Ini...').\n"
             "(3) REAL FILMABLE FOOTAGE: Must work with clean real-world camera footage from Pixabay/Coverr/Unsplash (no reliance on cartoons or obscure equipment).\n"
             "Pick the #1 winner and give up to 4 sharp improvement notes (including the exact 0-3s anti-swipe hook line, Frame-1 visual trigger, & tight loop/payoff) for Agent 3. "
             f"{req_a2_note}"

@@ -18,26 +18,36 @@
       "mode": "rerender",
       "target_episode_id": "ep_20261208_1758",
       "text": "Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill."
+    },
+    {
+      "created_at_wib": "2026-12-26 18:09 WIB",
+      "mode": "next_video",
+      "target_episode_id": "",
+      "text": "BENCHMARK PEMENANG: Reels/Shorts singkat 15-22 detik fast-loop terbukti menaikkan retention, dan Long-Form drama/tragedi sains manusia seperti SJ08 ('Bapak Kimia Dipenggal Karena Fitnah?') mencetak CTR & views tertinggi. Produksi selanjutnya WAJIB mengikuti pola ini (hook langsung masalah <=11 kata, konflik manusia/ironi sains/sisi gelap aman kebijakan, judul <=55 karakter tanpa nomor episode, pinned comment debat moral)."
     }
   ],
   "agent_directives": {
     "agent_1": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Prioritaskan sudut pandang konflik manusia, ironi tragis, pengkhianatan/fitnah, atau bahaya nyata (pola SJ08 'Bapak Kimia Dipenggal Karena Fitnah?') yang tetap aman pedoman YouTube/Meta.",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_2": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Menangkan ide dengan taruhan emosional/risiko nyata & hook <=11 kata langsung ke masalah (tanpa opener datar 'Kenapa/Mengapa/Apakah').",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_3": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Kunci durasi Shorts/Reels 15-22 detik fast-loop (tanpa outro penutup agar rewatch >100%) dengan hook <=11 kata langsung ke konflik/masalah.",
       "WAJIB isi `sfx_cue` non-'none' (pilih whoosh/riser/pop/spark/ding/chime bebas copyright) di SETIAP scene, terutama setiap pergantian footage & kemunculan animasi.",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_5": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Standar lolos QA adalah Shorts 15-22 detik fast-loop, Frame-1 aktif, dan hook <=11 kata tanpa outro pemutus loop.",
       "Pastikan seluruh pergantian footage & scene animasi memakai SFX bebas copyright yang pas dan seimbang.",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
@@ -47,11 +57,13 @@
       "[ARAHAN OWNER]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_7": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Ikuti formula SJ08 ('Bapak Kimia Dipenggal Karena Fitnah?') — judul <=55 karakter, figur/objek ikonik + nasib tragis/ironi nyata, tanpa '| Seri #X', dan pinned comment debat moral.",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"
     ],
     "agent_8": [
+      "[BENCHMARK PEMENANG • 2026-12-26]: Pertahankan evaluasi mingguan berbasis Shorts 15-22 detik fast-loop dan paket Long-Form tragedi/ironi sains (pola SJ08) untuk akselerasi CTR & retensi.",
       "[MASUKAN OWNER • 2026-12-08 19:39 WIB]: Ganti bagian penutup (end-card) yang bertuliskan 'Terima kasih untuk di usus kita?' dengan ajakan Subscribe YouTube yang kuat dan transisi seamless loop untuk meningkatkan retensi penonton sesuai standar channel @kimiabill.",
       "[MASUKAN OWNER • 2026-11-30 11:49 WIB]: Ganti topik",
       "[MASUKAN OWNER • 2026-11-25 17:15 WIB]: aku request ditambahkan sfx setiap ada animasi/ganti footage. masukan sfx yang cocok dan bebas copyright"

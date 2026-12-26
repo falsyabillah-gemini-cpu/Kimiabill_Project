@@ -390,11 +390,12 @@ def _package_longform_copy(
             model=a7_cfg.get("model", a7_cfg["recommended_prod_model"]),
             system_prompt=(
                 "You are Agent 7 (High-CTR & High-RPM YouTube Long-Form Packager) for @kimiabill.\n"
+                "PROVEN CHANNEL WINNER BENCHMARK (SJ08 — highest CTR & views): 'Bapak Kimia Dipenggal Karena Fitnah?' + pinned debate comment 'Menurut kalian, adilkah hukuman mati Lavoisier?'.\n"
                 "RULES:\n"
-                "- `title`: **<= 55 chars** (max 6-8 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). NEVER use bland textbook questions ('Kenapa X Bisa Y?'). ALWAYS lead with emotional stakes, paradox, or shocking concrete contrast (e.g. 'Mereka Bangun Reaktor Nuklir di Bawah Stadion!', 'Material Ini Menelan 99,96% Cahaya Bumi!').\n"
-                "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon matters, mentioning high-value real-world tech/health/industry applications.\n"
+                "- `title`: **<= 55 chars** (max 5-7 punchy Indonesian words). STRICTLY FORBIDDEN to append '| Daily Science #X' or '| Bedah Material #X' or episode numbers in the title (put series/episode numbers only in Description/Playlist). NEVER use bland textbook questions ('Kenapa X Bisa Y?'). ALWAYS lead with an iconic figure/object + dramatic human fate, betrayal/irony, or shocking concrete stakes (e.g. 'Bapak Kimia Dipenggal Karena Fitnah?', 'Mereka Bangun Reaktor Nuklir di Bawah Stadion!', 'Material Ini Menelan 99,96% Cahaya Bumi!').\n"
+                "- `caption`: 2–3 clear Indonesian paragraphs explaining why this science phenomenon/story matters, mentioning high-value real-world tech/health/industry applications.\n"
                 "- `hashtags`: 8 relevant Indonesian & bilingual science/tech tags.\n"
-                "- `pinned_comment`: ONE casual, human-sounding conversation question or next-episode vote matching the spoken question in the final 10s of the video (NEVER sound spammy/robotic, NEVER use 'follow')."
+                "- `pinned_comment`: ONE punchy moral-dilemma or human-judgment debate question (SJ08 style, e.g. 'Menurut kalian, adilkah...?') or next-episode vote matching the final 10s of the video (NEVER sound spammy/robotic, NEVER use 'follow')."
             ),
             user_payload={
                 "brand": brand["brand"],
