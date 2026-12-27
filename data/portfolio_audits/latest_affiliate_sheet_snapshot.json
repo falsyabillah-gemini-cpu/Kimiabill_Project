@@ -1,12 +1,12 @@
 {
-  "captured_at_wib": "2026-12-20 21:24 WIB",
+  "captured_at_wib": "2026-12-27 21:09 WIB",
   "sheet_id": "1PZ024Tr8kONsIlKf68i2Y-YQLX3BFKhOmS3pvl2BRcc",
   "status_counts": {
     "CONTOH": 2,
-    "PUBLISHED": 26,
+    "PUBLISHED": 32,
     "DRAFT_ONLY": 2,
     "ERROR": 2,
-    "PENDING": 24
+    "PENDING": 18
   },
   "category_counts": {
     "Meja Kerja": 1,
@@ -17,7 +17,7 @@
     "Aksesoris Meja": 9,
     "Rak & Organizer": 9
   },
-  "log_count": 80,
+  "log_count": 99,
   "live_logs": [
     {
       "tanggal_wib": "2026-11-24 21:20:28 WIB",
@@ -578,10 +578,143 @@
       "mode": "LIVE",
       "status": "PUBLISHED",
       "post_id": "18225431662348404"
+    },
+    {
+      "tanggal_wib": "2026-12-21 13:13:19 WIB",
+      "produk": "Pengalaman soal masalah: Mata gampang lelah saat kerja/belajar malam atau bikin konten; pencahayaan lebih",
+      "mode": "TELEGRAM_ONLY",
+      "status": "ERROR",
+      "post_id": ""
+    },
+    {
+      "tanggal_wib": "2026-12-21 18:01:15 WIB",
+      "produk": "Tanya audiens soal Lampu & Pendingin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18125378113960053"
+    },
+    {
+      "tanggal_wib": "2026-12-21 21:11:07 WIB",
+      "produk": "Checklist sebelum beli Lampu & Pendingin",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18121706498139059"
+    },
+    {
+      "tanggal_wib": "2026-12-22 13:09:54 WIB",
+      "produk": "TaffLED Lampu Baca LED Reading Desk Lamp 1000 Lumens 12W 3 Color - FX310",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18015130019776760"
+    },
+    {
+      "tanggal_wib": "2026-12-22 18:01:32 WIB",
+      "produk": "Tanya audiens soal Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17999611362026712"
+    },
+    {
+      "tanggal_wib": "2026-12-22 21:07:05 WIB",
+      "produk": "Checklist sebelum beli Meja & Ergonomi",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18117957037869202"
+    },
+    {
+      "tanggal_wib": "2026-12-23 12:50:51 WIB",
+      "produk": "Meja Belajar Minimalis dengan Laci dan Rak Penyimpanan Meja Kerja Komputer Modern untuk Kamar Kantor",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18010534886793139"
+    },
+    {
+      "tanggal_wib": "2026-12-23 18:05:54 WIB",
+      "produk": "Pengalaman soal masalah: Skincare & makeup sering berantakan di meja rias/kos; rak/laci organizer bikin b",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18119368133136891"
+    },
+    {
+      "tanggal_wib": "2026-12-24 02:44:04 WIB",
+      "produk": "Kesalahan umum soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17916517083583783"
+    },
+    {
+      "tanggal_wib": "2026-12-24 19:39:14 WIB",
+      "produk": "antsun-Meja Komputer/Meja kantor/Meja Belajar(L Table) /Meja Kerja/Meja L/Meja kombinasi /Meja tulis",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17953407324368510"
+    },
+    {
+      "tanggal_wib": "2026-12-25 00:24:32 WIB",
+      "produk": "Tanya audiens soal Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18121736444121606"
+    },
+    {
+      "tanggal_wib": "2026-12-25 02:51:46 WIB",
+      "produk": "Checklist sebelum beli Rak & Organizer",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17877156903641623"
+    },
+    {
+      "tanggal_wib": "2026-12-25 19:19:01 WIB",
+      "produk": "AYLIAO Rak Kotak Kosmetik Premium Rak Organizer Make Up Pintu Sliding Storage Box kotak aksesoris",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18107997401054982"
+    },
+    {
+      "tanggal_wib": "2026-12-26 00:21:49 WIB",
+      "produk": "Pengalaman soal masalah: Permukaan meja gampang lecet dan mouse kurang mulus; alas meja luas bikin setup ",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18123318131517726"
+    },
+    {
+      "tanggal_wib": "2026-12-26 02:34:48 WIB",
+      "produk": "Kesalahan umum soal Aksesoris Meja",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18123581770801878"
+    },
+    {
+      "tanggal_wib": "2026-12-26 18:40:55 WIB",
+      "produk": "Rak Kosmetik Serbaguna 1-2 Laci Box kotak aksesoris Box Storage Transparan",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "18661972285024263"
+    },
+    {
+      "tanggal_wib": "2026-12-26 23:19:49 WIB",
+      "produk": "Tanya audiens soal Aksesoris Meja",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17975828763210702"
+    },
+    {
+      "tanggal_wib": "2026-12-27 01:21:45 WIB",
+      "produk": "Checklist sebelum beli Aksesoris Meja",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17919991914586536"
+    },
+    {
+      "tanggal_wib": "2026-12-27 19:01:55 WIB",
+      "produk": "Gaming Deskmat / Desk Pad / Mouse Pad, Basic Series by Cler",
+      "mode": "LIVE",
+      "status": "PUBLISHED",
+      "post_id": "17937268881167721"
     }
   ],
-  "comments_count": 2,
-  "audit_riset_count": 9,
+  "comments_count": 4,
+  "audit_riset_count": 11,
   "settings": {
     "Niche_Utama": "Gadget Meja Kerja & Perlengkapan Kos/Rumah Tangga",
     "Gaya_Bahasa_Threads": "Santai, jujur, conversational, seperti teman merekomendasikan barang (bukan bahasa iklan kaku)",
