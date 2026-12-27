@@ -1,4 +1,4 @@
-PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-12-20)
+PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-12-27)
 ====================================================================
 
 1) LINK MENUJU GOOGLE AI FLOW
@@ -13,8 +13,8 @@ PANDUAN & DAFTAR PROMPT GOOGLE AI FLOW — KIMIABILL STUDIO (2026-12-20)
 
 3) LETAK FILE PROMPT MINGGUAN
    - Langsung di badan email ini (lihat bagian #5 di bawah)
-   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1bntWRRcz8eoFFtuNV4NyHamvK7prHExO/view?usp=drivesdk)
-   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-12-20.txt
+   - Google Drive : Kimiabill_Studio / Flow_Clip_Bank / PROMPT_GOOGLE_FLOW_TERBARU.txt (https://drive.google.com/file/d/1_TsfuQnYJBbq8iSR7UcFD6mRzM_-95ZS/view?usp=drivesdk)
+   - GitHub Repo  : data/FLOW_PROMPTS_LATEST.txt & data/weekly_audits/FLOW_PROMPTS_2026-12-27.txt
 
 4) CEK SISA KREDIT & PERENCANAAN PENGGUNAAN
    Agent tidak dapat membaca sisa kredit Google Flow secara otomatis karena tidak ada API saldo akun Google One/Flow.
@@ -27,39 +27,39 @@ Opsional: isi angka sisa kredit di GitHub Repo Variable `FLOW_CREDITS_REMAINING`
 
 5) DAFTAR PROMPT SIAP SALIN KE GOOGLE AI FLOW (PILIHAN SAJA, TIDAK SEMUANYA)
 --------------------------------------------------------------------
-[1] Senin 12:00 WIB (DAPUR) | Topik: Kenapa Iris Bawang Bikin Nangis?
-    Simpan di Drive sebagai : bawang_gas_airmata.mp4
+[1] Senin 12:00 WIB (DAPUR) | Topik: Kenapa Ragi Bikin Adonan Mengembang
+    Simpan di Drive sebagai : ragi_co2_makro.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi makro pelepasan gas syn-propanethial-S-oxide dari sel bawang ke mata.
+    Kenapa pakai Flow       : Visual mikroskopis ragi menghasilkan gas CO2 di sela serat gluten butuh detail tinggi.
     PROMPT (Copy-Paste)     :
-    Macro 9:16 vertical shot of red onion cellular level slicing, microscopic chemical vapor releasing transparent gas particles, hyper-realistic, 4k resolution, no text, no watermark
+    Macro close-up vertical 9:16 footage, microscopic view of active yeast cells feeding on sugar bubbles expanding, releasing carbon dioxide gas into elastic gluten network, dark laboratory lighting with soft ambient blue micro-particles, 8k resolution photorealistic, no text.
 
-[2] Selasa 12:00 WIB (DAPUR) | Topik: Ragi Bikin Roti Empuk Berongga
-    Simpan di Drive sebagai : ragi_roti_co2.mp4
+[2] Selasa 12:00 WIB (DAPUR) | Topik: Kenapa Teh Berubah Warna Asam
+    Simpan di Drive sebagai : teh_asam_sitrat.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Animasi mikroskopis ragi makan gula melepas gelembung CO2 dalam jaringan gluten.
+    Kenapa pakai Flow       : Perubahan warna larutan teh saat ditetesi asam sitrat secara makro estetik.
     PROMPT (Copy-Paste)     :
-    Microscopic 9:16 vertical close-up of Saccharomyces cerevisiae yeast cells fermenting dough, releasing glowing carbon dioxide bubbles trapped inside elastic gluten strands, scientific animation, photorealistic, 4k
+    Vertical 9:16 macro shot, amber tea liquid in a clear glass flask, a single drop of citric juice hits the surface creating a swirling wave of bright yellow color change, cinematic studio lighting, subtle vignette, floating dust particles, 8k hyper-detailed.
 
-[3] Rabu 12:00 WIB (DAPUR) | Topik: Teh Berubah Terang Ditetesi Jeruk
-    Simpan di Drive sebagai : teh_jeruk_ph.mp4
+[3] Kamis 19:00 WIB (REGULER) | Topik: Racun Saraf Lumpuhkan Otot Seketika
+    Simpan di Drive sebagai : sinapsis_saraf_toksin.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Reaksi kimia perubahan warna polifenol teh saat terkena asam sitrat secara makro.
+    Kenapa pakai Flow       : Ilustrasi sinapsis saraf dan blokade toksin pada reseptor otot memerlukan grafik canggih.
     PROMPT (Copy-Paste)     :
-    Macro 9:16 vertical shot of a clear droplet of lemon juice falling into amber black tea, immediate chemical color shift reaction from dark brown to bright golden yellow, slow motion, studio lighting, photorealistic
+    Vertical 9:16 3D medical animation, human neuronal synapse firing, glowing electrical impulses blocked by dark toxic protein molecules, microscopic cellular level, dark background with neon blue and purple ambient glow, cinematic camera movement, 8k.
 
-[4] Sabtu 19:00 WIB (KARAT) | Topik: Biopolimer Alami Pelindung Dinding Sel
+[4] Sabtu 19:00 WIB (KARAT) | Topik: Biopolimer Alami Lindungi Sel Ekstrem
     Simpan di Drive sebagai : biopolimer_sel_pelindung.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visual riset biopolimer pelindung sel kompleks yang sulit dicari stok videonya.
+    Kenapa pakai Flow       : Struktur biopolimer alami sel di suhu ekstrem sulit dicari di stock footage gratis.
     PROMPT (Copy-Paste)     :
-    Scientific 9:16 vertical animation of natural biopolymer molecular chains interlocking to protect cellular walls against external stress, glowing biochemical bonds, high-end microscopic lab render, 4k
+    Vertical 9:16 scientific visualization, resilient natural biopolymer matrix forming a protective nano-shield around a biological cell wall under extreme thermal heat, glowing golden trails, holographic effect, dark atmospheric background, photorealistic 8k.
 
-[5] Minggu 19:00 WIB (KARAT) | Topik: Mekanisme Metabolisme Tidur Ekstrem
-    Simpan di Drive sebagai : metabolisme_tidur_suhu.mp4
+[5] Minggu 19:00 WIB (KARAT) | Topik: Material Hibrida Tahan Suhu Ekstrem
+    Simpan di Drive sebagai : material_hibrida_tahan_panas.mp4
     Model & estimasi kredit : Omni Flash 1.2 (720p, ~18-24 cr) (~20 cr)
-    Kenapa pakai Flow       : Visualisasi fusi saraf otak dan metabolisme tubuh manusia merespon perubahan suhu.
+    Kenapa pakai Flow       : Simulasi hibrida material tahan api dengan struktur atomik kompleks.
     PROMPT (Copy-Paste)     :
-    Medical 9:16 vertical simulation of human brain neural pathways during deep sleep cycle, thermal heat signatures shifting softly, intricate biological metabolism visualization, hyper-detailed, cinematic 4k
+    Vertical 9:16 macro shot, futuristic hybrid composite material enduring intense thermal blowtorch flame without melting, glowing atomic crystal lattice structure visible underneath, sparks flying, cinematic dark studio lighting, 8k.
 
 -- Kimiabill Studio Automated Planner

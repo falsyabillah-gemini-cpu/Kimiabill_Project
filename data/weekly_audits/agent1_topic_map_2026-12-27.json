@@ -1,0 +1,163 @@
+{
+  "next_week_topic_map": [
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Ragi Bikin Adonan Mengembang",
+      "rationale": "Prioritas kitchen chemistry kandidat biologi dapur harian."
+    },
+    {
+      "day_label": "Senin",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "kimia",
+      "planned_topic": "Logam Beracun Menipu Sel Tubuh",
+      "rationale": "Isi gap disiplin kimia & ikuti pola manusia tragis."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Teh Berubah Warna Asam",
+      "rationale": "Eksplorasi indikator pH alami dari kitchen chemistry."
+    },
+    {
+      "day_label": "Selasa",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "fisika",
+      "planned_topic": "Tekanan Udara Hancurkan Kaleng Besi",
+      "rationale": "Isi disiplin fisika dengan visual demonstrasi ekstrem."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Rahasia Es Batu Bening Kaca",
+      "rationale": "Kandidat fisika dapur mengatasi gelembung udara."
+    },
+    {
+      "day_label": "Rabu",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "biologi",
+      "planned_topic": "Bakteri Usus Kendalikan Suasana Hati",
+      "rationale": "Isi disiplin biologi dengan tema kesehatan tubuh."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Kenapa Seduh Kopi Air Panas",
+      "rationale": "Kandidat kimia dapur soal energi kinetik molekul."
+    },
+    {
+      "day_label": "Kamis",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "medisinal",
+      "planned_topic": "Racun Saraf Lumpuhkan Otot Seketika",
+      "rationale": "Mendominasi views tinggi lewat topik medisinal."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "biologi",
+      "planned_topic": "Kenapa Iris Bawang Bikin Menangis",
+      "rationale": "Fenomena dapur klasik pelepasan gas sin-propanetial-S-oksida."
+    },
+    {
+      "day_label": "Jumat",
+      "slot_time_wib": "19:00",
+      "section": "REGULER",
+      "discipline": "matematika",
+      "planned_topic": "Pola Fraktal Rumuskan Jantung Manusia",
+      "rationale": "Isi disiplin matematika dengan aplikasi tubuh nyata."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "kimia",
+      "planned_topic": "Karamelisasi Gula Ubah Rasa Makanan",
+      "rationale": "Eksplorasi kimia pemanasan sukrosa di dapur."
+    },
+    {
+      "day_label": "Sabtu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "biologi",
+      "planned_topic": "Biopolimer Alami Lindungi Sel Ekstrem",
+      "rationale": "Riset jurnal biopolimer pelindung sel alami."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "12:00",
+      "section": "DAPUR",
+      "discipline": "fisika",
+      "planned_topic": "Kenapa Minyak Panas Meletup Air",
+      "rationale": "Fenomena titik didih minyak vs air di wajan."
+    },
+    {
+      "day_label": "Minggu",
+      "slot_time_wib": "19:00",
+      "section": "KARAT",
+      "discipline": "kimia",
+      "planned_topic": "Material Hibrida Tahan Suhu Ekstrem",
+      "rationale": "Riset material hibrida tahan panas terbaru."
+    }
+  ],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Ragi Bikin Adonan Mengembang",
+      "suggested_filename": "ragi_co2_makro.mp4",
+      "why_flow_needed": "Visual mikroskopis ragi menghasilkan gas CO2 di sela serat gluten butuh detail tinggi.",
+      "flow_prompt_en": "Macro close-up vertical 9:16 footage, microscopic view of active yeast cells feeding on sugar bubbles expanding, releasing carbon dioxide gas into elastic gluten network, dark laboratory lighting with soft ambient blue micro-particles, 8k resolution photorealistic, no text.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Teh Berubah Warna Asam",
+      "suggested_filename": "teh_asam_sitrat.mp4",
+      "why_flow_needed": "Perubahan warna larutan teh saat ditetesi asam sitrat secara makro estetik.",
+      "flow_prompt_en": "Vertical 9:16 macro shot, amber tea liquid in a clear glass flask, a single drop of citric juice hits the surface creating a swirling wave of bright yellow color change, cinematic studio lighting, subtle vignette, floating dust particles, 8k hyper-detailed.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Kamis 19:00 WIB (REGULER)",
+      "topic_title": "Racun Saraf Lumpuhkan Otot Seketika",
+      "suggested_filename": "sinapsis_saraf_toksin.mp4",
+      "why_flow_needed": "Ilustrasi sinapsis saraf dan blokade toksin pada reseptor otot memerlukan grafik canggih.",
+      "flow_prompt_en": "Vertical 9:16 3D medical animation, human neuronal synapse firing, glowing electrical impulses blocked by dark toxic protein molecules, microscopic cellular level, dark background with neon blue and purple ambient glow, cinematic camera movement, 8k.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Lindungi Sel Ekstrem",
+      "suggested_filename": "biopolimer_sel_pelindung.mp4",
+      "why_flow_needed": "Struktur biopolimer alami sel di suhu ekstrem sulit dicari di stock footage gratis.",
+      "flow_prompt_en": "Vertical 9:16 scientific visualization, resilient natural biopolymer matrix forming a protective nano-shield around a biological cell wall under extreme thermal heat, glowing golden trails, holographic effect, dark atmospheric background, photorealistic 8k.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Material Hibrida Tahan Suhu Ekstrem",
+      "suggested_filename": "material_hibrida_tahan_panas.mp4",
+      "why_flow_needed": "Simulasi hibrida material tahan api dengan struktur atomik kompleks.",
+      "flow_prompt_en": "Vertical 9:16 macro shot, futuristic hybrid composite material enduring intense thermal blowtorch flame without melting, glowing atomic crystal lattice structure visible underneath, sparks flying, cinematic dark studio lighting, 8k.",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ]
+}

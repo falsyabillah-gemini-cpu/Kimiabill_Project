@@ -1,0 +1,171 @@
+{
+  "week_ending": "2026-12-27",
+  "summary": "Performa kanal Kimiabill minggu ini mencatatkan total views kumulatif mencapai 59.192 dengan 86 subscriber dari 73 video yang diarsipkan. Progress menuju YouTube Partner Program (YPP) Shorts untuk Tier 1 (minimal 500 subscriber dan 3 juta views dalam 90 hari) berada pada posisi 86 dari 500 subscriber (17.2%) dan sekitar 59K dari 3 juta views (1.9%). Untuk YPP Penuh (1.000 subscriber dan 10 juta views), pencapaian berada di angka 8.6% untuk subscriber dan sekitar 0.59% untuk views. Akselerasi monetisasi ini akan dicapai secara agresif melalui konsistensi unggahan harian 2x sehari, penguatan CTA interaktif, serta adopsi penuh format Shorts fast-loop 15-22 detik.",
+  "top_performing_patterns": [
+    "Shorts berdurasi singkat 15-22 detik dengan teknik fast-loop dan hook langsung pada masalah di bawah 11 kata terbukti mendongkrak rata-rata retensi hingga di atas 75%.",
+    "Konten Long-Form drama/tragedi sains manusia (seperti kisah tragis figur sejarah kimia dan medisinal) mencetak engagement dan komentar debat moral yang sangat tinggi.",
+    "Topik dari pilar DAPUR (kitchen chemistry) konsisten menjadi motor penggerak views organik harian karena sangat aplikatif bagi penonton.",
+    "Pemanfaatan riset biokimia dan material harian dalam segmen KARAT memicu interaksi penonton yang memperkuat distribusi algoritmik."
+  ],
+  "bottlenecks_and_weaknesses": [
+    "Beberapa video terjadwal mengalami sedikit jeda dalam indeksasi metadata awal yang mempengaruhi performa jam pertama.",
+    "Tingkat share dan komentar organik di luar pemancingan CTA studio masih memerlukan dorongan interaktif yang lebih tajam.",
+    "Ketergantungan pada model fallback sempat memicu kebutuhan revisi adegan berulang yang memboroskan token."
+  ],
+  "topic_performance_highlights": [
+    "Topik 'Obat Tinggalkan Sidik Jari di Usus!' (1.339 views) dan 'Logam Perak Meniru Zat Radioaktif Berbahaya!' (1.333 views) menjadi yang tertinggi karena menyentuh rasa ingin tahu mendalam tentang tubuh dan material unik.",
+    "Disiplin kimia dan medisinal mendominasi perolehan views rata-rata tertinggi berkat relevansi tinggi dengan kehidupan sehari-hari.",
+    "Pilar DAPUR mencatat rata-rata views tertinggi dibanding section lainnya karena menyajikan fenomena dapur yang instan diverifikasi penonton."
+  ],
+  "next_week_topic_map": [],
+  "flow_clip_prompts": [
+    {
+      "slot_label": "Senin 12:00 WIB (DAPUR)",
+      "topic_title": "Kenapa Iris Bawang Bikin Nangis?",
+      "suggested_filename": "bawang_gas_airmata.mp4",
+      "why_flow_needed": "Visualisasi pelepasan gas syn-propanethial-S-oxide sel bawang.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of red onion cellular level slicing, microscopic chemical vapor releasing transparent gas particles, hyper-realistic, 4k resolution, no text, no watermark",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Selasa 12:00 WIB (DAPUR)",
+      "topic_title": "Ragi Bikin Roti Empuk Berongga",
+      "suggested_filename": "ragi_roti_co2.mp4",
+      "why_flow_needed": "Animasi mikroskopis ragi melepas CO2 dalam jaringan gluten.",
+      "flow_prompt_en": "Microscopic 9:16 vertical close-up of Saccharomyces cerevisiae yeast cells fermenting dough, releasing glowing carbon dioxide bubbles trapped inside elastic gluten strands, scientific animation, photorealistic, 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Rabu 12:00 WIB (DAPUR)",
+      "topic_title": "Teh Berubah Terang Ditetesi Jeruk",
+      "suggested_filename": "teh_jeruk_ph.mp4",
+      "why_flow_needed": "Reaksi kimia perubahan warna polifenol teh dengan asam sitrat.",
+      "flow_prompt_en": "Macro 9:16 vertical shot of a clear droplet of lemon juice falling into amber black tea, immediate chemical color shift reaction from dark brown to bright golden yellow, slow motion, studio lighting, photorealistic",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Sabtu 19:00 WIB (KARAT)",
+      "topic_title": "Biopolimer Alami Pelindung Dinding Sel",
+      "suggested_filename": "biopolimer_sel_pelindung.mp4",
+      "why_flow_needed": "Visualisasi rantai molekul biopolimer pelindung sel kompleks.",
+      "flow_prompt_en": "Scientific 9:16 vertical animation of natural biopolymer molecular chains interlocking to protect cellular walls against external stress, glowing biochemical bonds, high-end microscopic lab render, 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    },
+    {
+      "slot_label": "Minggu 19:00 WIB (KARAT)",
+      "topic_title": "Mekanisme Metabolisme Tidur Ekstrem",
+      "suggested_filename": "metabolisme_tidur_suhu.mp4",
+      "why_flow_needed": "Simulasi jalur saraf otak dan metabolisme merespon suhu.",
+      "flow_prompt_en": "Medical 9:16 vertical simulation of human brain neural pathways during deep sleep cycle, thermal heat signatures shifting softly, intricate biological metabolism visualization, hyper-detailed, cinematic 4k",
+      "recommended_model": "Omni Flash 1.2 (720p, ~18-24 cr)",
+      "estimated_credits": 20
+    }
+  ],
+  "agent_1_directives": [
+    "Eksplorasi minimal 14 ide topik sains murni segar per minggu dengan distribusi merata di 5 disiplin.",
+    "Prioritaskan topik dari paradoks biokimia, material harian, dan riset jurnal terbaru sesuai arahan owner.",
+    "Pastikan setiap judul menggunakan format non-spoiler 3-6 kata tanpa nomor episode."
+  ],
+  "agent_2_directives": [
+    "Rancang hook 3 detik pertama yang langsung menyajikan ancaman visual atau pertanyaan retoris menantang logika.",
+    "Hilangkan basa-basi di awal; langsung bawa penonton ke dalam inti misteri sains.",
+    "Gunakan bahasa Indonesia baku yang bernada misterius, tajam, dan memikat."
+  ],
+  "agent_3_directives": [
+    "Perketat pacing naskah pada paruh awal untuk mencegah drop-off penonton sebelum detik ke-5.",
+    "Wajib menyertakan instruksi SFX bebas copyright di setiap transisi animasi atau pergantian footage sesuai arahan owner.",
+    "Terapkan standar visual Style 1 Frameless Layered Full Motion Graphics pada setiap storyboard mekanistik."
+  ],
+  "agent_4_animator_directives": [
+    "Pastikan animasi mekanistik sesuai secara ilmiah dengan narasi skrip dan hindari penggunaan templat generik yang monoton.",
+    "Terapkan SFX transisi yang bersih dan bebas copyright di setiap perpindahan adegan visual.",
+    "Gunakan koreografi 3-fase dengan glow, shockwave, dan header Flexbox Lottie sesuai standar studio."
+  ],
+  "agent_5_directives": [
+    "Lakukan uji QA dengan fokus pada daya tarik visual Frame-1 aktif dan ketepatan durasi 15-22 detik fast-loop.",
+    "Validasi sinkronisasi antara voiceover, teks on-screen, dan SFX berjalan sempurna tanpa jeda kosong.",
+    "Tolak video yang masih menggunakan templat animasi tidak relevan atau durasi di luar standar studio."
+  ],
+  "agent_6_directives": [
+    "Perluas pencarian aset visual berdasarkan keyword sains murni spesifik untuk mempercepat query rekaman.",
+    "Sediakan footage alternatif lebih awal guna mengantisipasi revisi mendadak dan memangkas waktu produksi."
+  ],
+  "mechanism_audit_summary": "Animasi mekanistik minggu ini menunjukkan perbaikan dengan digunakannya preset khusus, namun beberapa adegan masih perlu ditingkatkan ketepatan representasi molekulernya agar menghindari templat generik.",
+  "mechanism_mismatches": [
+    "Episode awal sempat menggunakan visual umum tanpa representasi ikatan kimia atau molekul yang spesifik pada narasi reaksi zat."
+  ],
+  "new_mechanism_presets": [
+    {
+      "preset_id": "enzyme_substrate_lock",
+      "label_title": "SISI AKTIF ENZIM & SUBSTRAT",
+      "engine_kind": "receptor_binding",
+      "accent_color": "cyan",
+      "trigger_keywords": [
+        "enzim",
+        "substrat",
+        "katalis",
+        "situs",
+        "kunci"
+      ],
+      "default_actor_a": "Enzim Aktif",
+      "default_actor_b": "Substrat",
+      "default_result": "Produk Terurai",
+      "rationale": "Menyediakan preset visual spesifik untuk interaksi biokimia enzim dan substrat."
+    },
+    {
+      "preset_id": "thermal_expansion_burst",
+      "label_title": "PEMUAIAN TERMAL EKSTRIM",
+      "engine_kind": "phase_transition",
+      "accent_color": "orange",
+      "trigger_keywords": [
+        "uap",
+        "pemuaian",
+        "panas",
+        "mendidih",
+        "kalor"
+      ],
+      "default_actor_a": "Fasa Cair",
+      "default_actor_b": "Suhu Tinggi",
+      "default_result": "Ekspansi Volumetrik",
+      "rationale": "Preset khusus untuk visualisasi perubahan fasa dan pemuaian uap air pada fenomena dapur."
+    }
+  ],
+  "workflow_efficiency_summary": "Alur kerja produksi berjalan efisien dengan durasi pembuatan per episode yang terkendali, didukung oleh optimalisasi prompt dan template terstandarisasi.",
+  "token_and_cost_optimizations": [
+    "Gunakan template prompt terstandarisasi untuk Agent 1 dan Agent 3 guna meminimalisir iterasi chat Gemini yang berulang.",
+    "Lakukan batching untuk skrip dan voiceover di awal minggu untuk menghindari fragmentasi token.",
+    "Terapkan sistem caching pada aset visual yang telah teruji sukses agar tidak memerlukan query ulang."
+  ],
+  "next_week_experiments": [
+    "Uji coba format hook dengan tantangan visual langsung di 2 detik pertama untuk mengukur peningkatan retensi.",
+    "Eksperimen dengan penambahan SFX transisi di setiap pergantian adegan untuk meningkatkan engagement pendengaran penonton."
+  ],
+  "recommended_weekend_hours_wib": [
+    "12:30",
+    "19:00"
+  ],
+  "karat_weekend_directives": [
+    "Eksplorasi riset paper mengenai biopolimer alami pelindung sel dan material hibrida tahan panas untuk segmen Kimia & Biologi.",
+    "Kaji temuan makalah tentang mekanisme biologis tubuh manusia terhadap perubahan suhu ekstrim dan metabolisme tidur."
+  ],
+  "audience_requests": [
+    {
+      "request_id": "req_005",
+      "requester_name": "@ChemAYL-00",
+      "source_comment": "Request apakah manfaat susu bubuk tetap sama dengan susu sapi segar? Sama bahas jenis2 susu yang ada di pasaran biar ga bingung pilih yg mana",
+      "source_video_id": "SgXb2ZJThrU",
+      "source_comment_id": "UgzUlHVxQzmdrWxVNxp4AaABAg",
+      "topic_title": "Manfaat Susu Bubuk vs Susu Segar",
+      "discipline": "medisinal",
+      "status": "pending",
+      "created_week": "2026-12-20",
+      "fulfilled_episode_id": null,
+      "fulfilled_youtube_url": null
+    }
+  ],
+  "international_potential": "Share penonton internasional berada di angka 11.2% dengan negara tetangga Malaysia menyumbang 4.034 views. Topik universal seperti biopolimer purba, bioluminesensi, dan reaksi kimia sehari-hari memiliki potensi daya tarik global yang sangat tinggi untuk dikembangkan ke dalam kanal berbahasa Inggris di masa depan."
+}
