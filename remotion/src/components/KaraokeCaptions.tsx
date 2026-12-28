@@ -79,7 +79,7 @@ export const KaraokeCaptions: React.FC<Props> = ({
   const pop = spring({
     frame: enterFrame,
     fps,
-    config: { damping: 14, stiffness: 220, mass: 0.45 },
+    config: { damping: 24, stiffness: 180, mass: 0.65 },
   });
 
   const fontSize = Math.max(46, Math.round(1080 * Math.min(0.06, Math.max(0.048, fontSizeRatio))));
@@ -95,7 +95,7 @@ export const KaraokeCaptions: React.FC<Props> = ({
         justifyContent: "center",
         alignItems: "center",
         pointerEvents: "none",
-        transform: `scale(${0.92 + 0.08 * pop})`,
+        transform: `scale(${0.96 + 0.04 * pop})`,
       }}
     >
       <div
@@ -123,8 +123,7 @@ export const KaraokeCaptions: React.FC<Props> = ({
                 color: isSpoken ? "#FFD633" : isPassed ? "#FFFFFF" : "#E2E8F0",
                 textShadow:
                   "0 4px 0 #090D18, -2px -2px 0 #090D18, 2px -2px 0 #090D18, -2px 2px 0 #090D18, 2px 2px 0 #090D18",
-                transform: isSpoken ? "scale(1.08)" : "scale(1)",
-                margin: isSpoken ? "0 3px" : "0",
+                transform: isSpoken ? "scale(1.04)" : "scale(1)",
                 display: "inline-block",
               }}
             >

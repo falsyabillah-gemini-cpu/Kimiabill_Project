@@ -133,20 +133,18 @@ export const ScientificMechanismCard: React.FC<Props> = ({
   // Phase 1 (0 - 24%): elements spring in & connector paths self-draw
   // Phase 2 (16% - 82%): projectiles/waves/reactions fire with trails, shockwaves & sparks
   // Phase 3 (68% - 100%): result payoff locks in with glow
-  const enter = spring({ frame, fps, config: { damping: 13, stiffness: 135, mass: 0.7 } });
-  const enterB = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 13, stiffness: 130, mass: 0.7 } });
+  const enter = spring({ frame, fps, config: { damping: 24, stiffness: 120, mass: 0.9 } });
+  const enterB = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 24, stiffness: 115, mass: 0.9 } });
   const drawPath = clamp01(interpolate(p, [0.05, 0.28], [0, 1]));
   const reactionP = clamp01(interpolate(p, [0.22, 0.85], [0, 1]));
   const payoffSpring = spring({
     frame: Math.max(0, frame - Math.round(durF * 0.58)),
     fps,
-    config: { damping: 12, stiffness: 150, mass: 0.65 },
+    config: { damping: 24, stiffness: 130, mass: 0.85 },
   });
 
-  // Subtle impact shake on high-energy peaks
-  const shakeEnv =
-    (p > 0.34 && p < 0.42 ? Math.sin((p - 0.34) * 200) * 5.5 : 0) +
-    (p > 0.56 && p < 0.64 ? Math.sin((p - 0.56) * 220) * 6.5 : 0);
+  // Zero camera shake so scientific diagrams stay crisp and comfortable to watch
+  const shakeEnv = 0;
 
   const svgW = 880;
   const svgH = isFull ? 580 : 540;

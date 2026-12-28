@@ -171,11 +171,62 @@ def render_remotion_hybrid_science_video(
     for m_key, m_file in _mascot_file_map(mascots_path, use_mascot).items():
         mascot_rels[m_key] = reg_file(f"mascot_{m_key}", m_file)
 
-    seg_rels: list[tuple[int, str]] = []
+    def _prepare_cfr_footage(
+        src: Path,
+        dst: Path,
+        start_offset: float,
+        dur_sec: float,
+    ) -> tuple[Path, float]:
+        """Pre-normalize stock B-roll to exact target CFR fps & dimensions to prevent 24/25fps judder."""
+        try:
+            clip_dur = max(1.5, float(dur_sec or 4.0) + 1.2)
+            cmd_norm = ["ffmpeg", "-y", "-v", "error"]
+            if start_offset and start_offset > 0.05:
+                cmd_norm += ["-ss", f"{float(start_offset):.3f}"]
+            cmd_norm += [
+                "-stream_loop",
+                "-1",
+                "-i",
+                str(src),
+                "-t",
+                f"{clip_dur:.3f}",
+                "-vf",
+                f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,crop={width}:{height},setsar=1",
+                "-r",
+                str(fps),
+                "-vsync",
+                "cfr",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "18",
+                "-pix_fmt",
+                "yuv420p",
+                "-an",
+                "-movflags",
+                "+faststart",
+                str(dst),
+            ]
+            r = subprocess.run(cmd_norm, capture_output=True, text=True, timeout=45)
+            if r.returncode == 0 and dst.exists() and dst.stat().st_size > 10_000:
+                return dst, 0.0
+        except Exception:
+            pass
+        return src, float(start_offset or 0.0)
+
+    seg_rels: list[tuple[int, str, float]] = []
     for idx, seg in enumerate(plan.segments):
         fp = Path(seg.footage_path)
-        rel = reg_file(f"scene_{idx}_{seg.scene_id}", fp) if fp.exists() else ""
-        seg_rels.append((idx, rel))
+        eff_offset = float(seg.footage_start_offset or 0.0)
+        if fp.exists() and seg.visual_mode != "remotion_full_science":
+            cfr_path = seg_dir / f"cfr_scene_{idx}_{seg.scene_id}.mp4"
+            norm_fp, eff_offset = _prepare_cfr_footage(fp, cfr_path, eff_offset, seg.duration_sec)
+            rel = reg_file(f"scene_{idx}_{seg.scene_id}", norm_fp)
+        else:
+            rel = reg_file(f"scene_{idx}_{seg.scene_id}", fp) if fp.exists() else ""
+        seg_rels.append((idx, rel, eff_offset))
 
     handler = partial(_RangeMediaHandler, media_map=media_map)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -208,7 +259,7 @@ def render_remotion_hybrid_science_video(
                     "end_sec": seg.end_sec,
                     "duration_sec": seg.duration_sec,
                     "footage_url": f"{url_base}{rel}" if rel else "",
-                    "footage_start_offset": seg.footage_start_offset,
+                    "footage_start_offset": eff_off,
                     "footage_source": seg.footage_source,
                     "visual_mode": seg.visual_mode,
                     "narration": seg.narration,
@@ -216,7 +267,7 @@ def render_remotion_hybrid_science_video(
                     "mechanism": seg.mechanism.model_dump() if seg.mechanism else None,
                     "motion": seg.motion,
                 }
-                for seg, (_, rel) in zip(plan.segments, seg_rels)
+                for seg, (_, rel, eff_off) in zip(plan.segments, seg_rels)
             ],
         }
 

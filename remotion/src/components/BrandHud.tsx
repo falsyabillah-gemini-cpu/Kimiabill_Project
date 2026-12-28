@@ -27,13 +27,15 @@ export const HookTitleBanner: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  // Clean 0-3.2s bold kinetic typography + Lottie shockwave inside safe zone (left >= 64, right >= 148)
-  const enter = spring({ frame, fps, config: { damping: 12, stiffness: 220 } });
-  const accentSweep = interpolate(frame, [0, Math.max(1, Math.round(0.9 * fps))], [0, 1], {
+  // Clean 0-3.2s bold typography inside safe zone (left >= 64, right >= 148) with auto-fit fontSize
+  const enter = spring({ frame, fps, config: { damping: 24, stiffness: 140, mass: 0.85 } });
+  const accentSweep = interpolate(frame, [0, Math.max(1, Math.round(0.8 * fps))], [0, 1], {
     extrapolateRight: "clamp",
   });
   const fadeOut = t > 2.7 ? interpolate(t, [2.7, 3.2], [1, 0], { extrapolateRight: "clamp" }) : 1;
   if (fadeOut <= 0.02 || !title) return null;
+
+  const titleFontSize = title.length > 38 ? 27 : title.length > 30 ? 31 : title.length > 22 ? 35 : 39;
 
   return (
     <div
@@ -41,11 +43,10 @@ export const HookTitleBanner: React.FC<{
         position: "absolute",
         left: 64,
         right: 148,
-        top: 460,
+        top: 440,
         opacity: fadeOut,
-        transform: `translateY(${interpolate(enter, [0, 1], [14, 0])}px) scale(${interpolate(enter, [0, 1], [0.96, 1.0])})`,
+        transform: `translateY(${interpolate(enter, [0, 1], [10, 0])}px)`,
         background: "rgba(8, 13, 24, 0.88)",
-        backdropFilter: "blur(8px)",
         border: "1.5px solid rgba(255, 214, 51, 0.45)",
         borderLeft: "8px solid #FFD633",
         borderRadius: 16,
@@ -53,21 +54,22 @@ export const HookTitleBanner: React.FC<{
         boxShadow: "0 16px 36px rgba(0, 0, 0, 0.62)",
         textAlign: "left",
         pointerEvents: "none",
-        overflow: "hidden",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <div style={{ width: 54, height: 54, flexShrink: 0 }}>
-          <Lottie animationData={hookPulseData} style={{ width: 54, height: 54 }} loop />
+        <div style={{ width: 48, height: 48, flexShrink: 0 }}>
+          <Lottie animationData={hookPulseData} style={{ width: 48, height: 48 }} loop />
         </div>
         <div
           style={{
             color: "#FFFFFF",
-            fontSize: 40,
+            fontSize: titleFontSize,
             fontWeight: 900,
-            lineHeight: 1.15,
-            letterSpacing: -0.35,
+            lineHeight: 1.18,
+            letterSpacing: -0.25,
             textShadow: "0 2px 8px rgba(0,0,0,0.45)",
+            overflowWrap: "break-word",
+            wordBreak: "normal",
           }}
         >
           {title}
