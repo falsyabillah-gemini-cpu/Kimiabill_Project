@@ -2,13 +2,6 @@
   "rejected_urls": [],
   "approved_clips": [
     {
-      "download_url": "https://cdn.pixabay.com/video/2019/02/23/21617-319452308_medium.mp4",
-      "page_url": "https://pixabay.com/videos/id-21617/",
-      "source": "pixabay",
-      "title": "Pixabay #21617 - red, blood, health, circulation, cell, microscopic, vein, body,",
-      "query": "heated polymer structure microscopic"
-    },
-    {
       "download_url": "https://cdn.pixabay.com/video/2024/07/07/219972_medium.mp4",
       "page_url": "https://pixabay.com/videos/id-219972/",
       "source": "pixabay",
@@ -49,6 +42,27 @@
       "source": "pixabay",
       "title": "Pixabay #257092 - water, close-up, drip, drop, faucet, tap, ecology, economy, br",
       "query": "liquid metal drop macro"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2024/07/14/221199_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-221199/",
+      "source": "pixabay",
+      "title": "Pixabay #221199 - fish, fried-fish, frying, cooking, frying-pan, hot-oil, bubbli",
+      "query": "hot oil bubbling"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2019/02/23/21617-319452308_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-21617/",
+      "source": "pixabay",
+      "title": "Pixabay #21617 - red, blood, health, circulation, cell, microscopic, vein, body,",
+      "query": "microscopic polymer particles"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2021/03/30/69536-531102368_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-69536/",
+      "source": "pixabay",
+      "title": "Pixabay #69536 - olive, green olive, stuffed olive, jar, glass jar, brine, pickl",
+      "query": "glass food container"
     }
   ]
 }
