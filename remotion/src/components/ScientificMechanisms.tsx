@@ -677,31 +677,186 @@ export const ScientificMechanismCard: React.FC<Props> = ({
       case "molecular_reaction":
       case "process_flow":
       default: {
+        const ctxText = `${mechanism.title} ${mechanism.actor_a} ${mechanism.actor_b} ${mechanism.result} ${mechanism.caption || ""} ${mechanism.mechanism_note || ""}`.toLowerCase();
+        const isBioAccumulation =
+          /(usus|pencernaan|jaringan|sel\b|mukosa|lambung|villi|organ|paru|darah|mikroplastik|microplastic|plastik|endap|akumulasi|menumpuk|gut|intestin|tissue|cell|blood|deposit|accumulat|toxin|racun)/.test(
+            ctxText
+          );
+
+        if (isBioAccumulation) {
+          // Anatomical cross-section: intestinal villi lining + lumen flow + jagged microplastic/toxin fragments embedding & accumulating
+          const villiCount = 7;
+          const baseY = cy + 168;
+          const crestY = cy + 36;
+          const leftEdge = 70;
+          const rightEdge = svgW - 70;
+          const segW = (rightEdge - leftEdge) / villiCount;
+
+          // Build smooth continuous finger-like villi wave path along bottom wall
+          let villiPath = `M ${leftEdge} ${baseY + 55} L ${leftEdge} ${baseY - 35}`;
+          for (let i = 0; i < villiCount; i++) {
+            const x0 = leftEdge + i * segW;
+            const xm = x0 + segW * 0.5;
+            const x1 = x0 + segW;
+            const tipY = crestY + (i % 2 === 0 ? -8 : 8);
+            villiPath += ` C ${x0 + segW * 0.14} ${baseY - 40}, ${xm - segW * 0.24} ${tipY}, ${xm} ${tipY}`;
+            villiPath += ` C ${xm + segW * 0.24} ${tipY}, ${x1 - segW * 0.14} ${baseY - 40}, ${x1} ${baseY - 35}`;
+          }
+          villiPath += ` L ${rightEdge} ${baseY + 55} Z`;
+
+          // Jagged microplastic/particle shards descending from lumen & lodging into villi crevices
+          const shards = [
+            { id: 0, sx: 145, sy: 52, tx: 175, ty: cy + 68, rot: 22, delay: 0.04, size: 13, color: "#FFD633" },
+            { id: 1, sx: 265, sy: 38, tx: 278, ty: cy + 98, rot: -35, delay: 0.10, size: 15, color: "#FF842A" },
+            { id: 2, sx: 380, sy: 60, tx: 388, ty: cy + 72, rot: 48, delay: 0.16, size: 12, color: "#38D9FF" },
+            { id: 3, sx: 495, sy: 44, tx: 492, ty: cy + 108, rot: -18, delay: 0.22, size: 16, color: "#FF5C77" },
+            { id: 4, sx: 610, sy: 55, tx: 598, ty: cy + 76, rot: 64, delay: 0.28, size: 13, color: "#FFD633" },
+            { id: 5, sx: 725, sy: 42, tx: 702, ty: cy + 102, rot: -52, delay: 0.34, size: 14, color: "#FF842A" },
+            { id: 6, sx: 330, sy: 32, tx: 342, ty: cy + 132, rot: 15, delay: 0.40, size: 11, color: "#FF5C77" },
+            { id: 7, sx: 550, sy: 36, tx: 545, ty: cy + 136, rot: -28, delay: 0.46, size: 12, color: "#FFD633" },
+            { id: 8, sx: 440, sy: 48, tx: 442, ty: cy + 124, rot: 38, delay: 0.52, size: 14, color: "#38D9FF" },
+          ];
+
+          const depositGlow = clamp01(interpolate(p, [0.55, 0.92], [0, 1]));
+
+          return (
+            <g>
+              {/* Soft translucent lumen flow lines at top */}
+              {[0, 1, 2].map((li) => (
+                <path
+                  key={li}
+                  d={`M ${leftEdge + 20} ${74 + li * 34} Q ${cx} ${58 + li * 34}, ${rightEdge - 20} ${74 + li * 34}`}
+                  fill="none"
+                  stroke="rgba(124, 240, 255, 0.22)"
+                  strokeWidth={2.5}
+                  strokeDasharray="16 14"
+                  strokeDashoffset={-tSec * 42}
+                />
+              ))}
+
+              {/* Intestinal tissue / villi cross-section wall */}
+              <g opacity={clamp01(enter)}>
+                {/* Deep mucosa & capillary base */}
+                <path
+                  d={villiPath}
+                  fill="rgba(190, 49, 82, 0.42)"
+                  stroke="#FB7185"
+                  strokeWidth={3.5}
+                  strokeLinejoin="round"
+                />
+                {/* Inner sub-mucosal layer */}
+                <rect
+                  x={leftEdge}
+                  y={baseY + 2}
+                  width={rightEdge - leftEdge}
+                  height={54}
+                  rx={12}
+                  fill="rgba(136, 19, 55, 0.62)"
+                />
+                {/* Subtle capillary vessels inside villi */}
+                {Array.from({ length: villiCount }).map((_, vi) => {
+                  const vx = leftEdge + (vi + 0.5) * segW;
+                  const topV = crestY + (vi % 2 === 0 ? 18 : 30);
+                  return (
+                    <path
+                      key={vi}
+                      d={`M ${vx - 6} ${baseY + 18} L ${vx - 4} ${topV} Q ${vx} ${topV - 12}, ${vx + 4} ${topV} L ${vx + 6} ${baseY + 18}`}
+                      fill="none"
+                      stroke="rgba(253, 164, 175, 0.45)"
+                      strokeWidth={2.2}
+                    />
+                  );
+                })}
+                {/* Inflammation / accumulation warning tint as particles lodge */}
+                <ellipse
+                  cx={cx}
+                  cy={cy + 118}
+                  rx={310}
+                  ry={62}
+                  fill="rgba(255, 132, 42, 0.28)"
+                  opacity={depositGlow}
+                  filter={`url(#${uid}_glowStrong)`}
+                />
+              </g>
+
+              {/* Jagged microplastic / toxin shards descending & embedding into villi */}
+              {shards.map((sh) => {
+                const prog = clamp01((p - sh.delay) / 0.46);
+                // Smooth cubic ease-out so shards glide cleanly and settle without bounce
+                const ease = 1 - Math.pow(1 - prog, 3);
+                const px = sh.sx + (sh.tx - sh.sx) * ease;
+                const py = sh.sy + (sh.ty - sh.sy) * ease;
+                const r = sh.size;
+                const polyPts = `${-r},${-r * 0.4} ${r * 0.2},${-r} ${r},${-r * 0.2} ${r * 0.5},${r * 0.9} ${-r * 0.7},${r * 0.6}`;
+                const lodged = prog > 0.85;
+                return (
+                  <g
+                    key={sh.id}
+                    transform={`translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${sh.rot})`}
+                    opacity={clamp01(prog * 3)}
+                  >
+                    {lodged ? (
+                      <circle
+                        cx={0}
+                        cy={0}
+                        r={r * 1.45}
+                        fill="rgba(255, 92, 119, 0.32)"
+                        filter={`url(#${uid}_glowSoft)`}
+                      />
+                    ) : null}
+                    <polygon
+                      points={polyPts}
+                      fill={sh.color}
+                      stroke="#FFFFFF"
+                      strokeWidth={1.6}
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Clean anatomical callout labels (actor_a top, actor_b tissue wall, result badge) */}
+              <g opacity={clamp01(enter)}>
+                <rect x={leftEdge + 12} y={14} width={250} height={42} rx={21} fill="rgba(9,15,29,0.78)" stroke="#FFD633" strokeWidth={1.8} />
+                <SvgText text={mechanism.actor_a} x={leftEdge + 137} y={42} fill="#FFD633" fontSize={20} maxChars={18} maxLines={1} />
+              </g>
+              <g opacity={clamp01(enterB)}>
+                <rect x={rightEdge - 262} y={baseY + 8} width={250} height={40} rx={20} fill="rgba(9,15,29,0.82)" stroke="#FB7185" strokeWidth={1.8} />
+                <SvgText text={mechanism.actor_b || "Jaringan Usus"} x={rightEdge - 137} y={baseY + 35} fill="#FDA4AF" fontSize={20} maxChars={18} maxLines={1} />
+              </g>
+              <g opacity={clamp01(payoffSpring)}>
+                <rect x={leftEdge + 12} y={baseY + 8} width={270} height={40} rx={20} fill="rgba(127,29,29,0.86)" stroke="#FF842A" strokeWidth={2} />
+                <SvgText text={mechanism.result} x={leftEdge + 147} y={baseY + 35} fill="#FFFFFF" fontSize={20} maxChars={20} maxLines={1} />
+              </g>
+            </g>
+          );
+        }
+
         const packetX = interpolate(reactionP, [0, 1], [155, 725]);
         return (
           <g>
             <line x1={155} y1={cy} x2={725} y2={cy} stroke={`url(#${uid}_beamGrad)`} strokeWidth={10} opacity={0.32 * drawPath} filter={`url(#${uid}_glowStrong)`} />
-            <line x1={155} y1={cy} x2={725} y2={cy} stroke={`url(#${uid}_beamGrad)`} strokeWidth={4.5} strokeDasharray="12 10" strokeDashoffset={-tSec * 120} opacity={drawPath} />
+            <line x1={155} y1={cy} x2={725} y2={cy} stroke={`url(#${uid}_beamGrad)`} strokeWidth={4.5} strokeDasharray="12 10" strokeDashoffset={-tSec * 70} opacity={drawPath} />
 
-            {/* Node A */}
-            <g transform={`translate(155, ${cy}) scale(${0.65 + 0.35 * enter})`}>
-              <circle cx={0} cy={0} r={88} fill={`url(#${uid}_sphereCool)`} stroke={theme.secondary} strokeWidth={3.5} filter={`url(#${uid}_glowSoft)`} />
-              <SvgText text={mechanism.actor_a} x={0} y={2} fill="#FFFFFF" fontSize={23} maxChars={11} />
+            {/* Stage A (Hexagonal molecular node) */}
+            <g transform={`translate(155, ${cy}) scale(${0.75 + 0.25 * enter})`}>
+              <polygon points="-82,0 -41,-71 41,-71 82,0 41,71 -41,71" fill={`url(#${uid}_sphereCool)`} stroke={theme.secondary} strokeWidth={3.5} filter={`url(#${uid}_glowSoft)`} />
+              <SvgText text={mechanism.actor_a} x={0} y={2} fill="#FFFFFF" fontSize={22} maxChars={11} />
             </g>
-            {/* Node B */}
-            <g transform={`translate(${cx}, ${cy}) scale(${0.65 + 0.35 * enterB})`}>
-              <circle cx={0} cy={0} r={88} fill={`url(#${uid}_sphereAccent)`} stroke="#C4B5FD" strokeWidth={3.5} filter={`url(#${uid}_glowSoft)`} />
+            {/* Stage B (Rounded diamond process node) */}
+            <g transform={`translate(${cx}, ${cy}) scale(${0.75 + 0.25 * enterB})`}>
+              <rect x={-82} y={-68} width={164} height={136} rx={26} fill={`url(#${uid}_sphereAccent)`} stroke="#C4B5FD" strokeWidth={3.5} filter={`url(#${uid}_glowSoft)`} />
               <SvgText text={mechanism.actor_b || "Proses"} x={0} y={2} fill="#FFFFFF" fontSize={22} maxChars={11} />
             </g>
-            {/* Node Result */}
-            <g transform={`translate(725, ${cy}) scale(${0.7 + 0.3 * clamp01(payoffSpring)})`}>
-              <circle cx={0} cy={0} r={92} fill={`url(#${uid}_sphereGreen)`} stroke="#7DFFBD" strokeWidth={4} filter={`url(#${uid}_glowStrong)`} />
-              <SvgText text={mechanism.result} x={0} y={2} fill="#FFFFFF" fontSize={23} maxChars={11} />
+            {/* Stage Result (Shield/hex payoff node) */}
+            <g transform={`translate(725, ${cy}) scale(${0.78 + 0.22 * clamp01(payoffSpring)})`}>
+              <polygon points="-86,0 -43,-75 43,-75 86,0 43,75 -43,75" fill={`url(#${uid}_sphereGreen)`} stroke="#7DFFBD" strokeWidth={4} filter={`url(#${uid}_glowStrong)`} />
+              <SvgText text={mechanism.result} x={0} y={2} fill="#FFFFFF" fontSize={22} maxChars={11} />
             </g>
 
-            {/* Traveling energy spark */}
+            {/* Smooth traveling energy pulse */}
             {reactionP > 0.02 && reactionP < 0.98 && (
-              <circle cx={packetX} cy={cy - 108} r={16} fill={`url(#${uid}_elecCore)`} filter={`url(#${uid}_glowStrong)`} />
+              <circle cx={packetX} cy={cy - 96} r={13} fill={`url(#${uid}_elecCore)`} filter={`url(#${uid}_glowSoft)`} />
             )}
           </g>
         );

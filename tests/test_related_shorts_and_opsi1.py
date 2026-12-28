@@ -996,7 +996,8 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
 
         pipe_src = (rq.BASE_DIR / "src" / "pipeline.py").read_text(encoding="utf-8")
         self.assertIn("if hook_words > 11:", pipe_src)
-        self.assertIn('hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah "))', pipe_src)
+        self.assertIn('hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah ", "sering ", "pernah ", "tahukah "))', pipe_src)
+        self.assertIn('"subscribe", "follow"', pipe_src)
         self.assertIn("inter_scene_pause_sec=0.06", pipe_src)
         self.assertIn("tail_pause_sec=0.03", pipe_src)
 

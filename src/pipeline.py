@@ -711,14 +711,14 @@ def run_agent_1_to_3(
                 hook_issues.append(
                     f"scene_1 hook terlalu panjang ({hook_words} kata > 11 kata max untuk <=2.5s anti-swipe). Pangkas langsung ke masalah inti!"
                 )
-            if hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah ")):
+            if hook_nar.lower().startswith(("kenapa ", "mengapa ", "apakah ", "sering ", "pernah ", "tahukah ")):
                 hook_issues.append(
-                    "scene_1 dibuka pertanyaan datar ('Kenapa/Mengapa/Apakah'). Mulai langsung dengan masalah, bahaya, atau kontradiksi nyata!"
+                    "scene_1 dibuka pertanyaan datar ('Kenapa/Mengapa/Apakah/Sering/Pernah'). Mulai langsung dengan pernyataan masalah, bahaya, atau kontradiksi nyata agar lolos tes 1-detik!"
                 )
             last_nar_low = (agent3_out.scenes[-1].narration or "").strip().lower() if agent3_out.scenes else ""
-            if any(p in last_nar_low for p in ("jangan lupa subscribe", "sekian", "terima kasih telah menonton", "sampai jumpa")):
+            if any(p in last_nar_low for p in ("subscribe", "follow", "like dan", "komen di", "jangan lupa", "sekian", "terima kasih", "sampai jumpa")):
                 hook_issues.append(
-                    "scene terakhir memakai nada penutup yang merusak seamless loop. Akhiri langsung di payoff yang nyambung kembali ke scene_1!"
+                    "scene terakhir menyebut CTA outro ('subscribe/follow/terima kasih/sekian') yang merusak seamless loop & menaikkan swipe-away. Hapus CTA verbal, akhiri langsung di kalimat payoff yang menyambung mulus ke scene_1!"
                 )
             if ok_pre and qc5["passed"] and not hook_issues:
                 break
