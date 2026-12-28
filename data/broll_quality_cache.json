@@ -1,0 +1,54 @@
+{
+  "rejected_urls": [],
+  "approved_clips": [
+    {
+      "download_url": "https://cdn.pixabay.com/video/2019/02/23/21617-319452308_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-21617/",
+      "source": "pixabay",
+      "title": "Pixabay #21617 - red, blood, health, circulation, cell, microscopic, vein, body,",
+      "query": "heated polymer structure microscopic"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2024/07/07/219972_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-219972/",
+      "source": "pixabay",
+      "title": "Pixabay #219972 - sperm, spermatozoon, sperm cell, swimming, fertilization, repr",
+      "query": "microscopic plastic particles food"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2022/06/11/119969-719443878_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-119969/",
+      "source": "pixabay",
+      "title": "Pixabay #119969 - woman, anatomy, human-body, internal-organ, brain, lung, heart",
+      "query": "human digestive system medical scan"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2024/01/20/197489-905015030_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-197489/",
+      "source": "pixabay",
+      "title": "Pixabay #197489 - woman, scientist, chemist, laboratory, chemistry, experiment, ",
+      "query": "human digestive system medical scan"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2019/03/26/22315-326722807_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-22315/",
+      "source": "pixabay",
+      "title": "Pixabay #22315 - abstract, liquid, bubble, oil, droplet, beautiful wallpaper, am",
+      "query": "microscopic cell reaction"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2022/10/28/136798-764955670_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-136798/",
+      "source": "pixabay",
+      "title": "Pixabay #136798 - abstract, red-blood-cell, blood-cell, microscopic, cellular, b",
+      "query": "damaged blood cells"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2025/02/07/257092_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-257092/",
+      "source": "pixabay",
+      "title": "Pixabay #257092 - water, close-up, drip, drop, faucet, tap, ecology, economy, br",
+      "query": "liquid metal drop macro"
+    }
+  ]
+}
