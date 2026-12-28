@@ -89,6 +89,43 @@ def _dedupe_tags_within_limit(tags: list[str], *, max_count: int = 15, max_total
     return cleaned
 
 
+def append_shorts_title_hashtags(
+    title: str,
+    *,
+    discipline: str = "kimia",
+    section: str = "REGULER",
+    max_len: int = 95,
+) -> str:
+    """Append 1-2 short relevant hashtags to YouTube Shorts title (+5% empirical edge, zero Long-Form clutter)."""
+    base = re.sub(r"\s+", " ", str(title or "")).strip()
+    if not base:
+        return base
+    low = base.lower()
+    sec_up = str(section or "").upper()
+    disc_low = str(discipline or "").lower()
+
+    candidates: list[str] = ["#sains"]
+    if "DAPUR" in sec_up:
+        candidates.append("#kimiadapur")
+    elif "KARAT" in sec_up:
+        candidates.append("#risetsains")
+    elif disc_low == "medisinal":
+        candidates.append("#tubuh")
+    else:
+        candidates.append("#faktaunik")
+
+    chosen: list[str] = []
+    for tag in candidates:
+        if tag.lower() in low:
+            continue
+        test_title = f"{base} {' '.join(chosen + [tag])}".strip()
+        if len(test_title) <= max_len:
+            chosen.append(tag)
+        if len(chosen) >= 2:
+            break
+    return f"{base} {' '.join(chosen)}".strip() if chosen else base
+
+
 def build_seo_tags(
     *,
     topic_hint: str,

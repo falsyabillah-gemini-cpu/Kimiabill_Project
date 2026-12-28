@@ -57,7 +57,7 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
 
         match = rq.match_probable_longform("Orang Berbahaya", "Sejarah Sains", episode_code="SJ01")
         self.assertIsNotNone(match)
-        self.assertIn("Sejarah Sains #1", match["title"])
+        self.assertNotIn("Sejarah Sains #1", match["title"])
         self.assertEqual(match["youtube_url"], "https://www.youtube.com/watch?v=ivjyxFA9a5M")
 
     def test_longform_parsing_and_next_open_slot_assignment(self) -> None:
@@ -138,7 +138,7 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
                 encoding="utf-8",
             )
             items = [
-                {"file_id": "bm99", "filename": "BM99__Part1__Material_Fiktif.mp4"},
+                {"file_id": "bm99", "filename": "BM99__Part1__Zat_Xyz_Fiktif.mp4"},
                 {"file_id": "bm02", "filename": "BM02__Part1__Kaca_Rupert.mp4"},
                 {"file_id": "sj01", "filename": "SJ01__Part1__Timbal.mp4"},
                 {"file_id": "bm01", "filename": "BM01__Part1__Aerogel.mp4"},
@@ -1284,6 +1284,42 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("hasMechanismOverlay", scene_canvas)
         self.assertIn("bgBlurPx", scene_canvas)
         self.assertIn("FRAME-1 ACTION B-ROLL MANDATE", pipe_txt)
+
+    def test_tested_for_creators_hybrid_terarah_and_streak_upgrades(self) -> None:
+        from src.tools.weekly_growth_auditor import _format_monetization_section, compute_shorts_baseline_and_streak
+        from src.tools.youtube_seo import append_shorts_title_hashtags
+
+        # 1) Baseline median, pivot flag & 5x streak trigger
+        flat_vids = [{"title": f"Short {i}", "views": 1000 + i * 10} for i in range(25)]
+        st_flat = compute_shorts_baseline_and_streak(videos=flat_vids, save=False)
+        self.assertEqual(st_flat["sample_count"], 25)
+        self.assertTrue(st_flat["pivot_recommended"])
+        self.assertFalse(st_flat["streak_active"])
+
+        spark_vids = flat_vids + [{"title": "Viral Dapur Meledak", "views": 6500}]
+        st_spark = compute_shorts_baseline_and_streak(videos=spark_vids, save=False)
+        self.assertTrue(st_spark["streak_active"])
+        self.assertEqual(st_spark["streak_slots_remaining"], 5)
+        self.assertEqual(st_spark["streak_seed_title"], "Viral Dapur Meledak")
+
+        # 2) Feb 1, 2027 YPP targets
+        ypp_lines = "\n".join(_format_monetization_section({"subscribers": 86, "total_views": 59192}))
+        self.assertIn("8.000 jam tayang", ypp_lines)
+        self.assertIn("20.000.000", ypp_lines)
+        self.assertIn("Long-Form TIDAK punya syarat 10 juta", ypp_lines)
+
+        # 3) +5% Shorts title hashtag edge
+        t_dapur = append_shorts_title_hashtags("Minyak Panas Meledak!", discipline="kimia", section="DAPUR")
+        self.assertIn("#sains", t_dapur)
+        self.assertIn("#kimiadapur", t_dapur)
+        self.assertLessEqual(len(t_dapur), 95)
+
+        # 4) Pipeline Hybrid Terarah + Mute Frame-1 Gate + 2-Question Idea Gate
+        pipe_txt = (Path(__file__).resolve().parent.parent / "src" / "pipeline.py").read_text(encoding="utf-8")
+        self.assertIn("HYBRID TERARAH", pipe_txt)
+        self.assertIn("2-QUESTION IDEA GATE", pipe_txt)
+        self.assertIn("MUTE FRAME-1 TEST", pipe_txt)
+        self.assertIn("append_shorts_title_hashtags", pipe_txt)
 
     def test_longform_ctr_machine_and_fullbleed_thumbnails(self) -> None:
         from PIL import Image

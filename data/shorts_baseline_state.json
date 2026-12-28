@@ -1,0 +1,23 @@
+{
+  "updated_at_wib": "2026-12-28T22:19:07+07:00",
+  "sample_count": 40,
+  "window_count": 20,
+  "median_views": 966.5,
+  "spark_3x_threshold": 2899.5,
+  "streak_5x_threshold": 4832.5,
+  "max_views": 1470,
+  "hits_3x_count": 0,
+  "hits_5x_count": 0,
+  "hits_10k_count": 0,
+  "spark_hits": [],
+  "streak_active": false,
+  "streak_slots_remaining": 0,
+  "streak_seed_title": null,
+  "pivot_recommended": true,
+  "early_6h_rule": {
+    "under_300_at_6h": "move_on_no_panic",
+    "between_1k_3k_at_6h": "normal_speed_wall",
+    "over_3k_at_6h": "high_viral_trajectory",
+    "post_hit_flop_rule": "never_panic_keep_recipe_5x_more_shots"
+  }
+}

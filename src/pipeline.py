@@ -448,6 +448,21 @@ def run_agent_1_to_3(
         f"{k}={v}" for k, v in (trend_brief.get("discipline_balance_so_far") or {}).items()
     )
 
+    from src.tools.weekly_growth_auditor import compute_shorts_baseline_and_streak, load_shorts_baseline_state
+
+    shorts_streak = load_shorts_baseline_state() or compute_shorts_baseline_and_streak(save=False)
+    streak_note = (
+        f"STREAK MODE ACTIVE: '{shorts_streak.get('streak_seed_title')}' hit >=3x/5x baseline! "
+        "Keep that exact format/question recipe and deliver a fresh twist (never copy-paste). "
+        if shorts_streak.get("streak_active") or shorts_streak.get("hits_3x_count", 0) > 0
+        else (
+            "BREAKOUT PIVOT SIGNAL (median ~1K, 0 hits >=3x): sharpen the idea — DO NOT pick textbook trivia! "
+            "Pick an everyday object/body sensation/tragedy EVERY viewer recognizes AND add an unexpected 'wait, what?' twist. "
+            if shorts_streak.get("pivot_recommended")
+            else ""
+        )
+    )
+
     state.agent1 = call_structured_agent(
         provider=a1_cfg["provider"],
         model=a1_cfg.get("model", a1_cfg["recommended_prod_model"]),
@@ -455,15 +470,21 @@ def run_agent_1_to_3(
             "You are Agent 1 (Viral Pure-Science Trend Scout) for Kimiabill. "
             "Cover strictly pure science phenomena across: kimia, fisika, matematika, medisinal, biologi. "
             f"{req_a1_note}{karat_a1_note}{kitchen_a1_note}"
-            "CEO & AGENT 8 PERFORMANCE DIRECTIVE (DATA-DRIVEN):\n"
-            "- Live Studio DB proves **Kimia (avg 1,261 views), Biologi (avg 1,183 views, 58% retention), and Medisinal (avg 1,072 views, highest likes)** around **human body sensations, hidden everyday dangers, kitchen science**, AND **SJ08-style dramatic human-stakes science history/tragedy ('Bapak Kimia Dipenggal Karena Fitnah?')** are our highest CTR & retention winners.\n"
-            "- STRICTLY AVOID dry textbook scientist biographies or vague teaser words ('Benda Ini...', 'Ilmuwan Ini...') — titles MUST name the concrete surprising object, sensation, or dramatic human conflict/fate.\n"
-            f"- 5-DISCIPLINE BALANCE ({disc_counts_str or 'cek history'}): **Prioritaskan disiplin yang paling sedikit jumlah videonya: `{', '.join(underrep_discs[:2])}`** (jangan biarkan Matematika = 0!) bila sesuai slot / tidak bertabrakan dengan request penonton.\n"
-            "- If `PETA TOPIK AGENT 8` is present in `weekly_growth_directives`, honor it strongly unless already covered.\n"
-            "TOPIC RATIO 70/30 RULE (MANDATORY):\n"
-            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'` — body reactions, food, sleep, kitchen, household items) "
-            f"and **30% unique pure-science research news** (`topic_bucket: 'research'` — Nature, ScienceDaily, Phys.org, Quanta).\n"
-            f"- Current portfolio balance suggests preferring `{preferred_bucket}` if choosing between equal candidates.\n"
+            "HYBRID TERARAH — 1-SECOND CHANNEL IDENTITY (DATA-DRIVEN FROM 3,098 SHORTS + SJ08 WINNER):\n"
+            "- **Daily Shorts (`REGULER`/`DAPUR`)**: Lock to ONE instantly recognizable promise — **'Rahasia & Bahaya Benda Harian / Dapur / Tubuh'** (proven top performers: 1,470 'Rahasia Dapur Panas Meledak', 1,346 'Obat Tinggalkan Sidik Jari di Usus!', 1,334 'Logam Perak Meniru Zat Radioaktif!').\n"
+            "- **KARAT / Long-Form & Related Funnel**: Lock to **'Sisi Gelap, Konflik Manusia & Tragedi Sains'** (proven CTR/views winner: SJ08 'Bapak Kimia Dipenggal Karena Fitnah?'), strictly safe for YouTube/Meta guidelines.\n"
+            "- DO NOT force random discipline quotas (e.g. forcing Matematika) if it weakens the 1-second identity!\n"
+            f"- {streak_note}\n"
+            "2-QUESTION IDEA GATE (MANDATORY BEFORE OUTPUT — TESTED ON 45 BREAKOUT CHANNELS):\n"
+            "  (Q1) Does almost EVERY viewer already know this everyday object/body sensation/iconic figure?\n"
+            "  (Q2) Is there a surprising angle that makes them stop and think 'WAIT, WHAT?' (NOT famous textbook trivia heard 100x)?\n"
+            "  If either answer is NO, drop the idea and replace it immediately!\n"
+            "ANTI-TEMPLATE ORIGINALITY RULE: A format is a recipe, NOT copy-paste. Give every Short a unique analogy, concrete twist, and distinct visual moment.\n"
+            "- If `PETA TOPIK AGENT 8` is present in `weekly_growth_directives`, honor it strongly unless already covered or conflicting with Hybrid Terarah.\n"
+            "TOPIC RATIO 70/30 RULE:\n"
+            f"- Target global mix: **70% everyday relatable life science** (`topic_bucket: 'everyday'`) "
+            f"and **30% unique pure-science/dark-history stories** (`topic_bucket: 'research'`). "
+            f"Current balance suggests preferring `{preferred_bucket}` if choosing between equal candidates.\n"
             "STRICT DEDUPLICATION RULE (ZERO TOLERANCE):\n"
             "- NEVER pick or rephrase ANY topic, source_url, or core scientific concept already present in "
             "`avoid_titles`, `trend_brief.recent_published_titles`, or `trend_brief.rejected_topics_blacklist`!\n"
@@ -476,6 +497,7 @@ def run_agent_1_to_3(
             "brand": brand["brand"],
             "section": "KARAT — Kabar Riset Terkini" if is_karat else ("KIMIA DAPUR — Sains Sehari-hari" if is_kitchen else "REGULER"),
             "trend_brief": trend_brief,
+            "shorts_baseline_and_streak": shorts_streak,
             "topic_hint": topic_hint,
             "requested_by": requested_by,
             "request_comment": request_source_comment,
@@ -534,16 +556,17 @@ def run_agent_1_to_3(
         model=a2_cfg.get("model", a2_cfg["recommended_prod_model"]),
         system_prompt=(
             "You are Agent 2 (Editorial & 90%+ Retention Hook Auditor) for Kimiabill. Score all candidates strictly on:\n"
-            "(1) EVERYDAY HUMAN RELATABILITY, SJ08 HUMAN-STAKES DRAMA & 70/30 + DISCIPLINE BALANCE: Favor relatable life-science / biochemical paradoxes, dramatic tragic/ironic science conflicts (pola SJ08 'Bapak Kimia Dipenggal Karena Fitnah?'), and underrepresented disciplines (especially `matematika` when 0 videos).\n"
+            "(1) HYBRID TERARAH 1-SECOND IDENTITY + 2-QUESTION IDEA GATE: Daily Shorts MUST clearly read as 'Rahasia & Bahaya Benda Harian / Dapur / Tubuh' (or 'Sisi Gelap & Tragedi Sains' for KARAT/Long-Form funnel). "
+            "Reject obscure textbook trivia or topics nobody recognizes — reward 'everyone knows it + WAIT, WHAT?' twists!\n"
             "(2) HIGH-RETENTION 0-2.5s PROBLEM-FIRST HOOK & ZERO-SPOILER 3-6 WORD TITLE: Demand an immediate conflict, physical stake/threat, betrayal/irony, or shocking consequence in **<= 11 spoken words** (viewed before second 2.5!) — strictly REJECT/penalize slow greetings ('Halo'/'Tahukah kamu'/'Pernahkah'), flat questions ('Kenapa '/'Mengapa '/'Apakah '), textbook definitions ('X adalah...'), spoilers in the hook, or vague teasers ('Benda Ini...').\n"
-            "(3) REAL FILMABLE FOOTAGE: Must work with clean real-world camera footage from Pixabay/Coverr/Unsplash (no reliance on cartoons or obscure equipment).\n"
-            "Pick the #1 winner and give up to 4 sharp improvement notes (including the exact 0-3s anti-swipe hook line, Frame-1 visual trigger, & tight loop/payoff) for Agent 3. "
+            "(3) MUTE FRAME-1 ACTION & REAL FILMABLE FOOTAGE: Frame 1 must visually scream 'what is happening?!' even with sound muted, using crisp real camera footage.\n"
+            "Pick the #1 winner and give up to 4 sharp improvement notes (including the exact 0-2.5s hook line, Mute Frame-1 visual trigger, & tight loop/payoff) for Agent 3. "
             f"{req_a2_note}"
         ),
         user_payload={
             "candidates": [c.model_dump() for c in scoring_candidates],
             "topic_ratio_guidance": ratio_g,
-            "underrepresented_disciplines": underrep_discs,
+            "shorts_baseline_and_streak": shorts_streak,
             "requested_by": requested_by,
             "topic_hint": topic_hint,
             "weekly_growth_directives": owner_a2 + weekly_dir.get("agent_2_directives", []) + karat_dir,
@@ -944,9 +967,10 @@ def run_agent_5_video_qa(
             "Inspect the attached 4-6 keyframe contact sheet image carefully alongside Gate 0 checks, script, and diagram specs. "
             "Be RUTHLESS and objective — do NOT pass defective videos! Check EVERY item:\n"
             "0. SAFETY FIRST: Any nudity, suggestive, violent, or inappropriate frame = automatic FAIL (`revision_target: 'asset_scout'`).\n"
-            "1. FIRST-FRAME EMOTIONAL HOOK (0-3s) & 9:16 B-Roll Cleanliness: Frame 1 MUST grab immediate attention and fill 9:16 cleanly (NO small 16:9 box over static blur, "
+            "1. MUTE FRAME-1 TEST & 9:16 B-Roll Cleanliness: Pretend audio is OFF and inspect ONLY Frame 1 — is the weirdness, danger, or physical action immediately obvious BEFORE a single word is spoken? If static/boring/ambiguous on mute, FAIL (`revision_target: 'asset_scout'`, `affected_scenes: ['scene_1']`)! "
+            "Frame 1 MUST fill 9:16 cleanly (NO small 16:9 box over static blur, "
             "NO university/channel bumpers like PennState or LIFE IN THE LAB, NO lecture slides, NO Arduino LCDs in biology topics, "
-            "NO unrelated animals, NO watermarks/UI). Scene_1 MUST open with a ruthless <=15-word paradox/stake/mystery (ZERO slow greetings/'Tahukah kamu' or spoilers). Flag mismatched clips with `revision_target: 'asset_scout'` & exact `affected_scenes`.\n"
+            "NO unrelated animals, NO watermarks/UI). Scene_1 MUST open with a ruthless <=11-word problem-first hook (ZERO slow greetings/'Tahukah kamu', ZERO flat 'Kenapa/Mengapa/Apakah' openers, zero spoilers). Flag mismatched clips with `revision_target: 'asset_scout'` & exact `affected_scenes`.\n"
             "2. Science & Mechanistic Engine Precision (Script vs Diagram JSON): Explicitly verify EVERY scene's narration matches its diagram (`mechanism.kind`, "
             "`actor_a`, `actor_b`, `result`). REJECT ANY scientific contradiction (e.g. nonpolar capsaicin reacting/dissolving in plain water, "
             "`mechanical_stress` in non-mechanics topics, `redox_reaction` without redox), generic placeholder (`Molekul A`, `Molekul B`, `SOLUSI:`, `REAKSI`), or lazy generic diagram when a clear mechanistic engine (`receptor_binding`, `phase_transition`, `osmosis_membrane`, `protein_cleavage`, etc.) applies.\n"
@@ -1205,7 +1229,10 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
             handoff_path=paths["handoffs"] / "agent7_package.json",
         )
         import re as _a7_re
+        from src.tools.youtube_seo import append_shorts_title_hashtags
 
+        disc_cur = state.render_plan.discipline if state.render_plan else "kimia"
+        sec_cur = state.render_plan.section_tag if state.render_plan else "REGULER"
         for cp in state.agent7.platform_copies:
             t_clean = sanitize_indonesian_script(cp.title)
             t_clean = _a7_re.sub(
@@ -1216,6 +1243,8 @@ def prepare_episode_thumbnail(episode_id: str) -> EpisodeState:
             ).strip()
             if len(t_clean) > 45:
                 t_clean = t_clean[:45].rsplit(" ", 1)[0].rstrip(" ,;:-") or t_clean[:45]
+            if str(getattr(cp, "platform", "") or "").lower() == "youtube_shorts":
+                t_clean = append_shorts_title_hashtags(t_clean, discipline=disc_cur, section=sec_cur)
             cp.title = t_clean
             cp.caption = sanitize_indonesian_script(cp.caption)
             if cp.pinned_comment:

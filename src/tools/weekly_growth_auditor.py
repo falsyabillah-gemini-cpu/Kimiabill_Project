@@ -335,8 +335,105 @@ def _fetch_webhook_youtube_stats() -> dict[str, Any]:
     return {}
 
 
+SHORTS_BASELINE_PATH = BASE_DIR / "data" / "shorts_baseline_state.json"
+
+
+def load_shorts_baseline_state() -> dict[str, Any]:
+    """Load persisted Shorts median baseline, 3x spark hits & 5-episode streak state (0 tokens)."""
+    if not SHORTS_BASELINE_PATH.exists():
+        return {}
+    try:
+        data = json.loads(SHORTS_BASELINE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def compute_shorts_baseline_and_streak(
+    videos: Optional[list[dict[str, Any]]] = None,
+    *,
+    window_size: int = 20,
+    save: bool = True,
+) -> dict[str, Any]:
+    """Compute @TestedForCreators empirical Shorts metrics: median baseline, 3x spark, 5x streak & pivot flag."""
+    import statistics
+
+    rows: list[dict[str, Any]] = []
+    if videos is not None:
+        rows = [v for v in videos if isinstance(v, dict)]
+    else:
+        snap_p = BASE_DIR / "data" / "shorts_views_snapshot.json"
+        if snap_p.exists():
+            try:
+                loaded = json.loads(snap_p.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    rows = [r for r in loaded if isinstance(r, dict)]
+            except Exception:
+                rows = []
+
+    scored: list[tuple[int, str, str]] = []
+    for r in rows:
+        raw_v = r.get("views")
+        if raw_v is None:
+            raw_v = r.get("view_count")
+        try:
+            v_int = int(raw_v)
+        except Exception:
+            continue
+        if v_int <= 0:
+            continue
+        scored.append((v_int, str(r.get("title") or "").strip(), str(r.get("video_id") or r.get("youtube_url") or "")))
+
+    recent = scored[-window_size:] if len(scored) > window_size else scored
+    view_vals = [x[0] for x in recent]
+    median_v = round(float(statistics.median(view_vals)), 1) if view_vals else 0.0
+    spark_3x = round(median_v * 3.0, 1)
+    streak_5x = round(median_v * 5.0, 1)
+
+    spark_hits = [
+        {"views": v, "title": t, "ref": ref}
+        for v, t, ref in scored
+        if median_v > 0 and v >= spark_3x
+    ]
+    spark_hits.sort(key=lambda h: -h["views"])
+
+    streak_hits = [h for h in spark_hits if median_v > 0 and h["views"] >= streak_5x]
+    hits_10k = sum(1 for v, _, _ in scored if v >= 10_000)
+
+    state = {
+        "updated_at_wib": datetime.now(WIB).isoformat(timespec="seconds"),
+        "sample_count": len(scored),
+        "window_count": len(recent),
+        "median_views": median_v,
+        "spark_3x_threshold": spark_3x,
+        "streak_5x_threshold": streak_5x,
+        "max_views": max((x[0] for x in scored), default=0),
+        "hits_3x_count": len(spark_hits),
+        "hits_5x_count": len(streak_hits),
+        "hits_10k_count": hits_10k,
+        "spark_hits": spark_hits[:5],
+        "streak_active": bool(streak_hits),
+        "streak_slots_remaining": 5 if streak_hits else 0,
+        "streak_seed_title": streak_hits[0]["title"] if streak_hits else (spark_hits[0]["title"] if spark_hits else None),
+        "pivot_recommended": len(scored) >= 20 and len(spark_hits) == 0,
+        "early_6h_rule": {
+            "under_300_at_6h": "move_on_no_panic",
+            "between_1k_3k_at_6h": "normal_speed_wall",
+            "over_3k_at_6h": "high_viral_trajectory",
+            "post_hit_flop_rule": "never_panic_keep_recipe_5x_more_shots",
+        },
+    }
+    if save:
+        try:
+            SHORTS_BASELINE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            SHORTS_BASELINE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    return state
+
+
 def _format_monetization_section(channel: dict[str, Any]) -> list[str]:
-    """Compute exact progress toward YouTube Partner Program (YPP) Shorts monetization (0 tokens)."""
+    """Compute exact progress toward YouTube Partner Program (YPP) including Feb 1, 2027 rules (0 tokens)."""
     subs = int(channel.get("subscribers") or 0)
     views = int(channel.get("total_views") or 0)
 
@@ -347,16 +444,18 @@ def _format_monetization_section(channel: dict[str, Any]) -> list[str]:
     sub_1k_left = max(0, 1000 - subs)
     views_3m_left = max(0, 3_000_000 - views)
     views_10m_left = max(0, 10_000_000 - views)
+    views_20m_left = max(0, 20_000_000 - views)
 
     return [
-        "## Progres Menuju Monetisasi YouTube (YPP Shorts)",
+        "## Progres Menuju Monetisasi YouTube (YPP & Aturan 1 Feb 2027)",
         f"- **Status Channel Saat Ini:** {subs:,} Subscriber | {views:,} Total Views",
-        f"- **Tahap 1 — Fan Funding (500 Subs + 3 Juta Views Shorts 90 hari):**",
+        f"- **Tahap 1 — Fan Funding & Shopping (tetap tidak berubah):** 500 Subs + 3 upload/90 hari + (3.000 jam tayang ATAU 3 juta Shorts views/90 hari)",
         f"  - Subscriber: {subs:,} / 500 ({_pct(subs, 500)}) — kurang **{sub_500_left:,} subscriber lagi**",
-        f"  - Views: {views:,} / 3.000.000 ({_pct(views, 3_000_000)}) — kurang **{views_3m_left:,} views lagi**",
-        f"- **Tahap 2 — Monetisasi Penuh Iklan Shorts (1.000 Subs + 10 Juta Views Shorts 90 hari):**",
+        f"  - Shorts Views: {views:,} / 3.000.000 ({_pct(views, 3_000_000)}) — kurang **{views_3m_left:,} views lagi**",
+        f"- **Tahap 2 — YPP Penuh (Mulai 1 Feb 2027 Naik 2× Lipat!):** 1.000 Subs + (**8.000 jam tayang** Long-Form/365 hari ATAU **20 juta Shorts views/90 hari**)",
         f"  - Subscriber: {subs:,} / 1.000 ({_pct(subs, 1000)}) — kurang **{sub_1k_left:,} subscriber lagi**",
-        f"  - Views: {views:,} / 10.000.000 ({_pct(views, 10_000_000)}) — kurang **{views_10m_left:,} views lagi**",
+        f"  - Shorts Views (baru Feb 2027): {views:,} / 20.000.000 ({_pct(views, 20_000_000)}) — kurang **{views_20m_left:,} views lagi**",
+        f"  - Catatan Penting: Iklan Shorts setelah Feb 2027 juga butuh **10 juta views/90 hari** ({_pct(views, 10_000_000)}, kurang {views_10m_left:,}), **sedangkan iklan Long-Form TIDAK punya syarat 10 juta tersebut!**",
     ]
 
 
@@ -562,6 +661,16 @@ def _format_audit_markdown(
     if channel_stats:
         lines.extend(_format_monetization_section(channel_stats))
         lines.append("")
+    sb = compute_shorts_baseline_and_streak(videos=enriched_videos, save=False) if enriched_videos else load_shorts_baseline_state()
+    if sb and sb.get("sample_count", 0) > 0:
+        lines.extend([
+            "## Baseline Median & Mode Streak Shorts (@TestedForCreators)",
+            f"- **Median Normal Channel ({sb.get('window_count', 0)} Short terakhir):** {sb.get('median_views', 0):,.0f} views | **Max:** {sb.get('max_views', 0):,} views",
+            f"- **Batas Spark (`3×` median):** {sb.get('spark_3x_threshold', 0):,.0f} views (`{sb.get('hits_3x_count', 0)}` hit) | **Batas Streak (`5×` median):** {sb.get('streak_5x_threshold', 0):,.0f} views (`{sb.get('hits_5x_count', 0)}` hit)",
+            f"- **Status Streak:** {'AKTIF (ulang resep 5× dengan twist baru!)' if sb.get('streak_active') else ('PIVOT IDE/FORMAT DISARANKAN (>=20 Short tanpa hit 3×)' if sb.get('pivot_recommended') else 'Pantau & pertajam ide')}",
+            "- **Aturan Cek Jam ke-6 (464 Shorts):** `<300` views = lanjut ide berikutnya tanpa panik | `1K–3K` = kecepatan normal | `>3K` = potensi viral. Setelah 1 hit, jangan panik kalau video berikutnya turun!",
+            "",
+        ])
     lines.append("## Data Video yang Diaudit")
     if enriched_videos:
         for v in enriched_videos:
@@ -1378,6 +1487,7 @@ def run_agent_8_weekly_audit() -> Agent8WeeklyAuditOutput:
     csv_rows = memory.export_master_csv(MASTER_CSV_PATH)
     print(f"[agent8] Master Database CSV tunggal diperbarui ({csv_rows} baris): {MASTER_CSV_PATH}")
 
+    compute_shorts_baseline_and_streak(videos=enriched, save=True)
     AUDITS_DIR.mkdir(parents=True, exist_ok=True)
     report_md = _format_audit_markdown(
         audit,
