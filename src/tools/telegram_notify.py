@@ -287,16 +287,26 @@ def _extract_deterministic_overrides_and_notes(text: str) -> tuple[dict[str, Any
             notes.append("Engine Visual: ukuran subtitle diperbesar agar makin terbaca")
 
     import re as _re
-    m_dur = _re.search(r"\b(2[0-9]|3[0-9]|4[0-9]|5[0-9])\s*(detik|dtk|s|sec)\b", low)
-    if m_dur:
-        sec = int(m_dur.group(1))
-        lo_s = max(16, sec - 3)
-        hi_s = min(58, sec + 4)
+    m_range = _re.search(r"\b(1[4-9]|[2-5][0-9])\s*[-–]\s*(1[5-9]|[2-5][0-9])\s*(detik|dtk|s|sec)\b", low)
+    if m_range:
+        lo_s = max(14, int(m_range.group(1)))
+        hi_s = min(58, max(lo_s + 2, int(m_range.group(2))))
         overrides["target_duration_sec"] = [lo_s, hi_s]
         directives.setdefault("agent_3", []).append(
             f"Target durasi total narasi WAJIB sekitar {lo_s}-{hi_s} detik sesuai arahan owner."
         )
         notes.append(f"Engine & Agent 3: target durasi disesuaikan ke {lo_s}-{hi_s} detik")
+    else:
+        m_dur = _re.search(r"\b(2[0-9]|3[0-9]|4[0-9]|5[0-9])\s*(detik|dtk|s|sec)\b", low)
+        if m_dur:
+            sec = int(m_dur.group(1))
+            lo_s = max(15, sec - 3)
+            hi_s = min(58, sec + 4)
+            overrides["target_duration_sec"] = [lo_s, hi_s]
+            directives.setdefault("agent_3", []).append(
+                f"Target durasi total narasi WAJIB sekitar {lo_s}-{hi_s} detik sesuai arahan owner."
+            )
+            notes.append(f"Engine & Agent 3: target durasi disesuaikan ke {lo_s}-{hi_s} detik")
 
     if any(k in low for k in ("footage", "visual", "klip", "gambar", "animasi", "diagram")):
         directives.setdefault("agent_6", []).append(f"[ARAHAN OWNER]: {text[:260]}")

@@ -55,7 +55,7 @@
     ],
     "agent_3": [
       "WAJIB isi `sfx_cue` non-'none' (pilih whoosh/riser/pop/spark/ding/chime bebas copyright) di SETIAP scene, terutama setiap pergantian footage & kemunculan animasi.",
-      "Target durasi total narasi WAJIB sekitar 19-26 detik sesuai arahan owner.",
+      "Target durasi total narasi WAJIB sekitar 15-22 detik sesuai arahan owner.",
       "[MASUKAN OWNER • 2026-12-28 14:15 WIB]: HYBRID TERARAH & YPP 2027 (RISET TESTED FOR CREATORS 3.098+464 SHORTS): Shorts harian fokus 'Rahasia & Bahaya Benda Harian/Dapur/Tubuh' (1-second identity, auto-streak 5 episode setelah hit >=3x/5x median, tes Mute Frame-1, +5% hashtag judul Shorts), sedangkan Long-Form & Related Shorts fokus 'Sisi Gelap & Tragedi Sains' (pola SJ08) untuk mengejar jam tayang aman sebelum/sesudah aturan YPP 1 Feb 2027.",
       "[MASUKAN OWNER • 2026-12-26 18:28 WIB]: STANDAR VISUAL SHORTS (ACC OWNER): Gunakan Style 1 Frameless Layered Full Motion Graphics (gaya Vox / Cleo Abram — tanpa kotak kartu kaku, footage blur tipis + vignette + ambient micro-particles, koreografi 3-fase dengan glow, trails, shockwave, dan header Flexbox Lottie) untuk seluruh scene mekanistik Shorts.",
       "[MASUKAN OWNER • 2026-12-26 18:09 WIB]: BENCHMARK PEMENANG: Reels/Shorts singkat 15-22 detik fast-loop terbukti menaikkan retention, dan Long-Form drama/tragedi sains manusia seperti SJ08 ('Bapak Kimia Dipenggal Karena Fitnah?') mencetak CTR & views tertinggi. Produksi selanjutnya WAJIB mengikuti pola ini (hook langsung masalah <=11 kata, konflik manusia/ironi sains/sisi gelap aman kebijakan, judul <=55 karakter tanpa nomor episode, pinned comment debat moral).",
@@ -98,8 +98,8 @@
     "subtitle_scale_delta": 0.0,
     "visual_style_bias": "",
     "target_duration_sec": [
-      19,
-      26
+      15,
+      22
     ]
   }
 }

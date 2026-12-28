@@ -593,11 +593,11 @@ def run_agent_1_to_3(
     custom_dur = owner_ro.get("target_duration_sec")
     has_custom_dur = isinstance(custom_dur, list) and len(custom_dur) == 2
     if has_custom_dur:
-        lo_d = max(16, int(custom_dur[0]))
+        lo_d = max(15, int(custom_dur[0]))
         hi_d = min(50, int(custom_dur[1]))
-        lo_w = max(38, int(round(lo_d * 2.45)))
+        lo_w = max(36, int(round(lo_d * 2.40)))
         hi_w = min(120, int(round(hi_d * 2.55)))
-        min_w_gate = max(35, lo_w - 8)
+        min_w_gate = max(34, lo_w - 6)
         max_w_gate = min(125, hi_w + 10)
         max_d_gate = float(min(50, hi_d + 4))
     else:
