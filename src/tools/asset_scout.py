@@ -1899,6 +1899,47 @@ def _build_scene_search_plan(
     return queries, generic_fallbacks, {g.lower() for g in generic_fallbacks}, scene_text_blob, is_kitchen
 
 
+_BROLL_QUALITY_CACHE_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "broll_quality_cache.json"
+
+
+def _load_broll_quality_cache() -> dict[str, Any]:
+    if not _BROLL_QUALITY_CACHE_PATH.exists():
+        return {"rejected_urls": [], "approved_clips": []}
+    try:
+        data = json.loads(_BROLL_QUALITY_CACHE_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {
+                "rejected_urls": list(data.get("rejected_urls") or []),
+                "approved_clips": list(data.get("approved_clips") or []),
+            }
+    except Exception:
+        pass
+    return {"rejected_urls": [], "approved_clips": []}
+
+
+def _record_broll_quality(
+    *,
+    rejected_url: Optional[str] = None,
+    approved_entry: Optional[dict[str, Any]] = None,
+) -> None:
+    """Persist rejected stock URLs (prevent 4x repeat download waste) and proven high-score B-roll."""
+    try:
+        cache = _load_broll_quality_cache()
+        if rejected_url:
+            rej = list(cache["rejected_urls"])
+            if rejected_url not in rej:
+                rej.append(rejected_url)
+            cache["rejected_urls"] = rej[-400:]
+        if approved_entry and approved_entry.get("download_url"):
+            app = [c for c in cache["approved_clips"] if c.get("download_url") != approved_entry["download_url"]]
+            app.append(approved_entry)
+            cache["approved_clips"] = app[-200:]
+        _BROLL_QUALITY_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _BROLL_QUALITY_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def scout_assets_for_scenes(
     scenes: list[SceneSpec],
     assets_dir: Path,
@@ -1912,6 +1953,9 @@ def scout_assets_for_scenes(
     """Scout visual footage via 3-Tier Waterfall + 1-call batch contact-sheet audit + zero hard-crash."""
     assets_dir.mkdir(parents=True, exist_ok=True)
     used_urls: set[str] = set(exclude_urls or ())
+    for _bad_u in _load_broll_quality_cache().get("rejected_urls") or []:
+        if _bad_u:
+            used_urls.add(str(_bad_u))
     used_stems: set[str] = set()
     max_screens = int(os.environ.get("ASSET_MAX_SCREENS_PER_SCENE", "4"))
     non_generic_cap = max(2, max_screens - 2)
@@ -2107,9 +2151,20 @@ def scout_assets_for_scenes(
         if ok:
             norm = _transcode_to_mp4(raw_path, raw_info, dest_mp4, source=cand.source)
             if norm:
+                _record_broll_quality(
+                    approved_entry={
+                        "download_url": cand.download_url,
+                        "page_url": cand.page_url,
+                        "source": cand.source,
+                        "title": cand.title[:80],
+                        "query": scene.visual_query[:60],
+                    }
+                )
                 ent["chosen_cand"], ent["chosen_info"] = cand, norm
                 ent["init_raw"] = None
                 continue
+        if not clean:
+            _record_broll_quality(rejected_url=cand.download_url)
         eligible_fb = clean and (m_score >= 1 or cand.source in ("pixabay", "coverr", "pexels", "wikimedia_commons"))
         if eligible_fb:
             fb_raw = dest_mp4.with_name(f"{dest_mp4.stem}_fb.raw")

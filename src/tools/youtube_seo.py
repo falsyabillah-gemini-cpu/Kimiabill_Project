@@ -165,6 +165,15 @@ def build_seo_tags(
     return _dedupe_tags_within_limit(candidates, max_count=15, max_total_chars=460)
 
 
+def build_related_video_reminder_line(longform_match: Optional[dict[str, Any]]) -> str:
+    """Return a 1-line YouTube Studio Related Video action reminder for Telegram notifications."""
+    if not longform_match or not longform_match.get("youtube_url"):
+        return "🔗 YouTube Studio: Tautkan *Related Video* ke Long-Form terkuat (mis. SJ08 Bapak Kimia Dipenggal) untuk dorong jam tayang 2027!"
+    title = str(longform_match.get("title") or "Long-Form terkait").strip()
+    url = str(longform_match.get("youtube_url") or "").strip()
+    return f"🔗 YouTube Studio (*Related Video*): tautkan Short ini ke **{title}** ({url})!"
+
+
 def build_high_conversion_description(
     *,
     core_description: str,

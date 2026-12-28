@@ -2,7 +2,7 @@ import json
 import subprocess
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 from zoneinfo import ZoneInfo
@@ -1320,6 +1320,82 @@ class TestOpsi1AndRelatedQueue(unittest.TestCase):
         self.assertIn("2-QUESTION IDEA GATE", pipe_txt)
         self.assertIn("MUTE FRAME-1 TEST", pipe_txt)
         self.assertIn("append_shorts_title_hashtags", pipe_txt)
+
+    def test_velocity_6h_48h_filter_broll_cache_and_related_reminder(self) -> None:
+        import src.tools.asset_scout as asc
+        import src.tools.weekly_growth_auditor as wga
+        from src.tools.youtube_seo import build_related_video_reminder_line
+
+        # 1) <48h / 0-view bias filter in _build_topic_landscape
+        now = datetime.now(WIB)
+        old_iso = (now - timedelta(days=5)).isoformat()
+        fresh_iso = (now - timedelta(hours=4)).isoformat()
+        rows = [
+            {"title": "Top Video 1", "views": 1500, "likes": 20, "published_at_wib": old_iso, "discipline": "kimia"},
+            {"title": "Top Video 2", "views": 1400, "likes": 18, "published_at_wib": old_iso, "discipline": "kimia"},
+            {"title": "Top Video 3", "views": 1300, "likes": 15, "published_at_wib": old_iso, "discipline": "kimia"},
+            {"title": "Top Video 4", "views": 1200, "likes": 12, "published_at_wib": old_iso, "discipline": "kimia"},
+            {"title": "Top Video 5", "views": 1100, "likes": 10, "published_at_wib": old_iso, "discipline": "kimia"},
+            {"title": "Mature Low Video", "views": 180, "likes": 2, "published_at_wib": old_iso, "discipline": "fisika"},
+            {"title": "Brand New Zero Views", "views": 0, "likes": 0, "published_at_wib": fresh_iso, "discipline": "kimia"},
+            {"title": "Brand New 4h Video", "views": 50, "likes": 1, "published_at_wib": fresh_iso, "discipline": "kimia"},
+        ]
+        tl = wga._build_topic_landscape([], rows)
+        bottom_titles = [b["title"] for b in tl["bottom_videos"]]
+        self.assertIn("Mature Low Video", bottom_titles)
+        self.assertNotIn("Brand New Zero Views", bottom_titles)
+        self.assertNotIn("Brand New 4h Video", bottom_titles)
+
+        # 2) 6-hour velocity breakout triggers Streak Mode & sends deduplicated Telegram alert
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            hist_p = td_p / "published_history.json"
+            base_p = td_p / "shorts_baseline_state.json"
+            vel_p = td_p / "velocity_alerts_sent.json"
+            pub_6h = (now - timedelta(hours=6)).isoformat()
+            hist_p.write_text(
+                json.dumps([
+                    {"episode_id": "ep_fast", "title": "Minyak Meledak 1700x", "youtube_url": "https://youtube.com/shorts/abcdefghijk", "published_at_wib": pub_6h},
+                    {"episode_id": "ep_slow", "title": "Klub Lambat", "youtube_url": "https://youtube.com/shorts/zzzzzzzzzzz", "published_at_wib": pub_6h},
+                ]),
+                encoding="utf-8",
+            )
+            base_p.write_text(json.dumps({"median_views": 1000.0, "streak_active": False}), encoding="utf-8")
+
+            def _fake_stats(url: str) -> dict:
+                return {"views": 4200} if "abcdefghijk" in url else {"views": 180}
+
+            with (
+                mock.patch.object(wga, "HISTORY_PATH", hist_p),
+                mock.patch.object(wga, "SHORTS_BASELINE_PATH", base_p),
+                mock.patch.object(wga, "VELOCITY_STATE_PATH", vel_p),
+                mock.patch.object(wga, "_fetch_public_video_stats", side_effect=_fake_stats),
+                mock.patch("src.tools.telegram_notify.telegram_enabled", return_value=True),
+                mock.patch("src.tools.telegram_notify.send_telegram_message") as m_tg,
+            ):
+                res = wga.check_6h_shorts_velocity(now_wib=now, notify_telegram=True)
+                self.assertEqual(res["checked"], 2)
+                self.assertEqual(len(res["breakouts"]), 1)
+                self.assertEqual(res["breakouts"][0]["band"], "breakout_6h")
+                m_tg.assert_called_once()
+                saved_base = json.loads(base_p.read_text(encoding="utf-8"))
+                self.assertTrue(saved_base["streak_active"])
+                self.assertEqual(saved_base["streak_slots_remaining"], 5)
+
+        # 3) B-roll quality cache roundtrip
+        with tempfile.TemporaryDirectory() as td:
+            c_path = Path(td) / "broll_quality_cache.json"
+            with mock.patch.object(asc, "_BROLL_QUALITY_CACHE_PATH", c_path):
+                asc._record_broll_quality(rejected_url="https://bad.example/clip1.mp4")
+                asc._record_broll_quality(approved_entry={"download_url": "https://good.example/clip2.mp4", "title": "Lab Boiling"})
+                loaded = asc._load_broll_quality_cache()
+                self.assertIn("https://bad.example/clip1.mp4", loaded["rejected_urls"])
+                self.assertEqual(len(loaded["approved_clips"]), 1)
+
+        # 4) Related Video reminder helper
+        rem = build_related_video_reminder_line({"title": "Bapak Kimia Dipenggal Karena Fitnah?", "youtube_url": "https://www.youtube.com/watch?v=yQ0aLA-_kxE"})
+        self.assertIn("Related Video", rem)
+        self.assertIn("yQ0aLA-_kxE", rem)
 
     def test_longform_ctr_machine_and_fullbleed_thumbnails(self) -> None:
         from PIL import Image

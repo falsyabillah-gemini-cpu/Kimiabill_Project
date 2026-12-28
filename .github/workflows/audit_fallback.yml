@@ -144,13 +144,20 @@ jobs:
                   print("[audit_fallback_comments]", json.dumps(posted_comments, ensure_ascii=False))
           except Exception as exc:
               print("[audit_fallback_comments] warning:", exc)
+          try:
+              from src.tools.weekly_growth_auditor import check_6h_shorts_velocity
+              vel_res = check_6h_shorts_velocity(notify_telegram=True)
+              if vel_res.get("checked"):
+                  print("[audit_fallback_velocity_6h]", json.dumps(vel_res, ensure_ascii=False))
+          except Exception as exc:
+              print("[audit_fallback_velocity_6h] warning:", exc)
           PY
 
       - name: Commit Updated Audit & Published History State
         run: |
           git config user.name "Kimiabill Audit Bot"
           git config user.email "bot@kimiabill.local"
-          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/viral_fb_morning.json data/memory.db data/owner_feedback.json 2>/dev/null || true
+          git add data/pending_review.json data/published_history.json data/rejected_topics.json data/backup_queue.json data/audience_requests.json data/related_shorts_uploaded.json data/longform_uploaded.json data/viral_fb_morning.json data/shorts_baseline_state.json data/velocity_alerts_sent.json data/broll_quality_cache.json data/memory.db data/owner_feedback.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
             git commit -m "chore: update audit decision & published history [skip ci]"

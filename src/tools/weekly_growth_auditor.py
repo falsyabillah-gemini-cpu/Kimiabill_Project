@@ -432,6 +432,119 @@ def compute_shorts_baseline_and_streak(
     return state
 
 
+VELOCITY_STATE_PATH = BASE_DIR / "data" / "velocity_alerts_sent.json"
+
+
+def check_6h_shorts_velocity(
+    *,
+    now_wib: Optional[datetime] = None,
+    notify_telegram: bool = True,
+    max_check: int = 8,
+) -> dict[str, Any]:
+    """Check 6-hour velocity of recent Shorts (@TestedForCreators 464-Short rule) and auto-trigger 5-episode Streak Mode."""
+    now = now_wib or datetime.now(WIB)
+    if not HISTORY_PATH.exists():
+        return {"ok": True, "checked": 0, "breakouts": []}
+    try:
+        history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {"ok": False, "checked": 0, "breakouts": []}
+    if not isinstance(history, list):
+        return {"ok": True, "checked": 0, "breakouts": []}
+
+    sent_map: dict[str, Any] = {}
+    if VELOCITY_STATE_PATH.exists():
+        try:
+            loaded_s = json.loads(VELOCITY_STATE_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded_s, dict):
+                sent_map = loaded_s
+        except Exception:
+            sent_map = {}
+
+    baseline = load_shorts_baseline_state() or compute_shorts_baseline_and_streak(save=False)
+    median_v = float(baseline.get("median_views") or 1000.0)
+    spark_3x = max(3000.0, median_v * 3.0)
+
+    checked: list[dict[str, Any]] = []
+    breakouts: list[dict[str, Any]] = []
+
+    for rec in reversed(history[-max_check:]):
+        if not isinstance(rec, dict):
+            continue
+        yt_url = str(rec.get("youtube_url") or "").strip()
+        vid = _extract_video_id(yt_url)
+        if not vid:
+            continue
+        pub_raw = str(rec.get("published_at_wib") or rec.get("published_at") or "").strip()
+        age_hours: Optional[float] = None
+        if pub_raw:
+            try:
+                dt = datetime.fromisoformat(pub_raw.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=WIB)
+                age_hours = round((now - dt.astimezone(WIB)).total_seconds() / 3600.0, 2)
+            except Exception:
+                age_hours = None
+        if age_hours is not None and (age_hours < 4.5 or age_hours > 36.0):
+            continue
+
+        stats = _fetch_public_video_stats(yt_url)
+        views = int(stats.get("views") or 0)
+        if age_hours is not None and age_hours <= 8.0 and views >= 3000:
+            band = "breakout_6h"
+        elif views >= spark_3x:
+            band = "spark_3x"
+        elif age_hours is not None and age_hours <= 8.0 and views < 300:
+            band = "under_300_move_on"
+        elif views >= 1000:
+            band = "normal_1k_speed"
+        else:
+            band = "slow_burn"
+
+        item = {
+            "video_id": vid,
+            "title": str(rec.get("title") or "-"),
+            "views": views,
+            "age_hours": age_hours,
+            "band": band,
+        }
+        checked.append(item)
+
+        if band in ("breakout_6h", "spark_3x"):
+            breakouts.append(item)
+            baseline["streak_active"] = True
+            baseline["streak_slots_remaining"] = 5
+            baseline["streak_seed_title"] = item["title"]
+            baseline["updated_at_wib"] = now.isoformat(timespec="seconds")
+            try:
+                SHORTS_BASELINE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                SHORTS_BASELINE_PATH.write_text(json.dumps(baseline, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception:
+                pass
+            if notify_telegram and vid not in sent_map:
+                sent_map[vid] = {"notified_at_wib": now.isoformat(timespec="seconds"), "views": views, "band": band}
+                try:
+                    from src.tools.telegram_notify import send_telegram_message, telegram_enabled
+
+                    if telegram_enabled():
+                        send_telegram_message(
+                            f"🚀 *SPARK / BREAKOUT TERDETEKSI!* ({band})\n"
+                            f"• Video: *{item['title']}*\n"
+                            f"• Views: *{views:,}* (usia {age_hours or '?'} jam | median {median_v:,.0f})\n"
+                            f"• Aksi Otomatis: *Streak Mode 5 episode AKTIF* — 5 Short berikutnya akan mengulang resep pemenang ini dengan twist baru!"
+                        )
+                except Exception:
+                    pass
+
+    if sent_map:
+        try:
+            VELOCITY_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            VELOCITY_STATE_PATH.write_text(json.dumps(sent_map, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    return {"ok": True, "checked": len(checked), "items": checked, "breakouts": breakouts}
+
+
 def _format_monetization_section(channel: dict[str, Any]) -> list[str]:
     """Compute exact progress toward YouTube Partner Program (YPP) including Feb 1, 2027 rules (0 tokens)."""
     subs = int(channel.get("subscribers") or 0)
@@ -557,6 +670,7 @@ def _build_topic_landscape(
             "discipline": disc,
             "section": sec,
             "published_at": pub_at[:10] if pub_at else "-",
+            "published_at_raw": pub_at or cur.get("published_at_raw") or "",
             "views": views,
             "likes": likes,
             "comments": comments,
@@ -567,6 +681,22 @@ def _build_topic_landscape(
 
     all_topics = list(merged.values())
     all_topics.sort(key=lambda x: (int(x["views"]), int(x["likes"]), int(x["comments"])), reverse=True)
+
+    now_wib_dt = datetime.now(WIB)
+
+    def _is_mature_for_bottom(row: dict[str, Any]) -> bool:
+        if int(row.get("views") or 0) <= 0:
+            return False
+        raw_p = str(row.get("published_at_raw") or row.get("published_at") or "").strip()
+        if not raw_p or raw_p == "-":
+            return True
+        try:
+            dt = datetime.fromisoformat(raw_p.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=WIB)
+            return (now_wib_dt - dt.astimezone(WIB)).total_seconds() >= 48 * 3600
+        except Exception:
+            return True
 
     # Dynamic performance tiering
     max_views = max((int(t["views"]) for t in all_topics), default=0)
@@ -589,8 +719,10 @@ def _build_topic_landscape(
     else:
         win_count = min(3, sum(1 for t in top_videos if int(t["views"]) > 0))
         exclude_keys = {t["key"] for t in top_videos[:win_count]}
+    mature_pool = [t for t in all_topics if t["key"] not in exclude_keys and _is_mature_for_bottom(t)]
+    fallback_pool = [t for t in all_topics if t["key"] not in exclude_keys] if len(all_topics) > 4 else all_topics
     remaining_asc = sorted(
-        [t for t in all_topics if t["key"] not in exclude_keys] if len(all_topics) > 4 else all_topics,
+        mature_pool if mature_pool else fallback_pool,
         key=lambda x: (int(x["views"]), int(x["likes"]), x.get("published_at") or ""),
     )
     bottom_videos = remaining_asc[:5]
