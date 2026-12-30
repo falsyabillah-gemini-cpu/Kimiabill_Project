@@ -908,7 +908,7 @@
       "rekayasa material"
     ],
     "pinned_comment": "Kalau ada mobil hitam mutlak gini di jalan malam, bahaya banget nggak sih? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=TdOBcNYyrAU",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-29",
     "scheduled_publish_iso": "2026-12-29T12:00:00+07:00",
     "day_label": "Selasa",
@@ -917,10 +917,12 @@
     "facebook_video_id": "1687306223121947",
     "facebook_url": "https://www.facebook.com/reel/1687306223121947",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-31T00:20:49+07:00",
+    "fb_comment_posted_at_wib": "2026-12-31T00:20:49+07:00"
   },
   {
     "file_id": "1RpFZibVBDJCLctpLQpocMmJAXr_tSR7L",
@@ -957,7 +959,7 @@
       "kisah nyata sains"
     ],
     "pinned_comment": "Salut sama keteguhan Frances Kelsey? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=p8Y6N8Q9hS8",
-    "comment_posted": false,
+    "comment_posted": true,
     "scheduled_date_wib": "2026-12-30",
     "scheduled_publish_iso": "2026-12-30T12:00:00+07:00",
     "day_label": "Rabu",
@@ -966,10 +968,12 @@
     "facebook_video_id": "2416033589248575",
     "facebook_url": "https://www.facebook.com/reel/2416033589248575",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2026-12-31T00:20:49+07:00",
+    "fb_comment_posted_at_wib": "2026-12-31T00:20:49+07:00"
   },
   {
     "file_id": "1zPrEzjHlNEuTnX_4Y_IFyMIb1jmPA1vp",

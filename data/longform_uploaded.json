@@ -331,16 +331,18 @@
       "inovasi teknologi"
     ],
     "pinned_comment": "Pernah lihat Galium? Mau kita bahas material aneh apa lagi di video selanjutnya? Tulis di kolom komentar ya! Jangan lupa Subscribe!\n\n🎬 Tonton video lengkapnya di YouTube: https://www.youtube.com/watch?v=ZLM6SufjocI",
-    "comment_posted": false,
+    "comment_posted": true,
     "seo_enriched": true,
     "playlist_sync": {
       "ok": false,
       "reason": "no_youtube_oauth"
     },
     "scheduled_date_wib": "2026-12-30",
-    "scheduled_publish_iso": "2026-12-30T19:00:00+07:00",
+    "scheduled_publish_iso": "2026-12-30T19:00:33+07:00",
     "uploaded_at_wib": "2026-12-11T18:22:38+07:00",
-    "ctr_upgraded": true
+    "ctr_upgraded": true,
+    "is_public": true,
+    "comment_posted_at_wib": "2026-12-31T00:20:49+07:00"
   },
   {
     "file_id": "1trqyGLayGaMe9daIa-9YWkIfQ4rsTOhB",
