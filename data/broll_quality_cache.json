@@ -2,13 +2,6 @@
   "rejected_urls": [],
   "approved_clips": [
     {
-      "download_url": "https://cdn.pixabay.com/video/2024/07/07/219972_medium.mp4",
-      "page_url": "https://pixabay.com/videos/id-219972/",
-      "source": "pixabay",
-      "title": "Pixabay #219972 - sperm, spermatozoon, sperm cell, swimming, fertilization, repr",
-      "query": "microscopic plastic particles food"
-    },
-    {
       "download_url": "https://cdn.pixabay.com/video/2022/06/11/119969-719443878_medium.mp4",
       "page_url": "https://pixabay.com/videos/id-119969/",
       "source": "pixabay",
@@ -51,13 +44,6 @@
       "query": "hot oil bubbling"
     },
     {
-      "download_url": "https://cdn.pixabay.com/video/2019/02/23/21617-319452308_medium.mp4",
-      "page_url": "https://pixabay.com/videos/id-21617/",
-      "source": "pixabay",
-      "title": "Pixabay #21617 - red, blood, health, circulation, cell, microscopic, vein, body,",
-      "query": "microscopic polymer particles"
-    },
-    {
       "download_url": "https://cdn.pixabay.com/video/2021/03/30/69536-531102368_medium.mp4",
       "page_url": "https://pixabay.com/videos/id-69536/",
       "source": "pixabay",
@@ -84,6 +70,34 @@
       "source": "pixabay",
       "title": "Pixabay #143567 - brain, synapses, neurons, mind, head, human, science, biology,",
       "query": "nerve cells firing"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2019/02/23/21617-319452308_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-21617/",
+      "source": "pixabay",
+      "title": "Pixabay #21617 - red, blood, health, circulation, cell, microscopic, vein, body,",
+      "query": "senescent cells releasing chemicals"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2025/03/03/262187_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-262187/",
+      "source": "pixabay",
+      "title": "Pixabay #262187 - scientist, laboratory, biology, science, researcher, lab, spec",
+      "query": "scientist analyzing DNA strands"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2024/07/07/219972_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-219972/",
+      "source": "pixabay",
+      "title": "Pixabay #219972 - sperm, spermatozoon, sperm cell, swimming, fertilization, repr",
+      "query": "healthy cell division microscope"
+    },
+    {
+      "download_url": "https://cdn.pixabay.com/video/2024/01/20/197486-905015022_medium.mp4",
+      "page_url": "https://pixabay.com/videos/id-197486/",
+      "source": "pixabay",
+      "title": "Pixabay #197486 - laboratory, experiment, science, scientist, microscope, petri ",
+      "query": "scientist analyzing DNA strands"
     }
   ]
 }

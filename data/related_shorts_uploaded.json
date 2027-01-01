@@ -1010,7 +1010,7 @@
       "fakta sains unik"
     ],
     "pinned_comment": "Sering ngalamin kaget pas tidur? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n🎬 Versi lengkap: https://www.youtube.com/watch?v=6YUhwbx4l4Q",
-    "comment_posted": false,
+    "comment_posted": true,
     "playlist_sync": {
       "ok": false,
       "reason": "no_youtube_oauth"
@@ -1022,10 +1022,12 @@
     "facebook_video_id": "29634101219535096",
     "facebook_url": "https://www.facebook.com/reel/29634101219535096",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2027-01-02T00:47:03+07:00",
+    "fb_comment_posted_at_wib": "2027-01-02T00:47:03+07:00"
   },
   {
     "file_id": "1IsiNhKRNsKbIfZbmCtTxluyDyduMRRwu",
@@ -1215,7 +1217,7 @@
       "teknologi material"
     ],
     "pinned_comment": "Keren atau ngeri: tim mau coba pegang langsung atau tim takut keracunan? Tonton versi lengkapnya di Video Terkait di atas layar ya! Subscribe!\n\n🎬 Tonton video lengkapnya di YouTube: https://www.youtube.com/watch?v=ZLM6SufjocI",
-    "comment_posted": false,
+    "comment_posted": true,
     "playlist_sync": {
       "ok": false,
       "reason": "no_youtube_oauth"
@@ -1227,10 +1229,12 @@
     "facebook_video_id": "1851698256036540",
     "facebook_url": "https://www.facebook.com/reel/1851698256036540",
     "facebook_state": "SCHEDULED",
-    "fb_comment_posted": false,
+    "fb_comment_posted": true,
     "fb_caption_refreshed": true,
     "fb_teen_safe_v1": true,
-    "fb_teen_safe_v2": true
+    "fb_teen_safe_v2": true,
+    "comment_posted_at_wib": "2027-01-02T00:47:03+07:00",
+    "fb_comment_posted_at_wib": "2027-01-02T00:47:03+07:00"
   },
   {
     "file_id": "102aR9ZwpTYHVRuaAqloKREoXPJ2CET4g",
